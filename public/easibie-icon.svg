@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="easibie-saas-bg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#155EEF" />
+      <stop offset="100%" stop-color="#0647D9" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#easibie-saas-bg)" />
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" stroke="#FFFFFF" stroke-opacity="0.16" />
+  <path d="M9.5 9.5H22.5V13H13.25V14.75H20.5V17.75H13.25V19.5H22.5V23H9.5V9.5Z" fill="#FFFFFF" />
+  <circle cx="22" cy="16.25" r="1.5" fill="#93C5FD" />
+</svg>

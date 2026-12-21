@@ -32,10 +32,10 @@ function Dashboard() {
   const pct = Math.min(100, (slotsUsed / Math.max(1, slotLimit)) * 100);
 
   const metrics = [
-    { label: "Total try-ons", value: stats?.total_products ?? 0, delta: "+0%", icon: Box },
+    { label: "Total try-ons", value: stats?.total_products ?? 0, delta: `${slotsUsed}/${slotLimit} slots`, icon: Box },
     { label: "Ready", value: stats?.ready_products ?? 0, delta: "Live", icon: TrendingUp },
-    { label: "Try-on views", value: stats?.total_views ?? 0, delta: "+0%", icon: Eye },
-    { label: "Sessions this month", value: stats?.sessions_this_month ?? 0, delta: "+0%", icon: TrendingUp },
+    { label: "Try-on views", value: stats?.total_views ?? 0, delta: "All time", icon: Eye },
+    { label: "Sessions this month", value: stats?.sessions_this_month ?? 0, delta: "Active", icon: TrendingUp },
   ];
 
   const firstName = user?.user_metadata?.full_name?.split(" ")[0];

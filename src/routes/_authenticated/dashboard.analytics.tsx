@@ -90,9 +90,12 @@ function AnalyticsPage() {
   const funnel = [
     { stage: "Views", count: totalViews, color: GRAD_VIOLET },
     { stage: "Try-on started", count: events.filter((e) => e.event_type === "tryon_started").length, color: GRAD_BLUE },
+    { stage: "Camera granted", count: events.filter((e) => e.event_type === "camera_permission_granted").length, color: "#0284C7" },
+    { stage: "Tracking active", count: events.filter((e) => e.event_type === "tracking_initialized").length, color: "#0EA5E9" },
     { stage: "Try-on completed", count: totalTryons, color: GRAD_CYAN },
     { stage: "Liked / engaged", count: totalLikes + totalWishlist, color: GRAD_GREEN },
     { stage: "Shared", count: totalShares, color: "#F59E0B" },
+    { stage: "Failed", count: events.filter((e) => e.event_type === "tryon_failed" || e.event_type === "camera_permission_denied").length, color: "#EF4444" },
   ];
 
   const productStats = products.map((p) => {

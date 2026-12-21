@@ -1,34 +1,107 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { generateAiHeroFromImage } from "@/lib/scan-ai.functions";
+import { createProcessingJob, registerAssetVersion, saveCalibration } from "@/lib/ar-pipeline.functions";
+import { validateGlbBuffer } from "@/lib/ar/validation";
+import type { ProcessedImagePipelineOutput } from "@/lib/ar/image-processor";
+import { suggestInitialCalibration } from "@/lib/ar/auto-pipeline";
+import type { ArCategory, ArSubtype, AssetValidationResult, ClothingAnchorsNorm } from "@/lib/ar/types";
 import { ArLivePreview } from "@/components/ArLivePreview";
 import { ColorControl } from "@/components/ColorControl";
-import { UploadCloud, Loader2, Sparkles, Copy, Check, X, Plus, Lock, Crown, Shirt, Sofa, Box, Sparkle } from "lucide-react";
+import {
+  UploadCloud,
+  Sparkles,
+  Shirt,
+  Sofa,
+  Glasses,
+  Gem,
+  Box,
+  CheckCircle2,
+  AlertTriangle,
+  Sliders,
+} from "lucide-react";
 
-type ArMode = "fashion" | "furniture" | "makeup";
-type ClothingSub = "top" | "bottom" | "accessory" | "jewellery";
-const MODE_INFO: Record<ArMode, { label: string; desc: string; Icon: any; accept: string; hint: string }> = {
-  fashion:   { label: "Fashion try-on",   desc: "Shirts, pants, accessories, jewellery", Icon: Shirt,   accept: "image/jpeg,image/png,image/webp", hint: "Upload garment / accessory photo (JPG / PNG / WebP)" },
-  furniture: { label: "Furniture / Decor", desc: "Place in customer's room",             Icon: Sofa,    accept: "image/jpeg,image/png,image/webp", hint: "Upload product photo (JPG / PNG / WebP)" },
-  makeup:    { label: "Makeup try-on",    desc: "Lipstick, eyeshadow, blush",            Icon: Sparkle, accept: "image/jpeg,image/png,image/webp", hint: "Upload product / swatch photo (JPG / PNG / WebP)" },
+type LegacyMode = "fashion" | "furniture" | "makeup";
+type ArMode = ArCategory;
+
+const SUBTYPE_OPTIONS: Record<ArCategory, { value: ArSubtype; label: string }[]> = {
+  eyewear: [
+    { value: "glasses", label: "Optical Glasses" },
+    { value: "sunglasses", label: "Sunglasses" },
+  ],
+  jewellery: [
+    { value: "ring", label: "Ring" },
+    { value: "earrings", label: "Earrings" },
+    { value: "necklace", label: "Necklace / Pendant" },
+    { value: "bracelet", label: "Bracelet" },
+    { value: "watch", label: "Watch" },
+  ],
+  clothing: [
+    { value: "top", label: "Top / Shirt / Jacket" },
+    { value: "bottom", label: "Bottom / Trousers" },
+  ],
+  furniture: [
+    { value: "chair", label: "Chair" },
+    { value: "sofa", label: "Sofa" },
+    { value: "table", label: "Table" },
+    { value: "bed", label: "Bed" },
+    { value: "cabinet", label: "Cabinet" },
+  ],
+};
+
+const MODE_INFO: Record<ArCategory, { label: string; desc: string; Icon: typeof Glasses; accept: string; hint: string }> = {
+  eyewear: {
+    label: "Eyewear AR",
+    desc: "Live face-tracked glasses & sunglasses",
+    Icon: Glasses,
+    accept: "image/jpeg,image/png,image/webp",
+    hint: "Upload front-facing eyewear photo (PNG/WebP/JPG) + optional .glb 3D frame",
+  },
+  jewellery: {
+    label: "Jewellery AR",
+    desc: "Rings, watches, bracelets, earrings & necklaces",
+    Icon: Gem,
+    accept: "image/jpeg,image/png,image/webp",
+    hint: "Upload clean jewellery photo + optional .glb 3D model",
+  },
+  clothing: {
+    label: "Clothing Try-On",
+    desc: "Live 2D body-aligned overlay + AI Photo Try-On",
+    Icon: Shirt,
+    accept: "image/jpeg,image/png,image/webp",
+    hint: "Upload flat-lay or ghost-mannequin garment photo",
+  },
+  furniture: {
+    label: "Furniture / 3D AR",
+    desc: "Room-scale WebXR / Scene Viewer / Quick Look",
+    Icon: Sofa,
+    accept: "image/jpeg,image/png,image/webp",
+    hint: "Upload furniture photo + .glb 3D model for real-world scale",
+  },
 };
 
 const FONT_OPTIONS = ["Inter", "Space Grotesk", "Plus Jakarta Sans", "DM Sans", "Manrope"];
 
-type UploadSearch = { mode?: ArMode; subtype?: ClothingSub };
+type UploadSearch = { mode?: ArCategory; subtype?: string };
+
+function mapLegacyMode(m?: string): ArCategory | undefined {
+  if (!m) return undefined;
+  if (m === "eyewear" || m === "jewellery" || m === "clothing" || m === "furniture") return m;
+  if (m === "fashion") return "clothing";
+  if (m === "makeup") return "eyewear";
+  return undefined;
+}
 
 export const Route = createFileRoute("/_authenticated/dashboard/upload")({
   validateSearch: (s: Record<string, unknown>): UploadSearch => {
-    const m = s.mode as ArMode | undefined;
-    const sub = s.subtype as ClothingSub | undefined;
-    const okMode = m && ["fashion", "furniture", "makeup"].includes(m) ? m : undefined;
-    const okSub = sub && ["top", "bottom", "accessory", "jewellery"].includes(sub) ? sub : undefined;
-    return { mode: okMode, subtype: okSub };
+    const m = s.mode as string | undefined;
+    const sub = s.subtype as string | undefined;
+    return { mode: mapLegacyMode(m), subtype: sub };
   },
   component: UploadPage,
 });
@@ -61,8 +134,16 @@ function UploadPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const generateHero = useServerFn(generateAiHeroFromImage);
+  const registerVersion = useServerFn(registerAssetVersion);
+  const createJob = useServerFn(createProcessingJob);
+  const persistCalibration = useServerFn(saveCalibration);
   const [plan, setPlan] = useState<"free" | "starter" | "growth">("free");
   const [file, setFile] = useState<File | null>(null);
+  const [autoPipeline, setAutoPipeline] = useState<ProcessedImagePipelineOutput | null>(null);
+  const [useTransparentCutout, setUseTransparentCutout] = useState(true);
+  const [analyzingImage, setAnalyzingImage] = useState(false);
+  const [glbFile, setGlbFile] = useState<File | null>(null);
+  const [glbValidation, setGlbValidation] = useState<AssetValidationResult | null>(null);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [name, setName] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -73,8 +154,30 @@ function UploadPage() {
   const [copied, setCopied] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<TimelineStep[]>(initialTimeline);
   const [logs, setLogs] = useState<UploadLog[]>([]);
-  const [arMode, setArMode] = useState<ArMode>(search.mode ?? "furniture");
-  const [subtype] = useState<ClothingSub | undefined>(search.subtype);
+  const [arMode, setArMode] = useState<ArMode>(search.mode ?? "eyewear");
+  const [subtype, setSubtype] = useState<ArSubtype>(
+    (search.subtype as ArSubtype) ?? SUBTYPE_OPTIONS[search.mode ?? "eyewear"][0].value,
+  );
+
+  // Category-specific physical dimensions (optional, improves real-world scale & calibration)
+  const [dimWidth, setDimWidth] = useState<string>("");
+  const [dimHeight, setDimHeight] = useState<string>("");
+  const [dimDepth, setDimDepth] = useState<string>("");
+  const [frameWidthMm, setFrameWidthMm] = useState<string>("140");
+  const [bridgeWidthMm, setBridgeWidthMm] = useState<string>("18");
+  const [templeLengthMm, setTempleLengthMm] = useState<string>("145");
+  const [ringSizeMm, setRingSizeMm] = useState<string>("17.3");
+  const [ringFinger, setRingFinger] = useState<"index" | "middle" | "ring" | "pinky">("ring");
+
+  // 4-point clothing anchor pins (normalized 0..1) for Mode A live 2D body-aligned try-on
+  const [activePin, setActivePin] = useState<keyof Pick<ClothingAnchorsNorm, "leftShoulder" | "rightShoulder" | "leftHip" | "rightHip">>("leftShoulder");
+  const [clothingAnchors, setClothingAnchors] = useState<ClothingAnchorsNorm>({
+    leftShoulder: [0.28, 0.16],
+    rightShoulder: [0.72, 0.16],
+    leftHip: [0.3, 0.85],
+    rightHip: [0.7, 0.85],
+  });
+  const anchorCanvasRef = useRef<HTMLDivElement | null>(null);
 
   // If user came from /dashboard/create, lock the mode picker to that choice.
   const modeLocked = !!search.mode;
@@ -118,18 +221,75 @@ function UploadPage() {
     });
   }, [user]);
 
-  const onFile = (f: File | null) => {
+  const onFile = async (f: File | null) => {
     if (!f) return;
-    const isModel = false;
-    const okType = isModel
-      ? /\.(glb|gltf)$/i.test(f.name) || f.type === "model/gltf-binary" || f.type === "model/gltf+json"
-      : ["image/jpeg", "image/png", "image/webp"].includes(f.type);
-    if (!okType) { toast.error(isModel ? "Upload a .glb or .gltf file" : "Use JPG, PNG or WebP"); return; }
-    const maxMb = isModel ? 50 : 10;
-    if (f.size > maxMb * 1024 * 1024) { toast.error(`Max ${maxMb}MB`); return; }
+    const okType = ["image/jpeg", "image/png", "image/webp"].includes(f.type);
+    if (!okType) { toast.error("Use JPG, PNG or WebP for the product photo"); return; }
+    if (f.size > 15 * 1024 * 1024) { toast.error("Max 15MB for product photo"); return; }
     setFile(f);
-    setPreview(isModel ? null : URL.createObjectURL(f));
+    setPreview(URL.createObjectURL(f));
     if (!name) setName(f.name.replace(/\.[^.]+$/, ""));
+
+    setAnalyzingImage(true);
+    try {
+      const { runClientAutoAssetPipeline } = await import("@/lib/ar/image-processor");
+      const out = await runClientAutoAssetPipeline(
+        f,
+        modeLocked ? arMode : undefined,
+        modeLocked ? subtype : undefined,
+        !!glbFile,
+      );
+      if (!out.validation.valid) {
+        const err = out.validation.checks.find((c) => !c.passed && c.severity === "error");
+        toast.error(err?.detail || "Product photo failed quality validation.");
+        setAutoPipeline(out);
+        return;
+      }
+      setAutoPipeline(out);
+      if (!modeLocked && out.detection.confidence !== "low") {
+        setArMode(out.detection.category);
+        setSubtype(out.detection.subtype);
+      }
+      if (out.suggestion.clothingAnchors) {
+        setClothingAnchors(out.suggestion.clothingAnchors);
+      }
+      if (out.backgroundRemoved) {
+        setUseTransparentCutout(true);
+        toast.success(
+          `Prepared transparent AR cutout (${Math.round(out.removedRatio * 100)}% background removed) · ${out.detection.category}`,
+        );
+      } else {
+        toast.success(`Analyzed image · ${out.analysis.width}×${out.analysis.height}px · QA ${out.validation.score}/100`);
+      }
+    } catch (err) {
+      console.warn("[upload] auto-pipeline fallback:", err);
+    } finally {
+      setAnalyzingImage(false);
+    }
+  };
+
+  const onGlbFile = async (f: File | null) => {
+    if (!f) return;
+    const isGlb = /\.(glb|gltf)$/i.test(f.name) || f.type === "model/gltf-binary" || f.type === "model/gltf+json";
+    if (!isGlb) {
+      toast.error("Please select a .glb or .gltf 3D model file");
+      return;
+    }
+    if (f.size > 50 * 1024 * 1024) {
+      toast.error("3D model exceeds 50MB limit");
+      return;
+    }
+    const buffer = await f.arrayBuffer();
+    const validation = validateGlbBuffer(buffer, arMode, 50 * 1024 * 1024);
+    setGlbValidation(validation);
+    if (!validation.valid) {
+      const errCheck = validation.checks.find((c) => !c.passed && c.severity === "error");
+      toast.error(errCheck?.detail || "Invalid 3D GLB asset");
+      setGlbFile(null);
+      return;
+    }
+    setGlbFile(f);
+    toast.success(`GLB validated · ${(validation.triangleCount ?? 0).toLocaleString()} triangles · QA ${validation.score}/100`);
   };
 
   const onExtraFiles = (files: FileList | null) => {
@@ -160,26 +320,58 @@ function UploadPage() {
   };
 
   const upload = async () => {
-    if (!file || !user) return;
+    if ((!file && !glbFile) || !user) return;
     setBusy(true);
     setTimeline(initialTimeline());
     setLogs([]);
     try {
-      const isModel = false;
-      setStep("Uploading image...");
-      markStep("Upload", "active");
-      log("Upload", `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)}MB`);
-      const ext = file.name.split(".").pop();
-      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
-        contentType: file.type || (undefined),
-      });
-      if (upErr) throw upErr;
+      let path: string | null = null;
+      let processedPath: string | null = null;
+      if (file) {
+        setStep("Uploading product photo...");
+        markStep("Upload", "active");
+        log("Upload", `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)}MB`);
+        const ext = file.name.split(".").pop();
+        path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
+          contentType: file.type || undefined,
+        });
+        if (upErr) throw upErr;
+
+        if (useTransparentCutout && autoPipeline?.processedFile) {
+          setStep("Uploading transparent AR cutout...");
+          processedPath = `${user.id}/${crypto.randomUUID()}-ar.png`;
+          const { error: cutErr } = await supabase.storage.from("product-images").upload(processedPath, autoPipeline.processedFile, {
+            contentType: "image/png",
+          });
+          if (cutErr) {
+            log("Cutout", "Fell back to original image");
+            processedPath = path;
+          } else {
+            log("AR Cutout", `Transparent PNG uploaded (${Math.round((autoPipeline.removedRatio || 0) * 100)}% BG removed)`);
+          }
+        } else {
+          processedPath = path;
+        }
+      }
+
+      let glbPath: string | null = null;
+      if (glbFile) {
+        setStep("Uploading 3D GLB model...");
+        markStep("Upload", "active");
+        log("3D Model", `${glbFile.name} · ${(glbFile.size / 1024 / 1024).toFixed(2)}MB`);
+        const glbExt = glbFile.name.split(".").pop() || "glb";
+        glbPath = `${user.id}/${crypto.randomUUID()}.${glbExt}`;
+        const { error: glbErr } = await supabase.storage.from("product-images").upload(glbPath, glbFile, {
+          contentType: glbFile.type || "model/gltf-binary",
+        });
+        if (glbErr) throw glbErr;
+      }
       markStep("Upload", "done");
 
       // Upload any vendor multi-angle photos (back/side/detail) in parallel
       const extraPaths: string[] = [];
-      if (!isModel && extraFiles.length > 0) {
+      if (extraFiles.length > 0) {
         log("Angles", `Uploading ${extraFiles.length} extra angle${extraFiles.length === 1 ? "" : "s"}`);
         const results = await Promise.all(extraFiles.map(async (f) => {
           const e = f.name.split(".").pop();
@@ -191,21 +383,41 @@ function UploadPage() {
         for (const p of results) if (p) extraPaths.push(p);
       }
 
+      const dimensionsPayload: Record<string, unknown> = {};
+      if (arMode === "furniture") {
+        if (dimWidth) dimensionsPayload.width = Number(dimWidth);
+        if (dimHeight) dimensionsPayload.height = Number(dimHeight);
+        if (dimDepth) dimensionsPayload.depth = Number(dimDepth);
+      } else if (arMode === "eyewear") {
+        if (frameWidthMm) dimensionsPayload.frameWidthMm = Number(frameWidthMm);
+        if (bridgeWidthMm) dimensionsPayload.bridgeWidthMm = Number(bridgeWidthMm);
+        if (templeLengthMm) dimensionsPayload.templeLengthMm = Number(templeLengthMm);
+      } else if (arMode === "jewellery" && subtype === "ring") {
+        if (ringSizeMm) dimensionsPayload.ringSizeMm = Number(ringSizeMm);
+        dimensionsPayload.finger = ringFinger;
+      }
 
+      const hasGlb = !!glbPath;
+      const hasTransparent2dReady =
+        (arMode === "eyewear" || arMode === "jewellery" || arMode === "clothing") &&
+        !!processedPath &&
+        (autoPipeline?.backgroundRemoved || autoPipeline?.analysis.hasExistingTransparency);
+
+      const dbArMode = arMode === "furniture" ? "furniture" : "fashion";
       setStep("Saving product...");
-      markStep("Scanning", isModel ? "done" : "active");
+      markStep("Scanning", hasGlb || hasTransparent2dReady ? "done" : "active");
       const { data: created, error: insErr } = await supabase.from("ar_products").insert({
         user_id: user.id,
         product_name: name || "Untitled Product",
-        original_image_url: isModel ? null : path,
-        processed_image_url: isModel ? null : path,
-        glb_url: isModel ? path : null,
-        ar_mode: arMode,
+        original_image_url: path,
+        processed_image_url: processedPath ?? path,
+        glb_url: glbPath,
+        ar_mode: dbArMode,
         ar_subtype: subtype ?? null,
-        status: isModel ? "ready" : "processing",
-        processing_step: isModel ? "complete" : "image_uploaded",
-        processing_progress: isModel ? 100 : 25,
-        file_size_bytes: file.size,
+        status: hasGlb || hasTransparent2dReady || !path ? "ready" : "processing",
+        processing_step: hasGlb || hasTransparent2dReady ? "complete" : "image_uploaded",
+        processing_progress: hasGlb || hasTransparent2dReady ? 100 : 25,
+        file_size_bytes: (file?.size ?? 0) + (glbFile?.size ?? 0),
         dominant_color: bg,
         button_label: label,
         button_bg_color: bg,
@@ -215,7 +427,6 @@ function UploadPage() {
         is_public: true,
         product_colors: colors,
         extra_images: extraPaths,
-
         use_gradient: useGradient,
         gradient_from: bg,
         gradient_to: bg2,
@@ -229,16 +440,85 @@ function UploadPage() {
           button_shadow: arButtonShadow,
           custom_button_text: customButtonText,
           font_family: fontFamily,
-          default_camera: arMode === "fashion" ? "front" : defaultCamera,
+          default_camera: arMode === "furniture" ? defaultCamera : "front",
           show_product_name: showProductName,
+          ar_meta: {
+            category: arMode,
+            subtype,
+            dimensionsCm: Object.keys(dimensionsPayload).length ? dimensionsPayload : undefined,
+            glbValidation: glbValidation ?? undefined,
+            clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,
+          },
         },
       } as any).select().single();
       if (insErr) throw insErr;
       log("Product", `Created ${created.id}`);
 
-      // For image uploads, run the same AI hero pass so plain uploads become
-        // Try-On-ready (clean studio render) just like camera scans.
-      if (!isModel) {
+      // Record initial asset version & calibration in our normalized pipeline tables
+      try {
+        await registerVersion({
+          data: {
+            productId: created.id,
+            assetType: glbPath ? "glb" : "processed_png",
+            storagePath: (glbPath || processedPath || path) as string,
+            fileSizeBytes: (glbFile?.size ?? (useTransparentCutout ? autoPipeline?.processedFile?.size : undefined) ?? file?.size ?? 0),
+            validationResult: ((glbValidation ?? autoPipeline?.validation) as unknown as Record<string, unknown>) ?? {
+              valid: true,
+              score: 85,
+              checks: [],
+            },
+            qualityScore: glbValidation?.score ?? autoPipeline?.validation.score ?? 85,
+            publishImmediately: !!glbPath || hasTransparent2dReady,
+          },
+        });
+        const activeSuggestion = autoPipeline
+          ? suggestInitialCalibration({
+              category: arMode,
+              subtype,
+              foregroundBox: autoPipeline.analysis.foregroundBox,
+              hasGlb,
+            })
+          : null;
+        if (activeSuggestion || arMode === "clothing") {
+          await persistCalibration({
+            data: {
+              productId: created.id,
+              category: arMode,
+              subtype,
+              anchorType: activeSuggestion?.anchorType ?? (arMode === "clothing" ? "torso" : "noseBridge"),
+              transform: activeSuggestion?.transform ?? { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+              dimensionsCm:
+                arMode === "furniture"
+                  ? {
+                      width: dimWidth ? Number(dimWidth) : undefined,
+                      height: dimHeight ? Number(dimHeight) : undefined,
+                      depth: dimDepth ? Number(dimDepth) : undefined,
+                    }
+                  : undefined,
+              categoryParams: arMode === "clothing" ? { clothingAnchors } : undefined,
+              publish: !!glbPath || hasTransparent2dReady,
+            },
+          });
+        }
+        await createJob({
+          data: {
+            productId: created.id,
+            category: arMode,
+            jobType: glbPath ? "glb_optimization" : "asset_preparation",
+            inputMeta: {
+              subtype,
+              hasGlb,
+              hasPhoto: !!path,
+              backgroundRemoved: !!autoPipeline?.backgroundRemoved,
+            },
+          },
+        });
+      } catch (pipeErr) {
+        console.warn("[upload] pipeline metadata hook warning:", pipeErr);
+      }
+
+      // For image uploads without a pre-built GLB or transparent 2D cutout, run the AI hero pass
+      if (path && !hasGlb && !hasTransparent2dReady) {
         markStep("Scanning", "done");
         markStep("Angle capture", "done");
         markStep("Mockup generation", "active");
@@ -253,6 +533,10 @@ function UploadPage() {
           markStep("Mockup generation", "error", e instanceof Error ? e.message : String(e));
           toast.warning("Try-On preview kept the original image (AI cleanup unavailable).");
         }
+      } else {
+        markStep("Scanning", "done");
+        markStep("Angle capture", "done");
+        markStep("Mockup generation", "done");
       }
 
       markStep("Try-On render", "done");
@@ -298,26 +582,39 @@ function UploadPage() {
         {/* Left: image upload + colors */}
         <div className="bg-card rounded-2xl p-6 glow-card">
           {modeLocked ? (
-            <div className="p-3 rounded-xl flex items-center gap-3"
+            <div className="p-3 rounded-xl flex items-center justify-between gap-3"
               style={{ background: "linear-gradient(135deg, rgba(2,132,199,0.08), rgba(56,189,248,0.04))", border: "1px solid rgba(2,132,199,0.18)" }}>
               <div className="text-sm">
                 <div className="font-semibold text-ink">{MODE_INFO[arMode].label}{subtype ? ` · ${subtype}` : ""}</div>
                 <div className="text-[11px]" style={{ color: "var(--ink-soft)" }}>{MODE_INFO[arMode].desc}</div>
               </div>
+              <select
+                value={subtype}
+                onChange={(e) => setSubtype(e.target.value as ArSubtype)}
+                className="text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-ink"
+              >
+                {SUBTYPE_OPTIONS[arMode].map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
             </div>
           ) : (
             <>
-              <h4 className="text-ink">1. Choose Try-On mode</h4>
-              <p className="text-sm mt-1" style={{ color: "var(--ink-soft)" }}>How will customers experience this product?</p>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <h4 className="text-ink">1. Choose AR Category</h4>
+              <p className="text-sm mt-1" style={{ color: "var(--ink-soft)" }}>Each category uses a specialized Live AR / 3D engine.</p>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(Object.keys(MODE_INFO) as ArMode[]).map((m) => {
                   const info = MODE_INFO[m];
+                  const Icon = info.Icon;
                   const active = arMode === m;
                   return (
                     <button
                       key={m}
                       type="button"
-                      onClick={() => { setArMode(m); setFile(null); setPreview(null); }}
+                      onClick={() => {
+                        setArMode(m);
+                        setSubtype(SUBTYPE_OPTIONS[m][0].value);
+                      }}
                       className="text-left p-3 rounded-xl border transition-all"
                       style={{
                         borderColor: active ? "var(--primary)" : "var(--border)",
@@ -325,11 +622,27 @@ function UploadPage() {
                         boxShadow: active ? "0 8px 24px -12px rgba(2,132,199,0.45)" : "none",
                       }}
                     >
-                      <div className="mt-2 text-sm font-semibold text-ink">{info.label}</div>
-                      <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-soft)" }}>{info.desc}</div>
+                      <div className="flex items-center gap-2 text-ink">
+                        <Icon size={16} className={active ? "text-primary" : "text-slate-500"} />
+                        <span className="text-sm font-semibold">{info.label}</span>
+                      </div>
+                      <div className="text-[11px] mt-1" style={{ color: "var(--ink-soft)" }}>{info.desc}</div>
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="mt-3">
+                <label className="text-xs text-muted uppercase tracking-wide">Product Subtype</label>
+                <select
+                  value={subtype}
+                  onChange={(e) => setSubtype(e.target.value as ArSubtype)}
+                  className="input-base mt-1"
+                >
+                  {SUBTYPE_OPTIONS[arMode].map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
               </div>
             </>
           )}
@@ -337,22 +650,219 @@ function UploadPage() {
           <h4 className="text-ink mt-6">2. Product image</h4>
           <label className="block mt-3">
             <div
-              className="border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-colors hover:border-primary bg-soft"
+              className="border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-colors hover:border-primary bg-soft"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0] ?? null); }}
             >
-              {preview ? (
-                <img src={preview} alt="preview" className="max-h-60 mx-auto object-contain" />
+              {analyzingImage ? (
+                <div className="py-6 text-sm text-slate-600">Analyzing image &amp; preparing AR cutout…</div>
+              ) : (useTransparentCutout && autoPipeline?.processedPreviewUrl) || preview ? (
+                <img
+                  src={useTransparentCutout && autoPipeline?.processedPreviewUrl ? autoPipeline.processedPreviewUrl : preview!}
+                  alt="preview"
+                  className="max-h-56 mx-auto object-contain rounded-lg"
+                  style={
+                    useTransparentCutout && autoPipeline?.processedPreviewUrl
+                      ? { backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)", backgroundSize: "12px 12px" }
+                      : undefined
+                  }
+                />
               ) : (
                 <>
-                  <UploadCloud size={48} className="mx-auto text-primary" />
-                  <div className="mt-4 font-display text-lg text-ink">Drop a photo here</div>
-                  <p className="text-sm mt-1">{MODE_INFO[arMode].hint}. Max 10MB.</p>
+                  <UploadCloud size={44} className="mx-auto text-primary" />
+                  <div className="mt-3 font-display text-lg text-ink">Drop a product photo here</div>
+                  <p className="text-sm mt-1">{MODE_INFO[arMode].hint}. Max 15MB.</p>
                 </>
               )}
               <input type="file" accept={MODE_INFO[arMode].accept} hidden onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
             </div>
           </label>
+
+          {/* Automatic Image Analysis & Category Readiness Card */}
+          {autoPipeline && (
+            <div className="mt-4 p-4 rounded-2xl border border-sky-200 bg-sky-50/60 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-ink">
+                  Auto-Pipeline · {autoPipeline.analysis.width}×{autoPipeline.analysis.height}px · QA {autoPipeline.validation.score}/100
+                </span>
+                <span className="rounded-full bg-white border border-sky-200 px-2.5 py-0.5 text-[11px] font-medium text-[#0369A1]">
+                  {autoPipeline.detection.confidence === "high"
+                    ? `Detected: ${autoPipeline.detection.category} (${autoPipeline.detection.subtype})`
+                    : `Category: ${arMode} (${subtype})`}
+                </span>
+              </div>
+
+              {autoPipeline.backgroundRemoved && (
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-sky-100 px-3 py-2">
+                  <span className="text-slate-700">
+                    Transparent AR PNG prepared ({Math.round(autoPipeline.removedRatio * 100)}% studio background removed)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setUseTransparentCutout((v) => !v)}
+                    className="font-semibold text-[#155EEF] hover:underline shrink-0"
+                  >
+                    {useTransparentCutout ? "Use original instead" : "Use transparent PNG"}
+                  </button>
+                </div>
+              )}
+
+              {(() => {
+                const s = suggestInitialCalibration({
+                  category: arMode,
+                  subtype,
+                  foregroundBox: autoPipeline.analysis.foregroundBox,
+                  hasGlb: !!glbFile,
+                });
+                return (
+                  <div className="space-y-1 text-slate-600">
+                    <div className="font-medium text-ink">{s.summary}</div>
+                    {s.merchantActionRequired.map((act) => (
+                      <div key={act}>• {act}</div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* Optional 3D GLB Upload + Real Binary Validation */}
+          <div className="mt-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Box size={16} className="text-primary" />
+                <span>3D Model (.glb / .gltf){arMode === "furniture" ? " — Recommended for Room AR" : " — Optional"}</span>
+              </div>
+              <label className="text-xs font-semibold text-primary cursor-pointer hover:underline">
+                {glbFile ? "Replace GLB" : "Upload GLB"}
+                <input type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden onChange={(e) => onGlbFile(e.target.files?.[0] ?? null)} />
+              </label>
+            </div>
+            {glbFile && glbValidation && (
+              <div className="mt-2.5 p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-ink flex items-center gap-1.5">
+                    {glbValidation.valid ? <CheckCircle2 size={14} className="text-emerald-600" /> : <AlertTriangle size={14} className="text-amber-600" />}
+                    {glbFile.name}
+                  </span>
+                  <span className="font-mono font-semibold text-primary">QA {glbValidation.score}/100</span>
+                </div>
+                {(glbValidation.meshCount !== undefined || glbValidation.triangleCount !== undefined) && (
+                  <div className="text-slate-500">
+                    {glbValidation.meshCount ?? 0} meshes · {(glbValidation.triangleCount ?? 0).toLocaleString()} triangles
+                  </div>
+                )}
+                {glbValidation.checks
+                  .filter((c) => !c.passed)
+                  .map((c) => (
+                    <div key={c.name} className="text-amber-700">• {c.name}: {c.detail}</div>
+                  ))}
+              </div>
+            )}
+          </div>
+
+          {/* Category-Specific Physical Dimensions */}
+          <div className="mt-4 p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div className="text-sm font-semibold text-ink flex items-center gap-2">
+              <Sliders size={15} className="text-primary" />
+              <span>Physical Dimensions & Calibration</span>
+            </div>
+            {arMode === "eyewear" && (
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="text-[11px] text-muted">Frame Width (mm)</label>
+                  <input type="number" className="input-base mt-1 text-sm" value={frameWidthMm} onChange={(e) => setFrameWidthMm(e.target.value)} placeholder="140" />
+                </div>
+                <div>
+                  <label className="text-[11px] text-muted">Bridge (mm)</label>
+                  <input type="number" className="input-base mt-1 text-sm" value={bridgeWidthMm} onChange={(e) => setBridgeWidthMm(e.target.value)} placeholder="18" />
+                </div>
+                <div>
+                  <label className="text-[11px] text-muted">Temple (mm)</label>
+                  <input type="number" className="input-base mt-1 text-sm" value={templeLengthMm} onChange={(e) => setTempleLengthMm(e.target.value)} placeholder="145" />
+                </div>
+              </div>
+            )}
+            {arMode === "furniture" && (
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="text-[11px] text-muted">Width (cm)</label>
+                  <input type="number" className="input-base mt-1 text-sm" value={dimWidth} onChange={(e) => setDimWidth(e.target.value)} placeholder="85" />
+                </div>
+                <div>
+                  <label className="text-[11px] text-muted">Height (cm)</label>
+                  <input type="number" className="input-base mt-1 text-sm" value={dimHeight} onChange={(e) => setDimHeight(e.target.value)} placeholder="78" />
+                </div>
+                <div>
+                  <label className="text-[11px] text-muted">Depth (cm)</label>
+                  <input type="number" className="input-base mt-1 text-sm" value={dimDepth} onChange={(e) => setDimDepth(e.target.value)} placeholder="80" />
+                </div>
+              </div>
+            )}
+            {arMode === "jewellery" && subtype === "ring" && (
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[11px] text-muted">Inner Diameter (mm)</label>
+                  <input type="number" step="0.1" className="input-base mt-1 text-sm" value={ringSizeMm} onChange={(e) => setRingSizeMm(e.target.value)} placeholder="17.3" />
+                </div>
+                <div>
+                  <label className="text-[11px] text-muted">Default Finger</label>
+                  <select className="input-base mt-1 text-sm" value={ringFinger} onChange={(e) => setRingFinger(e.target.value as typeof ringFinger)}>
+                    <option value="ring">Ring finger</option>
+                    <option value="index">Index finger</option>
+                    <option value="middle">Middle finger</option>
+                    <option value="pinky">Pinky finger</option>
+                  </select>
+                </div>
+              </div>
+            )}
+            {arMode === "clothing" && preview && (
+              <div className="space-y-2">
+                <div className="text-xs text-slate-600">
+                  Mode A Live Pose Anchors: select a pin and click on the garment photo to place shoulder & hem points.
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(["leftShoulder", "rightShoulder", "leftHip", "rightHip"] as const).map((pin) => (
+                    <button
+                      key={pin}
+                      type="button"
+                      onClick={() => setActivePin(pin)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                        activePin === pin ? "bg-[#155EEF] text-white border-[#155EEF]" : "bg-slate-50 text-slate-700 border-slate-200"
+                      }`}
+                    >
+                      {pin.replace(/([A-Z])/g, " $1")}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  ref={anchorCanvasRef}
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const x = Math.max(0, Math.min(1, Number(((e.clientX - rect.left) / rect.width).toFixed(3))));
+                    const y = Math.max(0, Math.min(1, Number(((e.clientY - rect.top) / rect.height).toFixed(3))));
+                    setClothingAnchors((prev) => ({ ...prev, [activePin]: [x, y] }));
+                  }}
+                  className="relative w-full max-w-[260px] mx-auto rounded-xl overflow-hidden border border-slate-200 cursor-crosshair bg-slate-50"
+                >
+                  <img src={preview} alt="Anchor pin canvas" className="w-full h-auto block select-none pointer-events-none" />
+                  {(["leftShoulder", "rightShoulder", "leftHip", "rightHip"] as const).map((pin) => {
+                    const [px, py] = clothingAnchors[pin];
+                    return (
+                      <span
+                        key={pin}
+                        title={pin}
+                        className={`absolute w-3.5 h-3.5 -ml-1.5 -mt-1.5 rounded-full border-2 border-white shadow ${
+                          activePin === pin ? "bg-[#155EEF] scale-125" : "bg-emerald-500"
+                        }`}
+                        style={{ left: `${px * 100}%`, top: `${py * 100}%` }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
 
           {true && (
             <div className="mt-5 p-4 rounded-2xl" style={{ background: "linear-gradient(135deg, rgba(124,58,237,0.05), rgba(56,189,248,0.05))", border: "1px solid rgba(124,58,237,0.18)" }}>
@@ -502,13 +1012,13 @@ function UploadPage() {
               arButtonText={customButtonText}
               showBranding={showBranding}
               showProductName={showProductName}
-              mode={arMode}
+              mode={arMode === "furniture" ? "furniture" : arMode === "eyewear" ? "makeup" : "fashion"}
               fontFamily={fontFamily}
             />
           </div>
 
 
-          <button onClick={upload} disabled={!file || busy || !!createdId} className="btn-primary w-full mt-6">
+          <button onClick={upload} disabled={(!file && !glbFile) || busy || !!createdId} className="btn-primary w-full mt-6">
             {busy ? step || "Working..." : createdId ? "Created" : "Create Try-On Product"}
           </button>
 
@@ -525,10 +1035,15 @@ function UploadPage() {
         <div className="mt-6 bg-card rounded-2xl p-6 glow-card">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h4 className="text-ink">3. Add it to your store</h4>
-              <p className="text-sm">Paste this snippet wherever you want your Try-On button to appear.</p>
+              <h4 className="text-ink">3. Calibrate & Add to your store</h4>
+              <p className="text-sm">Fine-tune anchors in the Calibration Studio or paste this snippet into your storefront.</p>
             </div>
-            <Link to="/dashboard/products" className="btn-ghost">Go to products →</Link>
+            <div className="flex items-center gap-2">
+              <Link to="/dashboard/products/$id/calibrate" params={{ id: createdId }} className="btn-primary text-sm">
+                Open Calibration & 3D Editor →
+              </Link>
+              <Link to="/dashboard/products" className="btn-ghost">Go to products →</Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">

@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
-import { Box, ExternalLink, Trash2, Upload, Copy, Check, Settings2, Share2, Download, Link2, QrCode, Code2, ShoppingBag, Globe } from "lucide-react";
+import { Box, ExternalLink, Trash2, Upload, Copy, Check, Settings2, Share2, Download, Link2, QrCode, Code2, ShoppingBag, Globe, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -13,7 +13,8 @@ type Product = {
   id: string; product_name: string; status: string; dominant_color: string;
   views_count: number; processing_progress: number; processed_image_url: string | null;
   original_image_url: string | null; created_at: string;
-  embed_token: string | null; view_count?: number;
+  embed_token: string | null; view_count?: number; is_public?: boolean;
+  ar_mode?: string; ar_subtype?: string | null; ar_customization?: any;
 };
 
 export const Route = createFileRoute("/_authenticated/dashboard/products/")({
@@ -24,6 +25,9 @@ function ProductsPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<"all" | "eyewear" | "jewellery" | "clothing" | "furniture">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "live" | "hidden">("all");
 
   const load = async () => {
     if (!user) return;
@@ -49,29 +53,77 @@ function ProductsPage() {
     toast.success("Deleted");
   };
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((p) => {
+      if (q && !p.product_name.toLowerCase().includes(q)) return false;
+      const cat = p.ar_customization?.ar_meta?.category || p.ar_mode || "clothing";
+      const normalizedCat = cat === "fashion" ? "clothing" : cat === "makeup" ? "eyewear" : cat;
+      if (categoryFilter !== "all" && normalizedCat !== categoryFilter) return false;
+      if (statusFilter === "live" && !p.is_public) return false;
+      if (statusFilter === "hidden" && p.is_public) return false;
+      return true;
+    });
+  }, [items, query, categoryFilter, statusFilter]);
+
   return (
     <DashboardShell title="My Try-Ons">
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <p className="text-xs uppercase tracking-wider text-muted">Catalog</p>
-          <h3 className="text-ink m-0 text-lg">{items.length} products</h3>
+          <h3 className="text-ink m-0 text-lg">{filtered.length} of {items.length} products</h3>
         </div>
         <Link to="/dashboard/upload" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-semibold text-white" style={{ background: "linear-gradient(135deg,#0369A1,#0EA5E9 60%,#38BDF8)" }}><Upload size={14} /> New Product</Link>
       </div>
+
+      {items.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2.5 mb-5">
+          <div className="relative flex-1 min-w-[200px] max-w-xs">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search products…"
+              className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-ink outline-none focus:border-[#155EEF]"
+            />
+          </div>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value as any)}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-ink"
+          >
+            <option value="all">All categories</option>
+            <option value="eyewear">Eyewear</option>
+            <option value="jewellery">Jewellery</option>
+            <option value="clothing">Clothing</option>
+            <option value="furniture">Furniture</option>
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as any)}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-ink"
+          >
+            <option value="all">All status</option>
+            <option value="live">Live</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </div>
+      )}
+
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
           {[0,1,2,3].map(i => <div key={i} className="bg-card rounded-xl h-48 animate-pulse" />)}
         </div>
-      ) : items.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <div className="bg-card rounded-2xl p-10 text-center">
           <Box size={40} className="mx-auto text-[var(--lavender)]" />
-          <h4 className="text-ink mt-3">No try-on products yet</h4>
-          <p className="mt-1 text-sm">Upload your first product photo to get started.</p>
-          <Link to="/dashboard/upload" className="btn-primary mt-5 inline-flex"><Upload size={14} /> Upload Now</Link>
+          <h4 className="text-ink mt-3">{items.length === 0 ? "No try-on products yet" : "No matching products"}</h4>
+          <p className="mt-1 text-sm">{items.length === 0 ? "Upload your first product photo to get started." : "Try clearing your search or category filter."}</p>
+          {items.length === 0 && <Link to="/dashboard/upload" className="btn-primary mt-5 inline-flex"><Upload size={14} /> Upload Now</Link>}
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {items.map((p) => (
+          {filtered.map((p) => (
             <ProductCard key={p.id} p={p} onDelete={() => del(p.id)} />
           ))}
         </div>
@@ -133,9 +185,29 @@ function ProductCard({ p, onDelete }: { p: Product; onDelete: () => void }) {
           <Link to="/dashboard/products/$id/customize" params={{ id: p.id }} className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-semibold" style={{ border: "1px solid rgba(2,132,199,0.25)", color: "var(--ink)" }}>
             <Settings2 size={11} /> Edit
           </Link>
-          {p.status === "ready" && (
+          <Link to="/dashboard/products/$id/calibrate" params={{ id: p.id }} className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-semibold" style={{ border: "1px solid rgba(2,132,199,0.25)", color: "var(--ink)" }}>
+            Calibrate
+          </Link>
+          {(p.status === "ready" || p.status === "published") && (
             <ShareDialog product={p} viewerUrl={viewerUrl} />
           )}
+          <button
+            type="button"
+            onClick={async () => {
+              const nextPub = !p.is_public;
+              const { error } = await supabase.from("ar_products").update({ is_public: nextPub }).eq("id", p.id);
+              if (error) toast.error(error.message);
+              else toast.success(nextPub ? "Published to storefront" : "Unpublished from storefront");
+            }}
+            className="inline-flex items-center justify-center px-2 py-1.5 rounded-lg text-[10px] font-semibold"
+            style={{
+              border: `1px solid ${p.is_public ? "rgba(16,185,129,0.35)" : "rgba(100,116,139,0.3)"}`,
+              color: p.is_public ? "#059669" : "#64748B",
+            }}
+            title={p.is_public ? "Click to unpublish" : "Click to publish"}
+          >
+            {p.is_public ? "Live" : "Hidden"}
+          </button>
           <button onClick={onDelete} className="inline-flex items-center justify-center w-8 h-8 rounded-lg" style={{ border: "1px solid rgba(239,68,68,0.35)", color: "#EF4444" }} title="Delete"><Trash2 size={12} /></button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { MessageCircle, X, Send, Sparkles, Loader2, GripVertical } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { motion, useDragControls } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
 
 const STORAGE_KEY = "easibie_help_chat_v1";
 
@@ -50,7 +51,17 @@ export function AiChatbot() {
   const [pos, setPos] = useState(() => loadPosition());
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const transport = useRef(new DefaultChatTransport({ api: "/api/chat" })).current;
+  const transport = useRef(
+    new DefaultChatTransport({
+      api: "/api/chat",
+      headers: async () => {
+        const { data } = await supabase.auth.getSession();
+        return data.session?.access_token
+          ? { Authorization: `Bearer ${data.session.access_token}` }
+          : ({} as Record<string, string>);
+      },
+    }),
+  ).current;
   const { messages, sendMessage, status, setMessages } = useChat({
     id: "easibie-help",
     messages: initial,
@@ -116,9 +127,9 @@ export function AiChatbot() {
           {/* Header */}
           <div className="px-4 py-3 flex items-center gap-2.5" style={{ background: "linear-gradient(135deg,#0B1220 0%,#0369A1 60%,#0EA5E9 100%)", color: "#fff" }}>
             <img
-              src="/easibie-logo.jpg"
+              src="/easibie-icon.svg"
               alt="Easibie"
-              className="w-8 h-8 rounded-lg object-cover border border-white/20 shrink-0"
+              className="w-8 h-8 rounded-lg object-cover shrink-0"
             />
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold leading-tight">Easibie Assistant</div>

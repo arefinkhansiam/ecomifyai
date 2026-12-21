@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Box, BarChart2, Link as LinkIcon, CreditCard, Settings, Bell, HelpCircle, Crown, Activity, Upload, ChevronDown, BookOpen, MessageCircleQuestion, ShoppingBag } from "lucide-react";
+import { LayoutDashboard, Box, BarChart2, Link as LinkIcon, CreditCard, Settings, Bell, HelpCircle, Crown, Activity, Upload, ChevronDown, BookOpen, MessageCircleQuestion, ShoppingBag, FlaskConical, ShieldCheck } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,7 @@ const NAV_MAIN = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/products", label: "Try-On Products", icon: Box },
   { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
+  { to: "/dashboard/ar-lab", label: "AR Lab", icon: FlaskConical },
   { to: "/dashboard/analytics", label: "Analytics", icon: BarChart2 },
   { to: "/dashboard/behaviour", label: "Customers", icon: Activity },
 ] as const;
@@ -36,6 +37,7 @@ const NAV_SALES = [
   { to: "/dashboard/shopify", label: "Shopify", icon: ShoppingBag },
   { to: "/dashboard/embed", label: "Embed & Share", icon: LinkIcon },
   { to: "/dashboard/billing", label: "Billing", icon: CreditCard },
+  { to: "/dashboard/admin", label: "Operations", icon: ShieldCheck },
   { to: "/dashboard/settings", label: "Profile", icon: Settings },
 ] as const;
 
@@ -104,9 +106,9 @@ export function DashboardShell({ title, children }: { title: string; children: R
             style={{ color: "#E3E3E3" }}
           >
             <img
-              src="/easibie-logo.jpg"
+              src="/easibie-icon.svg"
               alt="Easibie"
-              className="w-7 h-7 rounded-md object-cover shadow-xs border border-white/20 shrink-0"
+              className="w-7 h-7 rounded-md shrink-0"
             />
             <div className="min-w-0 flex-1 text-left">
               <div className="text-[13px] font-semibold truncate">{displayName}</div>
@@ -190,7 +192,7 @@ export function DashboardShell({ title, children }: { title: string; children: R
           style={{ background: "#FFFFFF", borderBottom: "1px solid #E1E3E5" }}>
           <div className="flex items-center gap-2">
             <Link to="/" className="md:hidden flex items-center gap-1.5" title="Back to home">
-              <img src="/easibie-logo.jpg" alt="Easibie" className="w-6 h-6 rounded-md object-cover border border-slate-200" />
+              <img src="/easibie-icon.svg" alt="Easibie" className="w-6 h-6 rounded-md" />
             </Link>
             <h2 className="text-[15px] font-semibold" style={{ color: "#1A1A1A", letterSpacing: "-0.01em" }}>{title}</h2>
           </div>

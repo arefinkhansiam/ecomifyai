@@ -86,7 +86,24 @@
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: #C7BEEB; border-radius: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::selection { background: #1F1747; color: #ffffff; }
+  ::selection { background: #155EEF; color: #ffffff; }
+  button:not(:disabled),
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  a[href],
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  select:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid #155EEF;
+    outline-offset: 2px;
+  }
 }
 
 @layer utilities {
@@ -190,4 +207,21 @@
     50% { box-shadow: 0 0 50px rgba(108,92,231,0.45); }
   }
   .pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
+
+  .landing-root {
+    background: #FFFFFF;
+    color: #111111;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .landing-root h1,
+  .landing-root h2,
+  .landing-root h3,
+  .landing-root h4 {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #111111;
+    letter-spacing: -0.025em;
+  }
+  .landing-root p {
+    color: #595959;
+  }
 }

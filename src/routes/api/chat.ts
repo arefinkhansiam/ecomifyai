@@ -16,10 +16,38 @@ Core capabilities you help with:
 Style: short answers (2-4 sentences max), step-by-step when needed, use plain language. If unsure, say so and suggest Contact support.
 Never invent features or prices. Never expose internal IDs.`;
 
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 20;
+const chatRateMap = new Map<string, { count: number; resetAt: number }>();
+
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const authHeader = request.headers.get("authorization") || "";
+        const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+        if (!token) {
+          return new Response("Authentication required", { status: 401 });
+        }
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: userData, error: authErr } = await supabaseAdmin.auth.getUser(token);
+        if (authErr || !userData?.user) {
+          return new Response("Invalid or expired session", { status: 401 });
+        }
+
+        const now = Date.now();
+        const uid = userData.user.id;
+        const entry = chatRateMap.get(uid);
+        if (!entry || now > entry.resetAt) {
+          chatRateMap.set(uid, { count: 1, resetAt: now + RATE_WINDOW_MS });
+        } else {
+          entry.count += 1;
+          if (entry.count > RATE_MAX) {
+            return new Response("Rate limit exceeded", { status: 429 });
+          }
+        }
+
         const { messages } = (await request.json()) as { messages?: UIMessage[] };
         if (!Array.isArray(messages)) return new Response("Messages required", { status: 400 });
         const key = process.env.LOVABLE_API_KEY;

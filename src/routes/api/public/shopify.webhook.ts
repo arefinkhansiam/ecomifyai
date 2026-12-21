@@ -85,8 +85,23 @@ export const Route = createFileRoute("/api/public/shopify/webhook")({
             case "app/uninstalled": {
               await supabaseAdmin
                 .from("shopify_stores")
-                .update({ uninstalled_at: new Date().toISOString(), sync_status: "uninstalled" })
+                .update({ uninstalled_at: new Date().toISOString(), sync_status: "uninstalled", access_token: "" })
                 .eq("shop_domain", shop);
+              break;
+            }
+            case "customers/data_request": {
+              // Easibie does not store shopper PII on Shopify customer IDs; acknowledge cleanly.
+              break;
+            }
+            case "customers/redact": {
+              // No shopper PII stored per Shopify customer ID.
+              break;
+            }
+            case "shop/redact": {
+              if (store) {
+                await supabaseAdmin.from("shopify_products").delete().eq("store_id", store.id);
+              }
+              await supabaseAdmin.from("shopify_stores").delete().eq("shop_domain", shop);
               break;
             }
           }

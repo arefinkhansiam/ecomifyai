@@ -1,8 +1,6 @@
 (function () {
   "use strict";
-  // Easibie Try-On Widget - drop-in script for any website
-  var SUPABASE_URL = "https://ygsaduwfmycbrvjqbdbu.supabase.co";
-  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlnc2FkdXdmbXljYnJ2anFiZGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MTc1MTYsImV4cCI6MjA5NjM5MzUxNn0.H_sQ0JmPLfR62HXaJ5NrXWmVcm1s8xk5a1ez2XhF8M0";
+  // Easibie Try-On Widget - drop-in script for any website (fetches config via /api/public/widget-config)
 
   var currentScript = document.currentScript || (function () {
     var scripts = document.getElementsByTagName("script");
@@ -159,11 +157,8 @@
     });
   }
 
-  fetch(SUPABASE_URL + "/rest/v1/ar_products?id=eq." + encodeURIComponent(productId) +
-    "&select=button_label,button_bg_color,button_text_color,button_border_radius,button_size,use_gradient,gradient_from,gradient_to,ar_customization", {
-    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-  })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { render((rows && rows[0]) || {}); })
+  fetch(origin + "/api/public/widget-config?productId=" + encodeURIComponent(productId))
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (res) { render((res && res.product) || {}); })
     .catch(function () { render({}); });
 })();

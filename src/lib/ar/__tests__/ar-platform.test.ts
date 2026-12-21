@@ -1,0 +1,417 @@
+import { describe, expect, it } from "vitest";
+import { validateGlbBuffer, validateImageMetadata } from "../validation";
+import { decideCategoryExperience } from "../capabilities";
+import { buildTryOnItManifest, resolveCategory } from "../runtime-adapter";
+import { canTransitionJob, type DeviceCapabilities } from "../types";
+import { isValidShopDomain, signState, verifyState } from "@/lib/shopify-helpers.server";
+import {
+  analyzeRgbaBuffer,
+  inferCategoryFromFilename,
+  removeUniformBackgroundRgba,
+  suggestInitialCalibration,
+} from "../auto-pipeline";
+
+function makeMinimalValidGlb(): ArrayBuffer {
+  const gltfJson = JSON.stringify({
+    asset: { version: "2.0" },
+    meshes: [
+      {
+        primitives: [
+          {
+            attributes: { POSITION: 0, NORMAL: 1 },
+          },
+        ],
+      },
+    ],
+    materials: [{ name: "DefaultMat" }],
+    accessors: [
+      { count: 3, min: [-0.5, -0.5, -0.5], max: [0.5, 0.5, 0.5], type: "VEC3", componentType: 5126 },
+      { count: 3, type: "VEC3", componentType: 5126 },
+    ],
+  });
+  const enc = new TextEncoder().encode(gltfJson);
+  const pad = (4 - (enc.length % 4)) % 4;
+  const chunkLen = enc.length + pad;
+  const totalLen = 20 + chunkLen;
+  const buf = new ArrayBuffer(totalLen);
+  const view = new DataView(buf);
+  view.setUint32(0, 0x46546c67, true); // glTF
+  view.setUint32(4, 2, true); // version 2
+  view.setUint32(8, totalLen, true);
+  view.setUint32(12, chunkLen, true);
+  view.setUint32(16, 0x4e4f534a, true); // JSON
+  new Uint8Array(buf, 20, enc.length).set(enc);
+  for (let i = 0; i < pad; i++) new Uint8Array(buf, 20 + enc.length + i, 1)[0] = 0x20;
+  return buf;
+}
+
+const FULL_CAPS: DeviceCapabilities = {
+  hasCameraApi: true,
+  hasFrontCamera: true,
+  hasBackCamera: true,
+  hasWebGL: true,
+  webglVersion: 2,
+  maxTextureSize: 4096,
+  hasWasm: true,
+  hasWorkers: true,
+  hasWebXRImmersiveAR: true,
+  supportsQuickLook: false,
+  supportsSceneViewer: true,
+  deviceMemoryGb: 8,
+  hardwareConcurrency: 8,
+  devicePixelRatio: 2,
+  isSecureContext: true,
+  recommendedProfile: "high",
+};
+
+describe("Easibie AR Validation", () => {
+  it("validates a proper GLB v2 binary buffer", () => {
+    const res = validateGlbBuffer(makeMinimalValidGlb(), "eyewear");
+    expect(res.valid).toBe(true);
+    expect(res.meshCount).toBe(1);
+    expect(res.vertexCount).toBe(3);
+    expect(res.triangleCount).toBe(1);
+    expect(res.score).toBe(100);
+  });
+
+  it("rejects corrupted/non-GLB buffers", () => {
+    const bad = new ArrayBuffer(32);
+    const res = validateGlbBuffer(bad, "furniture");
+    expect(res.valid).toBe(false);
+    expect(res.score).toBe(0);
+  });
+
+  it("validates image dimensions and rejects tiny images", () => {
+    const ok = validateImageMetadata({ mimeType: "image/png", sizeBytes: 1024 * 500, width: 1024, height: 1024 });
+    expect(ok.valid).toBe(true);
+    expect(ok.score).toBe(100);
+
+    const tooSmall = validateImageMetadata({ mimeType: "image/jpeg", sizeBytes: 50_000, width: 120, height: 120 });
+    expect(tooSmall.valid).toBe(false);
+  });
+});
+
+describe("Category Resolution & Capability Engine", () => {
+  it("resolves legacy and canonical categories accurately", () => {
+    expect(resolveCategory("eyewear", "sunglasses")).toEqual({ category: "eyewear", subtype: "sunglasses" });
+    expect(resolveCategory("fashion", "top")).toEqual({ category: "clothing", subtype: "top" });
+    expect(resolveCategory("jewelry", "ring")).toEqual({ category: "jewellery", subtype: "ring" });
+    expect(resolveCategory("furniture", "sofa")).toEqual({ category: "furniture", subtype: "sofa" });
+  });
+
+  it("selects live_3d when eyewear has GLB and full capabilities", () => {
+    const dec = decideCategoryExperience("eyewear", FULL_CAPS, {
+      hasGlb: true,
+      hasUsdz: false,
+      hasImage: true,
+    });
+    expect(dec.mode).toBe("live_3d");
+    expect(dec.state).toBe("supported");
+  });
+
+  it("falls back to ai_photo for clothing without 4-point anchors", () => {
+    const dec = decideCategoryExperience("clothing", FULL_CAPS, {
+      hasGlb: false,
+      hasUsdz: false,
+      hasImage: true,
+      hasClothingAnchors: false,
+    });
+    expect(dec.mode).toBe("ai_photo");
+  });
+
+  it("selects model_viewer_ar for furniture with GLB on WebXR/SceneViewer devices", () => {
+    const dec = decideCategoryExperience("furniture", FULL_CAPS, {
+      hasGlb: true,
+      hasUsdz: false,
+      hasImage: true,
+    });
+    expect(dec.mode).toBe("model_viewer_ar");
+  });
+});
+
+describe("TryOnIt Manifest Adapter", () => {
+  it("maps 3D eyewear with calibration transform", () => {
+    const m = buildTryOnItManifest({
+      id: "11111111-1111-4111-8111-111111111111",
+      name: "Aviator Gold",
+      category: "eyewear",
+      subtype: "sunglasses",
+      glbUrl: "https://example.com/aviator.glb",
+      calibration: {
+        productId: "11111111-1111-4111-8111-111111111111",
+        category: "eyewear",
+        anchorType: "noseBridge",
+        transform: { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1.05, 1.05, 1.05] },
+        status: "published",
+        versionNumber: 1,
+      },
+    });
+    expect(m?.type).toBe("glasses");
+  });
+
+  it("maps ring to 3D ring manifest with finger & size", () => {
+    const m = buildTryOnItManifest({
+      id: "22222222-2222-4222-8222-222222222222",
+      name: "Solitaire Ring",
+      category: "jewellery",
+      subtype: "ring",
+      glbUrl: "https://example.com/ring.glb",
+    });
+    expect(m?.type).toBe("ring");
+  });
+});
+
+describe("Job State Machine", () => {
+  it("enforces valid transitions and rejects invalid jumps", () => {
+    expect(canTransitionJob("uploaded", "queued")).toBe(true);
+    expect(canTransitionJob("queued", "validating")).toBe(true);
+    expect(canTransitionJob("uploaded", "published")).toBe(false);
+    expect(canTransitionJob("failed", "queued")).toBe(true);
+    expect(canTransitionJob("published", "failed")).toBe(false);
+  });
+});
+
+describe("Image & GLB Validation Edge Cases", () => {
+  it("rejects unsupported image MIME types", () => {
+    const res = validateImageMetadata({ mimeType: "image/gif", sizeBytes: 100_000, width: 1000, height: 1000 });
+    expect(res.valid).toBe(false);
+  });
+
+  it("rejects oversized image uploads over 15MB", () => {
+    const res = validateImageMetadata({ mimeType: "image/png", sizeBytes: 20 * 1024 * 1024, width: 1024, height: 1024 });
+    expect(res.valid).toBe(false);
+  });
+});
+
+describe("Shopify OAuth & Domain Helpers", () => {
+  it("validates myshopify.com domains and rejects custom domains", () => {
+    expect(isValidShopDomain("easibie-demo.myshopify.com")).toBe(true);
+    expect(isValidShopDomain("evil.com")).toBe(false);
+    expect(isValidShopDomain("demo.myshopify.com/admin")).toBe(false);
+  });
+
+  it("signs and verifies OAuth state tokens and rejects tampering", () => {
+    process.env.SHOPIFY_API_SECRET = "test_shopify_secret_123";
+    const state = signState("user-123", "nonce-abc");
+    expect(verifyState(state)).toEqual({ userId: "user-123", nonce: "nonce-abc" });
+    expect(verifyState(state.replace("user-123", "user-999"))).toBeNull();
+  });
+});
+
+describe("All 4 Categories Capability & Manifest Matrix", () => {
+  it("maps 2D eyewear PNG to face.overlay2d and earrings/necklace to jewellery manifests", () => {
+    const eyewear2d = buildTryOnItManifest({
+      id: "44444444-4444-4444-8444-444444444444",
+      name: "Clear Frame 2D",
+      category: "eyewear",
+      subtype: "glasses",
+      imageUrl: "https://example.com/glasses.png",
+    });
+    expect(eyewear2d?.type).toBe("face.overlay2d");
+
+    const earrings = buildTryOnItManifest({
+      id: "55555555-5555-4555-8555-555555555555",
+      name: "Pearl Drops",
+      category: "jewellery",
+      subtype: "earrings",
+      glbUrl: "https://example.com/earrings.glb",
+    });
+    expect(earrings?.type).toBe("earrings");
+
+    const necklace = buildTryOnItManifest({
+      id: "66666666-6666-4666-8666-666666666666",
+      name: "Gold Chain",
+      category: "jewellery",
+      subtype: "necklace",
+      imageUrl: "https://example.com/necklace.png",
+    });
+    expect(necklace?.type).toBe("face.overlay2d");
+    if (necklace?.type === "face.overlay2d") {
+      expect(necklace.anchor).toBe("chin");
+    }
+
+    const bracelet = buildTryOnItManifest({
+      id: "77777777-7777-4777-8777-777777777777",
+      name: "Silver Cuff",
+      category: "jewellery",
+      subtype: "bracelet",
+      glbUrl: "https://example.com/bracelet.glb",
+    });
+    expect(bracelet?.type).toBe("watch");
+  });
+
+  it("falls back to interactive 3D viewer on desktop browsers without WebXR/SceneViewer", () => {
+    const desktopCaps: DeviceCapabilities = {
+      ...FULL_CAPS,
+      hasWebXRImmersiveAR: false,
+      supportsSceneViewer: false,
+      supportsQuickLook: false,
+    };
+    const dec = decideCategoryExperience("furniture", desktopCaps, {
+      hasGlb: true,
+      hasUsdz: false,
+      hasImage: true,
+    });
+    expect(dec.mode).toBe("model_viewer_3d");
+    expect(dec.state).toBe("supported_with_limitations");
+  });
+});
+
+function makeStudioProductRgba(w: number, h: number, box: { x0: number; y0: number; x1: number; y1: number }): Uint8ClampedArray {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const inFg = x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1;
+      // White studio background (252,252,252), dark product silhouette (30,60,120)
+      data[i] = inFg ? 30 : 252;
+      data[i + 1] = inFg ? 60 : 252;
+      data[i + 2] = inFg ? 120 : 252;
+      data[i + 3] = 255;
+    }
+  }
+  return data;
+}
+
+describe("Automatic Image-to-AR Pipeline (All 4 Categories)", () => {
+  it("processes eyewear photo -> removes studio BG, detects eyewear, suggests noseBridge calibration & builds manifest", () => {
+    const det = inferCategoryFromFilename("aviator-sunglasses-front.jpg", 1000, 500);
+    expect(det.category).toBe("eyewear");
+    expect(det.subtype).toBe("sunglasses");
+
+    const rgba = makeStudioProductRgba(64, 64, { x0: 10, y0: 20, x1: 53, y1: 42 });
+    const analysis = analyzeRgbaBuffer(rgba, 64, 64);
+    expect(analysis.hasUniformBackground).toBe(true);
+
+    const cut = removeUniformBackgroundRgba(rgba, 64, 64, analysis.estimatedBgRgb);
+    expect(cut.removedRatio).toBeGreaterThan(0.5);
+    expect(cut.rgba[(30 * 64 + 30) * 4 + 3]).toBe(255); // center stays opaque
+    expect(cut.rgba[3]).toBe(0); // corner becomes transparent
+
+    const sug = suggestInitialCalibration({
+      category: det.category,
+      subtype: det.subtype,
+      foregroundBox: analysis.foregroundBox,
+    });
+    expect(sug.readyFor2dLiveAr).toBe(true);
+    expect(sug.anchorType).toBe("noseBridge");
+
+    const manifest = buildTryOnItManifest({
+      id: "88888888-8888-4888-8888-888888888888",
+      name: "Aviator Sunglasses",
+      category: "eyewear",
+      subtype: "sunglasses",
+      imageUrl: "https://example.com/aviator-ar.png",
+      calibration: {
+        productId: "88888888-8888-4888-8888-888888888888",
+        category: "eyewear",
+        anchorType: sug.anchorType,
+        transform: sug.transform,
+        status: "published",
+        versionNumber: 1,
+      },
+    });
+    expect(manifest?.type).toBe("face.overlay2d");
+  });
+
+  it("processes jewellery photo -> detects ring/earrings and assigns category-specific anchors", () => {
+    const det = inferCategoryFromFilename("diamond-solitaire-ring.png", 800, 800);
+    expect(det.category).toBe("jewellery");
+    expect(det.subtype).toBe("ring");
+
+    const rgba = makeStudioProductRgba(64, 64, { x0: 20, y0: 20, x1: 44, y1: 44 });
+    const analysis = analyzeRgbaBuffer(rgba, 64, 64);
+    const sug = suggestInitialCalibration({
+      category: det.category,
+      subtype: det.subtype,
+      foregroundBox: analysis.foregroundBox,
+    });
+    expect(sug.anchorType).toBe("ringFinger");
+    expect(sug.requiresGlbFor3dAr).toBe(true);
+  });
+
+  it("processes clothing photo -> removes BG, auto-places 4-point shoulder/hip anchors & builds clothing.top manifest", () => {
+    const det = inferCategoryFromFilename("sky-blue-tshirt.jpg", 1000, 1000);
+    expect(det.category).toBe("clothing");
+    expect(det.subtype).toBe("top");
+
+    const rgba = makeStudioProductRgba(64, 64, { x0: 12, y0: 8, x1: 52, y1: 56 });
+    const analysis = analyzeRgbaBuffer(rgba, 64, 64);
+    const sug = suggestInitialCalibration({
+      category: det.category,
+      subtype: det.subtype,
+      foregroundBox: analysis.foregroundBox,
+    });
+    expect(sug.readyFor2dLiveAr).toBe(true);
+    expect(sug.clothingAnchors).toBeDefined();
+
+    const manifest = buildTryOnItManifest({
+      id: "99999999-9999-4999-8999-999999999999",
+      name: "Sky Blue T-Shirt",
+      category: "clothing",
+      subtype: "top",
+      imageUrl: "https://example.com/tshirt-ar.png",
+      calibration: {
+        productId: "99999999-9999-4999-8999-999999999999",
+        category: "clothing",
+        anchorType: "torso",
+        transform: sug.transform,
+        clothingAnchors: sug.clothingAnchors,
+        status: "published",
+        versionNumber: 1,
+      },
+    });
+    expect(manifest?.type).toBe("clothing.top");
+  });
+
+  it("processes furniture photo -> honestly requires GLB + dimensions instead of faking 3D from 2D", () => {
+    const det = inferCategoryFromFilename("boucle-armchair.jpg", 1000, 1000);
+    expect(det.category).toBe("furniture");
+    expect(det.subtype).toBe("chair");
+
+    const rgba = makeStudioProductRgba(64, 64, { x0: 10, y0: 10, x1: 54, y1: 54 });
+    const analysis = analyzeRgbaBuffer(rgba, 64, 64);
+    const sug = suggestInitialCalibration({
+      category: det.category,
+      subtype: det.subtype,
+      foregroundBox: analysis.foregroundBox,
+      hasGlb: false,
+    });
+    expect(sug.readyFor2dLiveAr).toBe(false);
+    expect(sug.requiresGlbFor3dAr).toBe(true);
+  });
+});
+
+describe("Capability Fallbacks", () => {
+  it("marks live eyewear unavailable when camera API or WebGL is absent", () => {
+    const noCam: DeviceCapabilities = { ...FULL_CAPS, hasCameraApi: false, hasWebGL: false };
+    const dec = decideCategoryExperience("eyewear", noCam, { hasGlb: true, hasUsdz: false, hasImage: true });
+    expect(dec.mode).toBe("fallback");
+    expect(["unsupported_graphics", "unsupported_browser"]).toContain(dec.state);
+  });
+
+  it("builds clothing.top live 2D manifest when 4-point anchors are provided", () => {
+    const m = buildTryOnItManifest({
+      id: "33333333-3333-4333-8333-333333333333",
+      name: "Classic Tee",
+      category: "clothing",
+      subtype: "top",
+      imageUrl: "https://example.com/tee.png",
+      calibration: {
+        productId: "33333333-3333-4333-8333-333333333333",
+        category: "clothing",
+        anchorType: "torso",
+        transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        clothingAnchors: {
+          leftShoulder: [0.25, 0.15],
+          rightShoulder: [0.75, 0.15],
+          leftHip: [0.3, 0.85],
+          rightHip: [0.7, 0.85],
+        },
+        status: "published",
+        versionNumber: 1,
+      },
+    });
+    expect(m?.type).toBe("clothing.top");
+  });
+});

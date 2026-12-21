@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,9 +77,14 @@ function ShopifyPage() {
     onError: (e: any) => toast.error(e?.message || "Re-sync failed"),
   });
 
-  function startInstall() {
+  async function startInstall() {
     if (!user?.id) {
       toast.error("Please sign in");
+      return;
+    }
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) {
+      toast.error("Session expired. Please sign in again.");
       return;
     }
     const raw = shopInput.trim().toLowerCase().replace(/^https?:\/\//, "");
@@ -94,7 +100,7 @@ function ShopifyPage() {
       toast.error("Enter a .myshopify.com domain or admin.shopify.com/store/<handle> link");
       return;
     }
-    const params = new URLSearchParams({ shop: cleaned, user_id: user.id });
+    const params = new URLSearchParams({ shop: cleaned, token: session.access_token });
     window.location.href = `/api/public/shopify/install?${params.toString()}`;
   }
 

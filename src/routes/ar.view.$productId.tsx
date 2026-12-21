@@ -1,6 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
+import { resolveCategory } from "@/lib/ar/runtime-adapter";
 
 export const Route = createFileRoute("/ar/view/$productId")({
   ssr: false,
@@ -12,30 +14,30 @@ export const Route = createFileRoute("/ar/view/$productId")({
     ],
   }),
   loader: async ({ params }) => {
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from("ar_products")
-      .select("id, user_id, product_name, original_image_url, processed_image_url, button_label, button_bg_color, button_text_color, status, is_public, dominant_color, product_colors, show_branding, ar_customization, ar_mode, ar_subtype")
+      .select("id, user_id, product_name, original_image_url, processed_image_url, glb_url, usdz_url, button_label, button_bg_color, button_text_color, status, is_public, dominant_color, product_colors, show_branding, ar_customization, ar_mode, ar_subtype")
       .eq("id", params.productId)
       .maybeSingle();
-    if (error || !data || data.status !== "ready" || !data.is_public) throw notFound();
-    let imageUrl: string | null = null;
-    const imagePath = data.processed_image_url || data.original_image_url;
-    if (imagePath) {
-      if (/^https?:\/\//i.test(imagePath)) {
-        imageUrl = imagePath;
-      } else {
-        const { data: signed } = await supabase.storage.from("product-images").createSignedUrl(imagePath, 3600);
-        imageUrl = signed?.signedUrl ?? null;
-        if (!imageUrl) {
-          const { data: pub } = supabase.storage.from("product-images").getPublicUrl(imagePath);
-          imageUrl = pub?.publicUrl ?? null;
-        }
-      }
-    }
+    const isReady = data && (data.status === "ready" || data.status === "published") && data.is_public;
+    if (error || !isReady) throw notFound();
+    const resolveAssetUrl = async (path: string | null | undefined) => {
+      if (!path) return null;
+      if (/^https?:\/\//i.test(path)) return path;
+      const { data: signed } = await supabase.storage.from("product-images").createSignedUrl(path, 3600);
+      if (signed?.signedUrl) return signed.signedUrl;
+      const { data: pub } = supabase.storage.from("product-images").getPublicUrl(path);
+      return pub?.publicUrl ?? null;
+    };
+    const [imageUrl, glbUrl, usdzUrl] = await Promise.all([
+      resolveAssetUrl(data.processed_image_url || data.original_image_url),
+      resolveAssetUrl((data as any).glb_url),
+      resolveAssetUrl((data as any).usdz_url),
+    ]);
     // Fetch vendor branding (watermark + page customization)
     const { data: branding } = await supabase
       .from("tryon_branding").select("*").eq("user_id", (data as any).user_id).maybeSingle();
-    return { product: data as any, imageUrl, branding: (branding as any) ?? null };
+    return { product: data as any, imageUrl, glbUrl, usdzUrl, branding: (branding as any) ?? null };
   },
   notFoundComponent: () => <NotReady />,
   errorComponent: () => <NotReady />,
@@ -151,12 +153,55 @@ function TopBar({ name, showName, overlay, fontColor, accent, onClose, badge }: 
 }
 
 function ARRouter() {
-  const { product } = Route.useLoaderData();
-  const raw = (product.ar_mode || "furniture") as string;
-  // Legacy model mode removed — fall back to furniture scene placement
-  const mode: "fashion" | "furniture" | "makeup" =
-    raw === "fashion" ? "fashion" : raw === "makeup" ? "makeup" : "furniture";
-  return <CameraComposeView mode={mode} />;
+  const { product, imageUrl, glbUrl, usdzUrl, branding } = Route.useLoaderData();
+  const cust = useCustomization(product, branding);
+  const custObj = (product.ar_customization || {}) as Record<string, any>;
+  const meta = (custObj.ar_meta || {}) as Record<string, any>;
+  const rawCategory = meta.category || product.ar_mode;
+  const resolved = resolveCategory(rawCategory, product.ar_subtype);
+  const photoMode: "fashion" | "furniture" | "makeup" =
+    resolved.category === "furniture"
+      ? "furniture"
+      : product.ar_mode === "makeup"
+        ? "makeup"
+        : "fashion";
+
+  const dims = meta.dimensionsCm || custObj.dimensionsCm || undefined;
+  const calibration = meta.transform || meta.clothingAnchors
+    ? {
+        productId: product.id,
+        category: resolved.category,
+        subtype: resolved.subtype,
+        anchorType: meta.anchor_type || "default",
+        transform: meta.transform || { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        dimensionsCm: dims,
+        eyewear: meta.category_params,
+        jewellery: meta.category_params,
+        clothingAnchors: meta.category_params?.clothingAnchors || meta.clothingAnchors,
+        status: "published" as const,
+        versionNumber: meta.calibration_version || 1,
+      }
+    : null;
+
+  return (
+    <CustomerTryOnRuntime
+      productId={product.id}
+      productName={product.product_name}
+      arMode={rawCategory}
+      arSubtype={product.ar_subtype}
+      imageUrl={imageUrl}
+      glbUrl={glbUrl}
+      usdzUrl={usdzUrl}
+      dimensionsCm={dims}
+      calibration={calibration}
+      accentColor={cust.accent}
+      overlayColor={cust.overlay}
+      fontColor={cust.fontColor}
+      showBranding={product.show_branding !== false}
+      onClose={exitView}
+      onRenderPhotoFallback={() => <CameraComposeView mode={photoMode} />}
+    />
+  );
 }
 
 /* ============================================================
@@ -742,7 +787,7 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
 
       {product.show_branding !== false && (
         <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-full text-[9px] uppercase tracking-wider opacity-80 inline-flex items-center gap-1.5" style={{ background: cust.overlay, color: cust.fontColor }}>
-          <img src="/easibie-logo.jpg" alt="" className="w-3.5 h-3.5 rounded-[3px] object-cover" />
+          <img src="/easibie-icon.svg" alt="" className="w-3.5 h-3.5 rounded-[3px]" />
           <span>Powered by <span className="font-bold" style={{ color: cust.accent }}>Easibie</span></span>
         </div>
       )}

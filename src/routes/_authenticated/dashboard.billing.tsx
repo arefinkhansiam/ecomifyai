@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
+import { downgradeToFreePlan } from "@/lib/billing.functions";
 import { CheckCircle2, CreditCard, Sparkles, Crown, Zap, Gem, X, Check, ArrowRight, Loader2 } from "lucide-react";
 import { PLANS, type Plan } from "@/components/PricingCards";
 
@@ -65,15 +67,19 @@ function BillingPage() {
           </ul>
         </div>
 
-        {/* Payment method */}
+        {/* Workspace Plan Status */}
         <div className="rounded-2xl p-6" style={{ background: "#fff", border: "1px solid #E2E8F0", boxShadow: "0 10px 30px -18px rgba(2,132,199,0.3)" }}>
           <div className="flex items-center gap-2 text-[13px] font-bold" style={GRAD_TEXT}>
-            <CreditCard size={15} style={{ color: "#0369A1" }} /> Payment method
+            <CreditCard size={15} style={{ color: "#0369A1" }} /> Billing Status
           </div>
-          <div className="mt-3 font-display text-lg font-bold" style={{ color: "#0B1220" }}>•••• •••• •••• 4242</div>
-          <div className="text-xs mt-1" style={{ color: "#64748B" }}>Expires 12 / 30</div>
-          <button className="mt-4 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-[12px] font-semibold" style={{ border: "1px solid #0369A1", color: "#0369A1", background: "#fff" }}>
-            Update
+          <div className="mt-3 font-display text-lg font-bold" style={{ color: "#0B1220" }}>
+            Workspace Preview Mode
+          </div>
+          <div className="text-xs mt-1" style={{ color: "#64748B" }}>
+            External payment processing is not enabled in this build. Plan tiers are managed via Lovable Cloud workspace records.
+          </div>
+          <button onClick={() => setOpen(true)} className="mt-4 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-[12px] font-semibold" style={{ border: "1px solid #0369A1", color: "#0369A1", background: "#fff" }}>
+            View Plans
           </button>
         </div>
       </div>
@@ -111,6 +117,7 @@ function BillingPage() {
 
 function ChangePlanModal({ current, onClose, onChanged }: { current: Plan["id"]; onClose: () => void; onChanged: () => void }) {
   const { user } = useAuth();
+  const downgradeFree = useServerFn(downgradeToFreePlan);
   const [selected, setSelected] = useState<Plan["id"]>(current === "free" ? "starter" : current);
   const [busy, setBusy] = useState(false);
 
@@ -119,12 +126,10 @@ function ChangePlanModal({ current, onClose, onChanged }: { current: Plan["id"];
     setBusy(true);
     try {
       if (selected === "free") {
-        const { error } = await supabase.from("user_plans").upsert({ user_id: user.id, plan: "free", billing_status: "active" }, { onConflict: "user_id" });
-        if (error) throw error;
+        await downgradeFree();
         toast.success("Switched to Free plan");
         onChanged();
       } else {
-        // Paid plans → go through checkout (in-dashboard navigation)
         window.location.href = `/checkout?plan=${selected}`;
       }
     } catch (e: any) {

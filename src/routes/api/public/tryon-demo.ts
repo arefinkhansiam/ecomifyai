@@ -3,17 +3,17 @@ import { z } from "zod";
 
 const DEMOS = {
   tshirt: {
-    url: "/__l5e/assets-v1/9581e0a2-a4ba-4162-a3f2-989de1b4e912/demo-tshirt.jpg",
+    url: "/demo/demo-tshirt.jpg",
     mode: "fashion" as const,
     subtype: "top" as const,
   },
   chair: {
-    url: "/__l5e/assets-v1/6240ca04-fe61-4006-a8a4-18f94072d970/demo-chair.jpg",
+    url: "/demo/demo-chair.jpg",
     mode: "furniture" as const,
     subtype: undefined,
   },
   lipstick: {
-    url: "/__l5e/assets-v1/8abc5fa8-a667-4974-94eb-4acc4a6527d5/demo-lipstick.jpg",
+    url: "/demo/demo-tshirt.jpg",
     mode: "makeup" as const,
     subtype: undefined,
   },

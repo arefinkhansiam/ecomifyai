@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { EasibieLogo } from "@/components/EasibieLogo";
 
-const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional(), redirect: z.string().optional() });
+const searchSchema = z.object({ mode: z.enum(["signin", "signup", "forgot"]).optional(), redirect: z.string().optional() });
 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
@@ -36,7 +36,7 @@ function GoogleIcon() {
 function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">(search.mode ?? "signup");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">(search.mode ?? "signup");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -73,6 +73,22 @@ function AuthPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "forgot") {
+      setLoading(true);
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/dashboard/settings",
+        });
+        if (error) throw error;
+        toast.success("Password reset link sent! Check your email inbox.");
+        setMode("signin");
+      } catch (err: any) {
+        toast.error(friendlyError(err));
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     if (password.length < 8) {
       toast.error("Password must be at least 8 characters.");
       return;
@@ -135,7 +151,7 @@ function AuthPage() {
       <div className="w-full max-w-md mx-auto flex flex-col items-center">
         <EasibieLogo size="lg" textColor="text-white" showSubtitle className="mb-4" />
         <p className="text-center text-sm" style={{ color: "rgba(148,163,184,0.9)" }}>
-          {mode === "signup" ? "Create your account" : "Welcome back"}
+          {mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Welcome back"}
         </p>
         <div className="mt-3 grid grid-cols-4 gap-2 w-full">
           {[0, 1, 2, 3].map((i) => (
@@ -147,7 +163,13 @@ function AuthPage() {
       <div className="flex-1 w-full max-w-md mx-auto flex flex-col justify-center py-8">
         <h1 className="font-display font-extrabold uppercase tracking-tight text-center leading-[1.05] text-[34px] sm:text-[40px]"
           style={{ backgroundImage: "linear-gradient(180deg, #ffffff 0%, #7dd3fc 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
-          {mode === "signup" ? <>Create account<br />to start selling</> : <>Sign in to<br />your dashboard</>}
+          {mode === "signup" ? (
+            <>Create account<br />to start selling</>
+          ) : mode === "forgot" ? (
+            <>Reset your<br />password</>
+          ) : (
+            <>Sign in to<br />your dashboard</>
+          )}
         </h1>
 
         <form onSubmit={submit} className="mt-9 space-y-4">
@@ -163,19 +185,29 @@ function AuthPage() {
             <input type="email" className="flex-1 bg-transparent outline-none text-white placeholder:text-slate-500 text-[15px]"
               placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
           </div>
-          <div className={inputWrap} style={inputWrapStyle}>
-            <KeyRound size={18} className="shrink-0" style={{ color: "#7dd3fc" }} />
-            <input type={showPw ? "text" : "password"} className="flex-1 bg-transparent outline-none text-white placeholder:text-slate-500 text-[15px]"
-              placeholder={mode === "signup" ? "Password (min 8 characters)" : "Password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={8} />
-            <button type="button" onClick={() => setShowPw(!showPw)} className="shrink-0" style={{ color: "rgba(148,163,184,0.8)" }} aria-label="Toggle password visibility">
-              {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
+          {mode !== "forgot" && (
+            <div className={inputWrap} style={inputWrapStyle}>
+              <KeyRound size={18} className="shrink-0" style={{ color: "#7dd3fc" }} />
+              <input type={showPw ? "text" : "password"} className="flex-1 bg-transparent outline-none text-white placeholder:text-slate-500 text-[15px]"
+                placeholder={mode === "signup" ? "Password (min 8 characters)" : "Password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={8} />
+              <button type="button" onClick={() => setShowPw(!showPw)} className="shrink-0" style={{ color: "rgba(148,163,184,0.8)" }} aria-label="Toggle password visibility">
+                {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          )}
+
+          {mode === "signin" && (
+            <div className="flex justify-end">
+              <button type="button" onClick={() => setMode("forgot")} className="text-xs font-medium hover:underline" style={{ color: "#7dd3fc" }}>
+                Forgot password?
+              </button>
+            </div>
+          )}
 
           <button disabled={loading} type="submit"
             className="w-full py-4 rounded-2xl font-bold text-base text-white transition-transform active:scale-[0.99]"
             style={{ background: GRAD, boxShadow: "0 16px 40px -12px rgba(56,189,248,0.55), inset 0 1px 0 rgba(255,255,255,0.2)" }}>
-            {loading ? "Please wait…" : "Continue"}
+            {loading ? "Please wait…" : mode === "forgot" ? "Send reset link" : "Continue"}
           </button>
         </form>
 
@@ -195,6 +227,9 @@ function AuthPage() {
           {mode === "signup" ? (
             <>Already have an account?{" "}
               <button onClick={() => setMode("signin")} className="font-semibold underline underline-offset-4" style={{ color: "#7dd3fc" }}>Sign in</button></>
+          ) : mode === "forgot" ? (
+            <>Remembered your password?{" "}
+              <button onClick={() => setMode("signin")} className="font-semibold underline underline-offset-4" style={{ color: "#7dd3fc" }}>Back to sign in</button></>
           ) : (
             <>New to Easibie?{" "}
               <button onClick={() => setMode("signup")} className="font-semibold underline underline-offset-4" style={{ color: "#7dd3fc" }}>Create a free account</button></>
@@ -203,7 +238,7 @@ function AuthPage() {
       </div>
 
       <div className="w-full max-w-md mx-auto text-center text-xs leading-relaxed" style={{ color: "rgba(100,116,139,0.9)" }}>
-        By continuing, I acknowledge the <span className="underline">Privacy Policy</span> and agree to the <span className="underline">Terms of Use</span>.
+        By continuing, I acknowledge the <Link to="/privacy" className="underline hover:text-white">Privacy Policy</Link> and agree to the <Link to="/terms" className="underline hover:text-white">Terms of Use</Link>.
         <div className="mt-3"><Link to="/" className="hover:text-white" style={{ color: "rgba(148,163,184,0.7)" }}>← Back to home</Link></div>
       </div>
     </div>

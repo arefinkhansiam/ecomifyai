@@ -1,51 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Sparkles, ShieldCheck } from "lucide-react";
 import { MarketingShell } from "@/components/MarketingShell";
+import { PricingCards } from "@/components/PricingCards";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Easibie Pricing — Free, Pro, Elite" },
+      { title: "Easibie Pricing — Free, Starter, Growth, Pro" },
       { name: "description", content: "Simple plans for stores of every size. Start free and upgrade when you scale." },
     ],
   }),
   component: PricingPage,
 });
 
-type Tier = { name: string; price: string; note: string; highlight: boolean; popular?: boolean; features: string[] };
-
-const TIERS: Tier[] = [
-  {
-    name: "Free", price: "Free", note: "For individuals starting out with basic try-ons.",
-    highlight: false,
-    features: ["Unlimited previews", "1 product", "Shareable link & QR", "Email notifications", "Time zone compliant", "Mobile & desktop"],
-  },
-  {
-    name: "Pro", price: "$18.99", note: "For individuals with advanced try-on needs.",
-    highlight: false,
-    features: ["10 products", "Unlimited services", "Unlimited reminders", "Add questions", "Multi-locale", "Cancel & reschedule", "Custom duration"],
-  },
-  {
-    name: "Elite", price: "$28.99", note: "For companies (several team members).",
-    highlight: true, popular: true,
-    features: ["Everything before +", "No Easibie branding", "Custom brand colours", "Team seats up to 5", "Advanced analytics", "Zoom / calendar links", "Upsell services"],
-  },
-  {
-    name: "Pro+", price: "$39.99", note: "For teams needing extra features, security, admin control, and support.",
-    highlight: false,
-    features: ["Elite +", "No Easibie branding", "SMS notification", "Abandoned booking", "Custom vendor", "Booking deposit", "Team portal"],
-  },
-];
-
 const COMPARE = [
   { label: "Try-On products", free: "1", pro: "Unlimited" },
-  { label: "Access to all features", free: false, pro: true },
+  { label: "Shareable link & QR code", free: true, pro: true },
   { label: "Remove Easibie branding", free: false, pro: true },
   { label: "Custom viewer skin", free: false, pro: true },
   { label: "Brand colours & gradient", free: false, pro: true },
   { label: "Analytics dashboard", free: false, pro: true },
   { label: "Priority support", free: false, pro: true },
-  { label: "Team seats", free: "1", pro: "Unlimited" },
 ] as const;
 
 function PricingPage() {
@@ -68,11 +43,7 @@ function PricingPage() {
 
       {/* PRICING GRID */}
       <section className="px-4 py-16">
-        <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {TIERS.map((t) => (
-            <PricingTile key={t.name} {...t} />
-          ))}
-        </div>
+        <PricingCards />
       </section>
 
       {/* COMPARE */}
@@ -115,12 +86,12 @@ function PricingPage() {
         </div>
         <div className="mx-auto max-w-3xl space-y-3">
           {[
-            { q: "How does the free trial work?", a: "Every paid plan starts with a 7-day free trial. No card required up front — you only pay when the trial ends." },
-            { q: "Can I change my plan later?", a: "Yes. Upgrade or downgrade anytime from your dashboard. Changes apply at the next billing cycle." },
-            { q: "How many try-ons can I generate?", a: "Free plan covers 1 product. Pro covers 10, Elite covers 50, Pro+ is unlimited." },
-            { q: "Will the try-ons work on my store?", a: "Yes. We provide a one-line embed snippet that works on Shopify, WooCommerce, Wix, Squarespace and any custom site." },
-            { q: "Is my shopper data safe?", a: "Yes. Shopper photos are processed for the try-on only and never used for training." },
-            { q: "Do you offer refunds?", a: "If something is broken, contact support and we'll make it right. Otherwise, cancel anytime to stop future charges." },
+            { q: "How does the free trial work?", a: "Paid plans start with a 7-day trial period. You can switch back to the Free plan anytime from Billing." },
+            { q: "Can I change my plan later?", a: "Yes. Upgrade or downgrade anytime from your dashboard Billing page." },
+            { q: "How many try-ons can I generate?", a: "Free covers 1 product. Starter covers 10, Growth covers 50, and Pro is unlimited." },
+            { q: "Will the try-ons work on my store?", a: "Yes. Copy the one-line widget script or Shopify Liquid snippet from Embed & Share to add it to your product pages." },
+            { q: "Is my shopper data safe?", a: "Shopper photos are processed to generate the requested try-on preview image." },
+            { q: "How do I get support?", a: "Use the Contact support link in your dashboard or email support@easibie.app." },
           ].map((f) => (
             <details key={f.q} className="card-tile group px-6 py-4">
               <summary className="flex items-center justify-between cursor-pointer list-none text-ink font-semibold text-[14px]">
@@ -133,32 +104,5 @@ function PricingPage() {
         </div>
       </section>
     </MarketingShell>
-  );
-}
-
-function PricingTile({ name, price, note, highlight, popular, features }: Tier) {
-  return (
-    <div className={`p-6 rounded-2xl relative flex flex-col ${highlight ? "bg-[#1F1747] text-white" : "bg-white border border-[#E4DEF7]"}`}>
-      {popular && (
-        <span className="absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider bg-white text-[#1F1747] px-2.5 py-1 rounded-full">Popular</span>
-      )}
-      <div className={`text-[13px] font-bold uppercase tracking-wide ${highlight ? "text-[#C7BEEB]" : "text-[#6B6689]"}`}>{name}</div>
-      <div className="mt-4 flex items-baseline gap-1">
-        <span className={`text-[36px] font-extrabold tracking-tight ${highlight ? "text-white" : "text-ink"}`}>{price}</span>
-        {price !== "Free" && <span className={`text-[13px] ${highlight ? "text-[#C7BEEB]" : "text-[#8A83AB]"}`}>/month</span>}
-      </div>
-      <p className={`mt-3 text-[12.5px] ${highlight ? "text-[#D8D2F5]" : "text-[#6B6689]"}`}>{note}</p>
-      <button className={`mt-5 w-full py-3 rounded-full text-[13px] font-bold ${highlight ? "bg-white text-[#1F1747]" : "bg-[#1F1747] text-white"}`}>
-        Get started for free
-      </button>
-      <ul className="mt-6 space-y-2.5 flex-1">
-        {features.map((f) => (
-          <li key={f} className={`flex items-center gap-2 text-[13px] ${highlight ? "text-[#E8E4F9]" : "text-[#4B4368]"}`}>
-            <Check size={13} className={highlight ? "text-[#C7BEEB]" : "text-[#1F1747]"} />
-            {f}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

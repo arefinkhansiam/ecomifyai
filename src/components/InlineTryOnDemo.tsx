@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { UploadCloud, Sparkles, Loader2, RefreshCw, Download, Share2, Shirt, Sofa } from "lucide-react";
-import tshirtAsset from "@/assets/demo-tshirt.jpg.asset.json";
-import chairAsset from "@/assets/demo-chair.jpg.asset.json";
+import demoAfterImg from "@/assets/demo-after.jpg";
+import demoBeforeImg from "@/assets/demo-before.jpg";
 
 type DemoKey = "tshirt" | "chair";
 const DEMOS: Record<DemoKey, { label: string; img: string; icon: any; hint: string }> = {
-  tshirt: { label: "Sky Blue T-Shirt", img: tshirtAsset.url, icon: Shirt, hint: "Upload a photo of yourself (upper body, front-facing)" },
-  chair: { label: "Boucle Armchair", img: chairAsset.url, icon: Sofa, hint: "Upload a photo of the room where you'd like to place it" },
+  tshirt: { label: "Sky Blue T-Shirt", img: demoAfterImg, icon: Shirt, hint: "Upload a photo of yourself (upper body, front-facing)" },
+  chair: { label: "Boucle Armchair", img: demoBeforeImg, icon: Sofa, hint: "Upload a photo of the room where you'd like to place it" },
 };
 
 async function downscale(file: File, maxDim = 1280): Promise<string> {

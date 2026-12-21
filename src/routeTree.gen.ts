@@ -9,62 +9,53 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TryArRouteImport } from './routes/try-ar'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as HowItWorksRouteImport } from './routes/how-it-works'
-import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ArTokenRouteImport } from './routes/ar.$token'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TryArRouteImport } from './routes/try-ar'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ArTokenRouteImport } from './routes/ar.$token'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
-import { Route as ArViewProductIdRouteImport } from './routes/ar.view.$productId'
-import { Route as ArStoreProductRouteImport } from './routes/ar.$store.$product'
-import { Route as ApiPublicTryonRelatedRouteImport } from './routes/api/public/tryon-related'
-import { Route as ApiPublicTryonFeedbackRouteImport } from './routes/api/public/tryon-feedback'
-import { Route as ApiPublicTryonEventRouteImport } from './routes/api/public/tryon-event'
-import { Route as ApiPublicTryonDemoRouteImport } from './routes/api/public/tryon-demo'
-import { Route as ApiPublicTrackArSessionRouteImport } from './routes/api/public/track-ar-session'
-import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
-import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_authenticated/dashboard.upload'
-import { Route as AuthenticatedDashboardShopifyRouteImport } from './routes/_authenticated/dashboard.shopify'
-import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
-import { Route as AuthenticatedDashboardProductsRouteImport } from './routes/_authenticated/dashboard.products'
-import { Route as AuthenticatedDashboardEmbedRouteImport } from './routes/_authenticated/dashboard.embed'
-import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard.billing'
-import { Route as AuthenticatedDashboardBehaviourRouteImport } from './routes/_authenticated/dashboard.behaviour'
+import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
+import { Route as AuthenticatedDashboardArLabRouteImport } from './routes/_authenticated/dashboard.ar-lab'
+import { Route as AuthenticatedDashboardBehaviourRouteImport } from './routes/_authenticated/dashboard.behaviour'
+import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard.billing'
+import { Route as AuthenticatedDashboardEmbedRouteImport } from './routes/_authenticated/dashboard.embed'
+import { Route as AuthenticatedDashboardProductsRouteImport } from './routes/_authenticated/dashboard.products'
+import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
+import { Route as AuthenticatedDashboardShopifyRouteImport } from './routes/_authenticated/dashboard.shopify'
+import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_authenticated/dashboard.upload'
+import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
+import { Route as ApiPublicArEventsRouteImport } from './routes/api/public/ar-events'
+import { Route as ApiPublicTrackArSessionRouteImport } from './routes/api/public/track-ar-session'
+import { Route as ApiPublicTryonDemoRouteImport } from './routes/api/public/tryon-demo'
+import { Route as ApiPublicTryonEventRouteImport } from './routes/api/public/tryon-event'
+import { Route as ApiPublicTryonFeedbackRouteImport } from './routes/api/public/tryon-feedback'
+import { Route as ApiPublicTryonRelatedRouteImport } from './routes/api/public/tryon-related'
+import { Route as ApiPublicWidgetConfigRouteImport } from './routes/api/public/widget-config'
+import { Route as ArStoreProductRouteImport } from './routes/ar.$store.$product'
+import { Route as ArViewProductIdRouteImport } from './routes/ar.view.$productId'
 import { Route as AuthenticatedDashboardProductsIndexRouteImport } from './routes/_authenticated/dashboard.products.index'
-import { Route as ApiPublicShopifyWebhookRouteImport } from './routes/api/public/shopify.webhook'
-import { Route as ApiPublicShopifyInstallRouteImport } from './routes/api/public/shopify.install'
 import { Route as ApiPublicShopifyCallbackRouteImport } from './routes/api/public/shopify.callback'
+import { Route as ApiPublicShopifyInstallRouteImport } from './routes/api/public/shopify.install'
+import { Route as ApiPublicShopifyWebhookRouteImport } from './routes/api/public/shopify.webhook'
+import { Route as AuthenticatedDashboardProductsIdCalibrateRouteImport } from './routes/_authenticated/dashboard.products.$id.calibrate'
 import { Route as AuthenticatedDashboardProductsIdCustomizeRouteImport } from './routes/_authenticated/dashboard.products.$id.customize'
 
-const TryArRoute = TryArRouteImport.update({
-  id: '/try-ar',
-  path: '/try-ar',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HowItWorksRoute = HowItWorksRouteImport.update({
-  id: '/how-it-works',
-  path: '/how-it-works',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -72,23 +63,49 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArTokenRoute = ArTokenRouteImport.update({
-  id: '/ar/$token',
-  path: '/ar/$token',
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TryArRoute = TryArRouteImport.update({
+  id: '/try-ar',
+  path: '/try-ar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArTokenRoute = ArTokenRouteImport.update({
+  id: '/ar/$token',
+  path: '/ar/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardIndexRoute =
@@ -97,86 +114,10 @@ const AuthenticatedDashboardIndexRoute =
     path: '/dashboard/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ArViewProductIdRoute = ArViewProductIdRouteImport.update({
-  id: '/ar/view/$productId',
-  path: '/ar/view/$productId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArStoreProductRoute = ArStoreProductRouteImport.update({
-  id: '/ar/$store/$product',
-  path: '/ar/$store/$product',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTryonRelatedRoute = ApiPublicTryonRelatedRouteImport.update({
-  id: '/api/public/tryon-related',
-  path: '/api/public/tryon-related',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTryonFeedbackRoute = ApiPublicTryonFeedbackRouteImport.update({
-  id: '/api/public/tryon-feedback',
-  path: '/api/public/tryon-feedback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTryonEventRoute = ApiPublicTryonEventRouteImport.update({
-  id: '/api/public/tryon-event',
-  path: '/api/public/tryon-event',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTryonDemoRoute = ApiPublicTryonDemoRouteImport.update({
-  id: '/api/public/tryon-demo',
-  path: '/api/public/tryon-demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTrackArSessionRoute = ApiPublicTrackArSessionRouteImport.update({
-  id: '/api/public/track-ar-session',
-  path: '/api/public/track-ar-session',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicArComposeRoute = ApiPublicArComposeRouteImport.update({
-  id: '/api/public/ar-compose',
-  path: '/api/public/ar-compose',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedDashboardUploadRoute =
-  AuthenticatedDashboardUploadRouteImport.update({
-    id: '/dashboard/upload',
-    path: '/dashboard/upload',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardShopifyRoute =
-  AuthenticatedDashboardShopifyRouteImport.update({
-    id: '/dashboard/shopify',
-    path: '/dashboard/shopify',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardSettingsRoute =
-  AuthenticatedDashboardSettingsRouteImport.update({
-    id: '/dashboard/settings',
-    path: '/dashboard/settings',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardProductsRoute =
-  AuthenticatedDashboardProductsRouteImport.update({
-    id: '/dashboard/products',
-    path: '/dashboard/products',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardEmbedRoute =
-  AuthenticatedDashboardEmbedRouteImport.update({
-    id: '/dashboard/embed',
-    path: '/dashboard/embed',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardBillingRoute =
-  AuthenticatedDashboardBillingRouteImport.update({
-    id: '/dashboard/billing',
-    path: '/dashboard/billing',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardBehaviourRoute =
-  AuthenticatedDashboardBehaviourRouteImport.update({
-    id: '/dashboard/behaviour',
-    path: '/dashboard/behaviour',
+const AuthenticatedDashboardAdminRoute =
+  AuthenticatedDashboardAdminRouteImport.update({
+    id: '/dashboard/admin',
+    path: '/dashboard/admin',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardAnalyticsRoute =
@@ -185,27 +126,131 @@ const AuthenticatedDashboardAnalyticsRoute =
     path: '/dashboard/analytics',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardArLabRoute =
+  AuthenticatedDashboardArLabRouteImport.update({
+    id: '/dashboard/ar-lab',
+    path: '/dashboard/ar-lab',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardBehaviourRoute =
+  AuthenticatedDashboardBehaviourRouteImport.update({
+    id: '/dashboard/behaviour',
+    path: '/dashboard/behaviour',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardBillingRoute =
+  AuthenticatedDashboardBillingRouteImport.update({
+    id: '/dashboard/billing',
+    path: '/dashboard/billing',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardEmbedRoute =
+  AuthenticatedDashboardEmbedRouteImport.update({
+    id: '/dashboard/embed',
+    path: '/dashboard/embed',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardProductsRoute =
+  AuthenticatedDashboardProductsRouteImport.update({
+    id: '/dashboard/products',
+    path: '/dashboard/products',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardSettingsRoute =
+  AuthenticatedDashboardSettingsRouteImport.update({
+    id: '/dashboard/settings',
+    path: '/dashboard/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardShopifyRoute =
+  AuthenticatedDashboardShopifyRouteImport.update({
+    id: '/dashboard/shopify',
+    path: '/dashboard/shopify',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardUploadRoute =
+  AuthenticatedDashboardUploadRouteImport.update({
+    id: '/dashboard/upload',
+    path: '/dashboard/upload',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiPublicArComposeRoute = ApiPublicArComposeRouteImport.update({
+  id: '/api/public/ar-compose',
+  path: '/api/public/ar-compose',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicArEventsRoute = ApiPublicArEventsRouteImport.update({
+  id: '/api/public/ar-events',
+  path: '/api/public/ar-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTrackArSessionRoute = ApiPublicTrackArSessionRouteImport.update({
+  id: '/api/public/track-ar-session',
+  path: '/api/public/track-ar-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTryonDemoRoute = ApiPublicTryonDemoRouteImport.update({
+  id: '/api/public/tryon-demo',
+  path: '/api/public/tryon-demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTryonEventRoute = ApiPublicTryonEventRouteImport.update({
+  id: '/api/public/tryon-event',
+  path: '/api/public/tryon-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTryonFeedbackRoute = ApiPublicTryonFeedbackRouteImport.update({
+  id: '/api/public/tryon-feedback',
+  path: '/api/public/tryon-feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTryonRelatedRoute = ApiPublicTryonRelatedRouteImport.update({
+  id: '/api/public/tryon-related',
+  path: '/api/public/tryon-related',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWidgetConfigRoute = ApiPublicWidgetConfigRouteImport.update({
+  id: '/api/public/widget-config',
+  path: '/api/public/widget-config',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArStoreProductRoute = ArStoreProductRouteImport.update({
+  id: '/ar/$store/$product',
+  path: '/ar/$store/$product',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArViewProductIdRoute = ArViewProductIdRouteImport.update({
+  id: '/ar/view/$productId',
+  path: '/ar/view/$productId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedDashboardProductsIndexRoute =
   AuthenticatedDashboardProductsIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => AuthenticatedDashboardProductsRoute,
   } as any)
-const ApiPublicShopifyWebhookRoute = ApiPublicShopifyWebhookRouteImport.update({
-  id: '/api/public/shopify/webhook',
-  path: '/api/public/shopify/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicShopifyInstallRoute = ApiPublicShopifyInstallRouteImport.update({
-  id: '/api/public/shopify/install',
-  path: '/api/public/shopify/install',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicShopifyCallbackRoute =
   ApiPublicShopifyCallbackRouteImport.update({
     id: '/api/public/shopify/callback',
     path: '/api/public/shopify/callback',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicShopifyInstallRoute = ApiPublicShopifyInstallRouteImport.update({
+  id: '/api/public/shopify/install',
+  path: '/api/public/shopify/install',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicShopifyWebhookRoute = ApiPublicShopifyWebhookRouteImport.update({
+  id: '/api/public/shopify/webhook',
+  path: '/api/public/shopify/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardProductsIdCalibrateRoute =
+  AuthenticatedDashboardProductsIdCalibrateRouteImport.update({
+    id: '/$id/calibrate',
+    path: '/$id/calibrate',
+    getParentRoute: () => AuthenticatedDashboardProductsRoute,
   } as any)
 const AuthenticatedDashboardProductsIdCustomizeRoute =
   AuthenticatedDashboardProductsIdCustomizeRouteImport.update({
@@ -221,10 +266,14 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/try-ar': typeof TryArRoute
   '/api/chat': typeof ApiChatRoute
   '/ar/$token': typeof ArTokenRoute
+  '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
+  '/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
@@ -233,11 +282,13 @@ export interface FileRoutesByFullPath {
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
+  '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
   '/api/public/tryon-feedback': typeof ApiPublicTryonFeedbackRoute
   '/api/public/tryon-related': typeof ApiPublicTryonRelatedRoute
+  '/api/public/widget-config': typeof ApiPublicWidgetConfigRoute
   '/ar/$store/$product': typeof ArStoreProductRoute
   '/ar/view/$productId': typeof ArViewProductIdRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -245,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/api/public/shopify/install': typeof ApiPublicShopifyInstallRoute
   '/api/public/shopify/webhook': typeof ApiPublicShopifyWebhookRoute
   '/dashboard/products/': typeof AuthenticatedDashboardProductsIndexRoute
+  '/dashboard/products/$id/calibrate': typeof AuthenticatedDashboardProductsIdCalibrateRoute
   '/dashboard/products/$id/customize': typeof AuthenticatedDashboardProductsIdCustomizeRoute
 }
 export interface FileRoutesByTo {
@@ -254,10 +306,14 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/try-ar': typeof TryArRoute
   '/api/chat': typeof ApiChatRoute
   '/ar/$token': typeof ArTokenRoute
+  '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
+  '/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
@@ -265,11 +321,13 @@ export interface FileRoutesByTo {
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
+  '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
   '/api/public/tryon-feedback': typeof ApiPublicTryonFeedbackRoute
   '/api/public/tryon-related': typeof ApiPublicTryonRelatedRoute
+  '/api/public/widget-config': typeof ApiPublicWidgetConfigRoute
   '/ar/$store/$product': typeof ArStoreProductRoute
   '/ar/view/$productId': typeof ArViewProductIdRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
@@ -277,6 +335,7 @@ export interface FileRoutesByTo {
   '/api/public/shopify/install': typeof ApiPublicShopifyInstallRoute
   '/api/public/shopify/webhook': typeof ApiPublicShopifyWebhookRoute
   '/dashboard/products': typeof AuthenticatedDashboardProductsIndexRoute
+  '/dashboard/products/$id/calibrate': typeof AuthenticatedDashboardProductsIdCalibrateRoute
   '/dashboard/products/$id/customize': typeof AuthenticatedDashboardProductsIdCustomizeRoute
 }
 export interface FileRoutesById {
@@ -288,10 +347,14 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/try-ar': typeof TryArRoute
   '/api/chat': typeof ApiChatRoute
   '/ar/$token': typeof ArTokenRoute
+  '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
+  '/_authenticated/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
   '/_authenticated/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/_authenticated/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
@@ -300,11 +363,13 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/_authenticated/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
+  '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
   '/api/public/tryon-feedback': typeof ApiPublicTryonFeedbackRoute
   '/api/public/tryon-related': typeof ApiPublicTryonRelatedRoute
+  '/api/public/widget-config': typeof ApiPublicWidgetConfigRoute
   '/ar/$store/$product': typeof ArStoreProductRoute
   '/ar/view/$productId': typeof ArViewProductIdRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -312,6 +377,7 @@ export interface FileRoutesById {
   '/api/public/shopify/install': typeof ApiPublicShopifyInstallRoute
   '/api/public/shopify/webhook': typeof ApiPublicShopifyWebhookRoute
   '/_authenticated/dashboard/products/': typeof AuthenticatedDashboardProductsIndexRoute
+  '/_authenticated/dashboard/products/$id/calibrate': typeof AuthenticatedDashboardProductsIdCalibrateRoute
   '/_authenticated/dashboard/products/$id/customize': typeof AuthenticatedDashboardProductsIdCustomizeRoute
 }
 export interface FileRouteTypes {
@@ -323,10 +389,14 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/how-it-works'
     | '/pricing'
+    | '/privacy'
+    | '/terms'
     | '/try-ar'
     | '/api/chat'
     | '/ar/$token'
+    | '/dashboard/admin'
     | '/dashboard/analytics'
+    | '/dashboard/ar-lab'
     | '/dashboard/behaviour'
     | '/dashboard/billing'
     | '/dashboard/embed'
@@ -335,11 +405,13 @@ export interface FileRouteTypes {
     | '/dashboard/shopify'
     | '/dashboard/upload'
     | '/api/public/ar-compose'
+    | '/api/public/ar-events'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
     | '/api/public/tryon-feedback'
     | '/api/public/tryon-related'
+    | '/api/public/widget-config'
     | '/ar/$store/$product'
     | '/ar/view/$productId'
     | '/dashboard/'
@@ -347,6 +419,7 @@ export interface FileRouteTypes {
     | '/api/public/shopify/install'
     | '/api/public/shopify/webhook'
     | '/dashboard/products/'
+    | '/dashboard/products/$id/calibrate'
     | '/dashboard/products/$id/customize'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -356,10 +429,14 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/how-it-works'
     | '/pricing'
+    | '/privacy'
+    | '/terms'
     | '/try-ar'
     | '/api/chat'
     | '/ar/$token'
+    | '/dashboard/admin'
     | '/dashboard/analytics'
+    | '/dashboard/ar-lab'
     | '/dashboard/behaviour'
     | '/dashboard/billing'
     | '/dashboard/embed'
@@ -367,11 +444,13 @@ export interface FileRouteTypes {
     | '/dashboard/shopify'
     | '/dashboard/upload'
     | '/api/public/ar-compose'
+    | '/api/public/ar-events'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
     | '/api/public/tryon-feedback'
     | '/api/public/tryon-related'
+    | '/api/public/widget-config'
     | '/ar/$store/$product'
     | '/ar/view/$productId'
     | '/dashboard'
@@ -379,6 +458,7 @@ export interface FileRouteTypes {
     | '/api/public/shopify/install'
     | '/api/public/shopify/webhook'
     | '/dashboard/products'
+    | '/dashboard/products/$id/calibrate'
     | '/dashboard/products/$id/customize'
   id:
     | '__root__'
@@ -389,10 +469,14 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/how-it-works'
     | '/pricing'
+    | '/privacy'
+    | '/terms'
     | '/try-ar'
     | '/api/chat'
     | '/ar/$token'
+    | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/analytics'
+    | '/_authenticated/dashboard/ar-lab'
     | '/_authenticated/dashboard/behaviour'
     | '/_authenticated/dashboard/billing'
     | '/_authenticated/dashboard/embed'
@@ -401,11 +485,13 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/shopify'
     | '/_authenticated/dashboard/upload'
     | '/api/public/ar-compose'
+    | '/api/public/ar-events'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
     | '/api/public/tryon-feedback'
     | '/api/public/tryon-related'
+    | '/api/public/widget-config'
     | '/ar/$store/$product'
     | '/ar/view/$productId'
     | '/_authenticated/dashboard/'
@@ -413,6 +499,7 @@ export interface FileRouteTypes {
     | '/api/public/shopify/install'
     | '/api/public/shopify/webhook'
     | '/_authenticated/dashboard/products/'
+    | '/_authenticated/dashboard/products/$id/calibrate'
     | '/_authenticated/dashboard/products/$id/customize'
   fileRoutesById: FileRoutesById
 }
@@ -424,15 +511,19 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   HowItWorksRoute: typeof HowItWorksRoute
   PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
   TryArRoute: typeof TryArRoute
   ApiChatRoute: typeof ApiChatRoute
   ArTokenRoute: typeof ArTokenRoute
   ApiPublicArComposeRoute: typeof ApiPublicArComposeRoute
+  ApiPublicArEventsRoute: typeof ApiPublicArEventsRoute
   ApiPublicTrackArSessionRoute: typeof ApiPublicTrackArSessionRoute
   ApiPublicTryonDemoRoute: typeof ApiPublicTryonDemoRoute
   ApiPublicTryonEventRoute: typeof ApiPublicTryonEventRoute
   ApiPublicTryonFeedbackRoute: typeof ApiPublicTryonFeedbackRoute
   ApiPublicTryonRelatedRoute: typeof ApiPublicTryonRelatedRoute
+  ApiPublicWidgetConfigRoute: typeof ApiPublicWidgetConfigRoute
   ArStoreProductRoute: typeof ArStoreProductRoute
   ArViewProductIdRoute: typeof ArViewProductIdRoute
   ApiPublicShopifyCallbackRoute: typeof ApiPublicShopifyCallbackRoute
@@ -442,46 +533,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/try-ar': {
-      id: '/try-ar'
-      path: '/try-ar'
-      fullPath: '/try-ar'
-      preLoaderRoute: typeof TryArRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-it-works': {
-      id: '/how-it-works'
-      path: '/how-it-works'
-      fullPath: '/how-it-works'
-      preLoaderRoute: typeof HowItWorksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -491,18 +547,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ar/$token': {
-      id: '/ar/$token'
-      path: '/ar/$token'
-      fullPath: '/ar/$token'
-      preLoaderRoute: typeof ArTokenRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/try-ar': {
+      id: '/try-ar'
+      path: '/try-ar'
+      fullPath: '/try-ar'
+      preLoaderRoute: typeof TryArRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -512,6 +610,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ar/$token': {
+      id: '/ar/$token'
+      path: '/ar/$token'
+      fullPath: '/ar/$token'
+      preLoaderRoute: typeof ArTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/dashboard/': {
       id: '/_authenticated/dashboard/'
       path: '/dashboard'
@@ -519,109 +624,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/ar/view/$productId': {
-      id: '/ar/view/$productId'
-      path: '/ar/view/$productId'
-      fullPath: '/ar/view/$productId'
-      preLoaderRoute: typeof ArViewProductIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ar/$store/$product': {
-      id: '/ar/$store/$product'
-      path: '/ar/$store/$product'
-      fullPath: '/ar/$store/$product'
-      preLoaderRoute: typeof ArStoreProductRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/tryon-related': {
-      id: '/api/public/tryon-related'
-      path: '/api/public/tryon-related'
-      fullPath: '/api/public/tryon-related'
-      preLoaderRoute: typeof ApiPublicTryonRelatedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/tryon-feedback': {
-      id: '/api/public/tryon-feedback'
-      path: '/api/public/tryon-feedback'
-      fullPath: '/api/public/tryon-feedback'
-      preLoaderRoute: typeof ApiPublicTryonFeedbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/tryon-event': {
-      id: '/api/public/tryon-event'
-      path: '/api/public/tryon-event'
-      fullPath: '/api/public/tryon-event'
-      preLoaderRoute: typeof ApiPublicTryonEventRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/tryon-demo': {
-      id: '/api/public/tryon-demo'
-      path: '/api/public/tryon-demo'
-      fullPath: '/api/public/tryon-demo'
-      preLoaderRoute: typeof ApiPublicTryonDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/track-ar-session': {
-      id: '/api/public/track-ar-session'
-      path: '/api/public/track-ar-session'
-      fullPath: '/api/public/track-ar-session'
-      preLoaderRoute: typeof ApiPublicTrackArSessionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/ar-compose': {
-      id: '/api/public/ar-compose'
-      path: '/api/public/ar-compose'
-      fullPath: '/api/public/ar-compose'
-      preLoaderRoute: typeof ApiPublicArComposeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/dashboard/upload': {
-      id: '/_authenticated/dashboard/upload'
-      path: '/dashboard/upload'
-      fullPath: '/dashboard/upload'
-      preLoaderRoute: typeof AuthenticatedDashboardUploadRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/shopify': {
-      id: '/_authenticated/dashboard/shopify'
-      path: '/dashboard/shopify'
-      fullPath: '/dashboard/shopify'
-      preLoaderRoute: typeof AuthenticatedDashboardShopifyRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/settings': {
-      id: '/_authenticated/dashboard/settings'
-      path: '/dashboard/settings'
-      fullPath: '/dashboard/settings'
-      preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/products': {
-      id: '/_authenticated/dashboard/products'
-      path: '/dashboard/products'
-      fullPath: '/dashboard/products'
-      preLoaderRoute: typeof AuthenticatedDashboardProductsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/embed': {
-      id: '/_authenticated/dashboard/embed'
-      path: '/dashboard/embed'
-      fullPath: '/dashboard/embed'
-      preLoaderRoute: typeof AuthenticatedDashboardEmbedRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/billing': {
-      id: '/_authenticated/dashboard/billing'
-      path: '/dashboard/billing'
-      fullPath: '/dashboard/billing'
-      preLoaderRoute: typeof AuthenticatedDashboardBillingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/behaviour': {
-      id: '/_authenticated/dashboard/behaviour'
-      path: '/dashboard/behaviour'
-      fullPath: '/dashboard/behaviour'
-      preLoaderRoute: typeof AuthenticatedDashboardBehaviourRouteImport
+    '/_authenticated/dashboard/admin': {
+      id: '/_authenticated/dashboard/admin'
+      path: '/dashboard/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof AuthenticatedDashboardAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/analytics': {
@@ -631,6 +638,132 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/ar-lab': {
+      id: '/_authenticated/dashboard/ar-lab'
+      path: '/dashboard/ar-lab'
+      fullPath: '/dashboard/ar-lab'
+      preLoaderRoute: typeof AuthenticatedDashboardArLabRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/behaviour': {
+      id: '/_authenticated/dashboard/behaviour'
+      path: '/dashboard/behaviour'
+      fullPath: '/dashboard/behaviour'
+      preLoaderRoute: typeof AuthenticatedDashboardBehaviourRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/billing': {
+      id: '/_authenticated/dashboard/billing'
+      path: '/dashboard/billing'
+      fullPath: '/dashboard/billing'
+      preLoaderRoute: typeof AuthenticatedDashboardBillingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/embed': {
+      id: '/_authenticated/dashboard/embed'
+      path: '/dashboard/embed'
+      fullPath: '/dashboard/embed'
+      preLoaderRoute: typeof AuthenticatedDashboardEmbedRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/products': {
+      id: '/_authenticated/dashboard/products'
+      path: '/dashboard/products'
+      fullPath: '/dashboard/products'
+      preLoaderRoute: typeof AuthenticatedDashboardProductsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/settings': {
+      id: '/_authenticated/dashboard/settings'
+      path: '/dashboard/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/shopify': {
+      id: '/_authenticated/dashboard/shopify'
+      path: '/dashboard/shopify'
+      fullPath: '/dashboard/shopify'
+      preLoaderRoute: typeof AuthenticatedDashboardShopifyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/upload': {
+      id: '/_authenticated/dashboard/upload'
+      path: '/dashboard/upload'
+      fullPath: '/dashboard/upload'
+      preLoaderRoute: typeof AuthenticatedDashboardUploadRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/ar-compose': {
+      id: '/api/public/ar-compose'
+      path: '/api/public/ar-compose'
+      fullPath: '/api/public/ar-compose'
+      preLoaderRoute: typeof ApiPublicArComposeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ar-events': {
+      id: '/api/public/ar-events'
+      path: '/api/public/ar-events'
+      fullPath: '/api/public/ar-events'
+      preLoaderRoute: typeof ApiPublicArEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/track-ar-session': {
+      id: '/api/public/track-ar-session'
+      path: '/api/public/track-ar-session'
+      fullPath: '/api/public/track-ar-session'
+      preLoaderRoute: typeof ApiPublicTrackArSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tryon-demo': {
+      id: '/api/public/tryon-demo'
+      path: '/api/public/tryon-demo'
+      fullPath: '/api/public/tryon-demo'
+      preLoaderRoute: typeof ApiPublicTryonDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tryon-event': {
+      id: '/api/public/tryon-event'
+      path: '/api/public/tryon-event'
+      fullPath: '/api/public/tryon-event'
+      preLoaderRoute: typeof ApiPublicTryonEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tryon-feedback': {
+      id: '/api/public/tryon-feedback'
+      path: '/api/public/tryon-feedback'
+      fullPath: '/api/public/tryon-feedback'
+      preLoaderRoute: typeof ApiPublicTryonFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tryon-related': {
+      id: '/api/public/tryon-related'
+      path: '/api/public/tryon-related'
+      fullPath: '/api/public/tryon-related'
+      preLoaderRoute: typeof ApiPublicTryonRelatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/widget-config': {
+      id: '/api/public/widget-config'
+      path: '/api/public/widget-config'
+      fullPath: '/api/public/widget-config'
+      preLoaderRoute: typeof ApiPublicWidgetConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ar/$store/$product': {
+      id: '/ar/$store/$product'
+      path: '/ar/$store/$product'
+      fullPath: '/ar/$store/$product'
+      preLoaderRoute: typeof ArStoreProductRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ar/view/$productId': {
+      id: '/ar/view/$productId'
+      path: '/ar/view/$productId'
+      fullPath: '/ar/view/$productId'
+      preLoaderRoute: typeof ArViewProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/dashboard/products/': {
       id: '/_authenticated/dashboard/products/'
       path: '/'
@@ -638,11 +771,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardProductsIndexRouteImport
       parentRoute: typeof AuthenticatedDashboardProductsRoute
     }
-    '/api/public/shopify/webhook': {
-      id: '/api/public/shopify/webhook'
-      path: '/api/public/shopify/webhook'
-      fullPath: '/api/public/shopify/webhook'
-      preLoaderRoute: typeof ApiPublicShopifyWebhookRouteImport
+    '/api/public/shopify/callback': {
+      id: '/api/public/shopify/callback'
+      path: '/api/public/shopify/callback'
+      fullPath: '/api/public/shopify/callback'
+      preLoaderRoute: typeof ApiPublicShopifyCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/shopify/install': {
@@ -652,12 +785,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicShopifyInstallRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/shopify/callback': {
-      id: '/api/public/shopify/callback'
-      path: '/api/public/shopify/callback'
-      fullPath: '/api/public/shopify/callback'
-      preLoaderRoute: typeof ApiPublicShopifyCallbackRouteImport
+    '/api/public/shopify/webhook': {
+      id: '/api/public/shopify/webhook'
+      path: '/api/public/shopify/webhook'
+      fullPath: '/api/public/shopify/webhook'
+      preLoaderRoute: typeof ApiPublicShopifyWebhookRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard/products/$id/calibrate': {
+      id: '/_authenticated/dashboard/products/$id/calibrate'
+      path: '/$id/calibrate'
+      fullPath: '/dashboard/products/$id/calibrate'
+      preLoaderRoute: typeof AuthenticatedDashboardProductsIdCalibrateRouteImport
+      parentRoute: typeof AuthenticatedDashboardProductsRoute
     }
     '/_authenticated/dashboard/products/$id/customize': {
       id: '/_authenticated/dashboard/products/$id/customize'
@@ -671,6 +811,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedDashboardProductsRouteChildren {
   AuthenticatedDashboardProductsIndexRoute: typeof AuthenticatedDashboardProductsIndexRoute
+  AuthenticatedDashboardProductsIdCalibrateRoute: typeof AuthenticatedDashboardProductsIdCalibrateRoute
   AuthenticatedDashboardProductsIdCustomizeRoute: typeof AuthenticatedDashboardProductsIdCustomizeRoute
 }
 
@@ -678,6 +819,8 @@ const AuthenticatedDashboardProductsRouteChildren: AuthenticatedDashboardProduct
   {
     AuthenticatedDashboardProductsIndexRoute:
       AuthenticatedDashboardProductsIndexRoute,
+    AuthenticatedDashboardProductsIdCalibrateRoute:
+      AuthenticatedDashboardProductsIdCalibrateRoute,
     AuthenticatedDashboardProductsIdCustomizeRoute:
       AuthenticatedDashboardProductsIdCustomizeRoute,
   }
@@ -688,7 +831,9 @@ const AuthenticatedDashboardProductsRouteWithChildren =
   )
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
+  AuthenticatedDashboardArLabRoute: typeof AuthenticatedDashboardArLabRoute
   AuthenticatedDashboardBehaviourRoute: typeof AuthenticatedDashboardBehaviourRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
   AuthenticatedDashboardEmbedRoute: typeof AuthenticatedDashboardEmbedRoute
@@ -700,7 +845,9 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
   AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
+  AuthenticatedDashboardArLabRoute: AuthenticatedDashboardArLabRoute,
   AuthenticatedDashboardBehaviourRoute: AuthenticatedDashboardBehaviourRoute,
   AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
   AuthenticatedDashboardEmbedRoute: AuthenticatedDashboardEmbedRoute,
@@ -723,15 +870,19 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   HowItWorksRoute: HowItWorksRoute,
   PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
   TryArRoute: TryArRoute,
   ApiChatRoute: ApiChatRoute,
   ArTokenRoute: ArTokenRoute,
   ApiPublicArComposeRoute: ApiPublicArComposeRoute,
+  ApiPublicArEventsRoute: ApiPublicArEventsRoute,
   ApiPublicTrackArSessionRoute: ApiPublicTrackArSessionRoute,
   ApiPublicTryonDemoRoute: ApiPublicTryonDemoRoute,
   ApiPublicTryonEventRoute: ApiPublicTryonEventRoute,
   ApiPublicTryonFeedbackRoute: ApiPublicTryonFeedbackRoute,
   ApiPublicTryonRelatedRoute: ApiPublicTryonRelatedRoute,
+  ApiPublicWidgetConfigRoute: ApiPublicWidgetConfigRoute,
   ArStoreProductRoute: ArStoreProductRoute,
   ArViewProductIdRoute: ArViewProductIdRoute,
   ApiPublicShopifyCallbackRoute: ApiPublicShopifyCallbackRoute,

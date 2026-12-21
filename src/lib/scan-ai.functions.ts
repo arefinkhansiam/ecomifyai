@@ -224,3 +224,107 @@ export const generateAiHeroFromImage = createServerFn({ method: "POST" })
     }
   });
 
+const GeminiAnalysisSchema = z.object({
+  category: z.enum(["eyewear", "jewellery", "clothing", "furniture"]),
+  subtype: z.string().min(1).max(40),
+  orientation: z.enum(["front", "side", "three_quarter", "top_down", "unknown"]),
+  imageQuality: z.enum(["high", "medium", "low"]),
+  recommendedAssetType: z.enum(["2d_overlay", "3d_glb", "ai_photo"]),
+  requiredAdditionalImages: z.array(z.string()).default([]),
+  processingRecommendations: z.array(z.string()).default([]),
+  confidence: z.number().min(0).max(1),
+});
+
+export const analyzeProductWithGemini = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => Input.parse(d))
+  .handler(async ({ data: { productId }, context }) => {
+    const { supabase, userId } = context;
+    const { data: product, error } = await supabase
+      .from("ar_products")
+      .select("id, user_id, product_name, original_image_url, ar_customization")
+      .eq("id", productId)
+      .maybeSingle();
+
+    if (error || !product) throw new Error("Product not found");
+    if (product.user_id !== userId) throw new Error("Forbidden");
+
+    const curCust = ((product as any).ar_customization || {}) as Record<string, any>;
+    if (curCust?.ar_meta?.aiAnalysis) {
+      return { ok: true as const, cached: true, analysis: curCust.ar_meta.aiAnalysis };
+    }
+
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) {
+      return {
+        ok: false as const,
+        configured: false as const,
+        reason: "LOVABLE_API_KEY is not configured in server runtime secrets.",
+      };
+    }
+
+    if (!product.original_image_url) {
+      return { ok: false as const, configured: true as const, reason: "No product image uploaded." };
+    }
+
+    const dataUrl = await storagePathToDataUrl(supabase, product.original_image_url);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const ai = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Lovable-API-Key": apiKey,
+          "X-Lovable-AIG-SDK": "vercel-ai-sdk",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: `Analyze this e-commerce product image ("${product.product_name}") for AR Virtual Try-On preparation. Return ONLY valid JSON with keys: category ("eyewear"|"jewellery"|"clothing"|"furniture"), subtype (string), orientation ("front"|"side"|"three_quarter"|"top_down"|"unknown"), imageQuality ("high"|"medium"|"low"), recommendedAssetType ("2d_overlay"|"3d_glb"|"ai_photo"), requiredAdditionalImages (string[]), processingRecommendations (string[]), confidence (number 0..1).`,
+                },
+                { type: "image_url", image_url: { url: dataUrl } },
+              ],
+            },
+          ],
+        }),
+      }).finally(() => clearTimeout(timeout));
+
+      if (!ai.ok) {
+        const t = await ai.text();
+        return { ok: false as const, configured: true as const, reason: `Gemini HTTP ${ai.status}: ${t.slice(0, 160)}` };
+      }
+
+      const aiJson: any = await ai.json();
+      const rawText = aiJson?.choices?.[0]?.message?.content;
+      const parsedJson = typeof rawText === "string" ? JSON.parse(rawText) : rawText;
+      const analysis = GeminiAnalysisSchema.parse(parsedJson);
+
+      await supabase
+        .from("ar_products")
+        .update({
+          ar_customization: {
+            ...curCust,
+            ar_meta: {
+              ...(curCust.ar_meta || {}),
+              aiAnalysis: analysis,
+            },
+          },
+        } as any)
+        .eq("id", productId)
+        .eq("user_id", userId);
+
+      return { ok: true as const, cached: false, analysis };
+    } catch (err: any) {
+      return { ok: false as const, configured: true as const, reason: String(err?.message ?? err) };
+    }
+  });
+

@@ -4,8 +4,8 @@ import { z } from "zod";
 const Input = z.object({
   productId: z.string().uuid(),
   captureBase64: z.string().min(100).max(15_000_000),
-  mode: z.enum(["fashion", "furniture", "makeup"]),
-  subtype: z.enum(["top", "bottom", "accessory", "jewellery"]).optional(),
+  mode: z.enum(["fashion", "furniture", "makeup", "eyewear", "jewellery", "clothing"]),
+  subtype: z.enum(["top", "bottom", "accessory", "jewellery", "glasses", "sunglasses", "ring", "bracelet", "watch", "earrings", "necklace", "chair", "sofa", "table", "bed", "cabinet"]).optional(),
 });
 
 async function fetchAsDataUrl(url: string): Promise<string> {
