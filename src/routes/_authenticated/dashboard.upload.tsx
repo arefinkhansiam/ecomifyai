@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/use-auth";
 import { generateAiHeroFromImage } from "@/lib/scan-ai.functions";
 import { createProcessingJob, registerAssetVersion, saveCalibration } from "@/lib/ar-pipeline.functions";
 import { validateGlbBuffer } from "@/lib/ar/validation";
+import { validateClothingGlbBuffer, type ClothingRigReport } from "@/lib/ar/clothing-rig";
 import type { ProcessedImagePipelineOutput } from "@/lib/ar/image-processor";
 import { suggestInitialCalibration } from "@/lib/ar/auto-pipeline";
 import type { ArCategory, ArSubtype, AssetValidationResult, ClothingAnchorsNorm } from "@/lib/ar/types";
@@ -144,6 +145,7 @@ function UploadPage() {
   const [analyzingImage, setAnalyzingImage] = useState(false);
   const [glbFile, setGlbFile] = useState<File | null>(null);
   const [glbValidation, setGlbValidation] = useState<AssetValidationResult | null>(null);
+  const [clothingRigReport, setClothingRigReport] = useState<ClothingRigReport | null>(null);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [name, setName] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -280,6 +282,25 @@ function UploadPage() {
       return;
     }
     const buffer = await f.arrayBuffer();
+    if (arMode === "clothing") {
+      const rigRep = validateClothingGlbBuffer(buffer, 50 * 1024 * 1024);
+      setClothingRigReport(rigRep);
+      setGlbValidation(rigRep.glbValidation);
+      if (rigRep.classification === "INVALID_ASSET") {
+        toast.error(rigRep.warnings[0] || "Invalid 3D GLB asset");
+        setGlbFile(null);
+        return;
+      }
+      setGlbFile(f);
+      if (rigRep.classification === "RIGGED_COMPATIBLE") {
+        toast.success(`Rigged 3D garment detected (${rigRep.boneCount} bones) · Ready for Live 3D Body AR`);
+      } else {
+        toast.warning("Static 3D mesh (no skeleton). 3D preview & AI Photo Try-On supported; live body deformation requires a rigged GLB.");
+      }
+      return;
+    }
+
+    setClothingRigReport(null);
     const validation = validateGlbBuffer(buffer, arMode, 50 * 1024 * 1024);
     setGlbValidation(validation);
     if (!validation.valid) {
@@ -488,6 +509,8 @@ function UploadPage() {
             category: arMode,
             subtype,
             modelKind,
+            clothingRigStatus: clothingRigReport?.classification,
+            mappedBones: clothingRigReport?.mappedBones,
             dimensionsCm: Object.keys(dimensionsPayload).length ? dimensionsPayload : undefined,
             glbValidation: effectiveGlbValidation ?? undefined,
             clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,

@@ -7,6 +7,8 @@ import { buildTryOnItManifest, resolveCategory } from "../runtime-adapter";
 import { canTransitionJob, type DeviceCapabilities } from "../types";
 import { isValidShopDomain, signState, verifyState } from "@/lib/shopify-helpers.server";
 import { signWorkerPayload, verifyWorkerCallbackSignature } from "@/lib/worker-crypto.server";
+import { validateClothingGlbBuffer } from "../clothing-rig";
+import { BodyLandmarkSmoother, retargetPoseToGarment } from "../pose-retargeter";
 import {
   analyzeRgbaBuffer,
   inferCategoryFromFilename,
@@ -439,6 +441,105 @@ describe("Three.js 2.5D GLB Export & Validation", () => {
     expect(validation.meshCount).toBeGreaterThanOrEqual(1);
     expect(validation.triangleCount).toBeGreaterThan(0);
     expect(validation.score).toBeGreaterThanOrEqual(80);
+  });
+});
+
+function makeRiggedClothingGlb(): ArrayBuffer {
+  const gltfJson = JSON.stringify({
+    asset: { version: "2.0" },
+    nodes: [
+      { name: "Hips" },
+      { name: "Spine" },
+      { name: "Chest" },
+      { name: "LeftArm" },
+      { name: "RightArm" },
+    ],
+    skins: [{ joints: [0, 1, 2, 3, 4], name: "GarmentArmature" }],
+    meshes: [
+      {
+        primitives: [
+          {
+            attributes: { POSITION: 0, NORMAL: 1, JOINTS_0: 2, WEIGHTS_0: 3 },
+          },
+        ],
+      },
+    ],
+    materials: [{ name: "CottonMat" }],
+    accessors: [
+      { count: 3, min: [-0.5, -0.5, -0.1], max: [0.5, 0.5, 0.1], type: "VEC3", componentType: 5126 },
+      { count: 3, type: "VEC3", componentType: 5126 },
+      { count: 3, type: "VEC4", componentType: 5123 },
+      { count: 3, type: "VEC4", componentType: 5126 },
+    ],
+  });
+  const enc = new TextEncoder().encode(gltfJson);
+  const pad = (4 - (enc.length % 4)) % 4;
+  const chunkLen = enc.length + pad;
+  const totalLen = 20 + chunkLen;
+  const buf = new ArrayBuffer(totalLen);
+  const view = new DataView(buf);
+  view.setUint32(0, 0x46546c67, true);
+  view.setUint32(4, 2, true);
+  view.setUint32(8, totalLen, true);
+  view.setUint32(12, chunkLen, true);
+  view.setUint32(16, 0x4e4f534a, true);
+  new Uint8Array(buf, 20, enc.length).set(enc);
+  for (let i = 0; i < pad; i++) new Uint8Array(buf, 20 + enc.length + i, 1)[0] = 0x20;
+  return buf;
+}
+
+describe("Clothing Rig Classification & Pose Retargeter", () => {
+  it("classifies a rigged GLB with humanoid bones as RIGGED_COMPATIBLE", () => {
+    const rep = validateClothingGlbBuffer(makeRiggedClothingGlb());
+    expect(rep.classification).toBe("RIGGED_COMPATIBLE");
+    expect(rep.hasSkeleton).toBe(true);
+    expect(rep.hasSkinWeights).toBe(true);
+    expect(rep.boneCount).toBe(5);
+    expect(rep.mappedBones.hips).toBe("Hips");
+    expect(rep.mappedBones.leftUpperArm).toBe("LeftArm");
+  });
+
+  it("classifies a static GLB without skins/weights as STATIC_MESH", () => {
+    const rep = validateClothingGlbBuffer(makeMinimalValidGlb());
+    expect(rep.classification).toBe("STATIC_MESH");
+    expect(rep.hasSkeleton).toBe(false);
+  });
+
+  it("classifies corrupted bytes as INVALID_ASSET", () => {
+    const rep = validateClothingGlbBuffer(new ArrayBuffer(16));
+    expect(rep.classification).toBe("INVALID_ASSET");
+  });
+
+  it("smooths landmarks and retargets pose onto Three.js garment root and bones", () => {
+    const smoother = new BodyLandmarkSmoother(0.5);
+    const pts = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.9 }));
+    pts[11] = { x: 0.65, y: 0.3, z: -0.05, visibility: 0.95 };
+    pts[12] = { x: 0.35, y: 0.3, z: 0.05, visibility: 0.95 };
+    pts[13] = { x: 0.72, y: 0.48, z: -0.04, visibility: 0.9 };
+    pts[14] = { x: 0.28, y: 0.48, z: 0.04, visibility: 0.9 };
+    pts[15] = { x: 0.75, y: 0.65, z: -0.02, visibility: 0.9 };
+    pts[16] = { x: 0.25, y: 0.65, z: 0.02, visibility: 0.9 };
+    pts[23] = { x: 0.6, y: 0.7, z: 0, visibility: 0.95 };
+    pts[24] = { x: 0.4, y: 0.7, z: 0, visibility: 0.95 };
+
+    const smoothed = smoother.smooth(pts);
+    const root = new THREE.Group();
+    const lArm = new THREE.Bone();
+    const rArm = new THREE.Bone();
+    root.add(lArm, rArm);
+    const cam = new THREE.PerspectiveCamera(45, 16 / 9, 0.05, 50);
+    cam.position.set(0, 0, 2.2);
+
+    const ok = retargetPoseToGarment({
+      garmentRoot: root,
+      boneMap: { leftUpperArm: lArm, rightUpperArm: rArm },
+      normLandmarks: smoothed,
+      viewportWidth: 1280,
+      viewportHeight: 720,
+      camera: cam,
+    });
+    expect(ok).toBe(true);
+    expect(root.scale.x).toBeGreaterThan(0.25);
   });
 });
 

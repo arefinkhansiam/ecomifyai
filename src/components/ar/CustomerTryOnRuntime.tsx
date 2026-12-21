@@ -12,6 +12,9 @@ import { decideCategoryExperience, detectDeviceCapabilities } from "@/lib/ar/cap
 import { buildTryOnItManifest, resolveCategory } from "@/lib/ar/runtime-adapter";
 import { LiveTrackingEngine } from "./LiveTrackingEngine";
 import { FurnitureModelViewer } from "./FurnitureModelViewer";
+import { ClothingLiveAREngine } from "./ClothingLiveAREngine";
+import type { ClothingRigClassification } from "@/lib/ar/clothing-rig";
+import type { ClothingCalibrationParams } from "@/lib/ar/pose-retargeter";
 
 interface CustomerTryOnRuntimeProps {
   productId: string;
@@ -21,6 +24,8 @@ interface CustomerTryOnRuntimeProps {
   imageUrl?: string | null;
   glbUrl?: string | null;
   usdzUrl?: string | null;
+  clothingRigStatus?: ClothingRigClassification | null;
+  clothingCalibration?: ClothingCalibrationParams;
   dimensionsCm?: DimensionsCm;
   calibration?: ArCalibrationProfile | null;
   accentColor?: string;
@@ -40,6 +45,8 @@ export function CustomerTryOnRuntime({
   imageUrl,
   glbUrl,
   usdzUrl,
+  clothingRigStatus,
+  clothingCalibration,
   dimensionsCm,
   calibration,
   accentColor = "#155EEF",
@@ -188,6 +195,52 @@ export function CustomerTryOnRuntime({
             </button>
           </div>
         )}
+      </div>
+    );
+  }
+
+  // Clothing: 3D Rigged Live AR (when RIGGED_COMPATIBLE GLB exists) vs Mode A (Live 2D) vs Mode B (AI Photo)
+  if (
+    resolved.category === "clothing" &&
+    glbUrl &&
+    clothingRigStatus === "RIGGED_COMPATIBLE" &&
+    caps.hasCameraApi &&
+    caps.hasWebGL &&
+    forcedMode !== "photo"
+  ) {
+    return (
+      <div className="relative w-full h-full min-h-[520px] flex flex-col">
+        {onRenderPhotoFallback && (
+          <div className="bg-[#111827] border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-white">
+            <span className="inline-flex items-center gap-1.5">
+              <Camera size={13} className="text-[#10B981]" aria-hidden="true" />
+              <span>Live 3D Body-Tracked Clothing AR</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setForcedMode("photo")}
+              className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 px-2.5 py-1 text-[11px] font-medium"
+            >
+              <Sparkles size={12} aria-hidden="true" /> Switch to AI Photo Try-On
+            </button>
+          </div>
+        )}
+        <div className="flex-1">
+          <ClothingLiveAREngine
+            glbUrl={glbUrl}
+            productName={productName}
+            calibration={clothingCalibration}
+            accentColor={accentColor}
+            overlayColor={overlayColor}
+            fontColor={fontColor}
+            showBranding={showBranding}
+            debugOverlay={debugOverlay}
+            onEvent={emitEvent}
+            onSnapshot={(url) => setSnapshotUrl(url)}
+            onFallbackToPhoto={onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}
+            onClose={onClose}
+          />
+        </div>
       </div>
     );
   }

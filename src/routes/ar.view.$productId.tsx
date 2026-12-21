@@ -225,6 +225,8 @@ function ARRouter() {
       imageUrl={imageUrl}
       glbUrl={glbUrl}
       usdzUrl={usdzUrl}
+      clothingRigStatus={meta.clothingRigStatus ?? null}
+      clothingCalibration={meta.clothingCalibration}
       dimensionsCm={dims}
       calibration={calibration}
       accentColor={cust.accent}
