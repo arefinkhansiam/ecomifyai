@@ -85,6 +85,10 @@ export interface ClothingAnchorsNorm {
   leftWaist?: [number, number];
   rightWaist?: [number, number];
   fit?: number;
+  garmentScale?: number;
+  horizontalOffset?: number;
+  verticalOffset?: number;
+  rotation?: number;
 }
 
 export interface ArCalibrationTransform {

@@ -200,7 +200,8 @@ function ARRouter() {
         : "fashion";
 
   const dims = meta.dimensionsCm || custObj.dimensionsCm || undefined;
-  const calibration = meta.transform || meta.clothingAnchors
+  const resolvedClothingAnchors = meta.category_params?.clothingAnchors || meta.clothingAnchors;
+  const calibration = meta.transform || resolvedClothingAnchors
     ? {
         productId: product.id,
         category: resolved.category,
@@ -210,7 +211,7 @@ function ARRouter() {
         dimensionsCm: dims,
         eyewear: meta.category_params,
         jewellery: meta.category_params,
-        clothingAnchors: meta.category_params?.clothingAnchors || meta.clothingAnchors,
+        clothingAnchors: resolvedClothingAnchors,
         status: "published" as const,
         versionNumber: meta.calibration_version || 1,
       }

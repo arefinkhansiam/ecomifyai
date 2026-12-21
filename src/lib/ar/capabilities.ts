@@ -116,10 +116,48 @@ export async function detectDeviceCapabilities(): Promise<DeviceCapabilities> {
   };
 }
 
+function isValidNormPoint(pt: unknown): pt is [number, number] {
+  return (
+    Array.isArray(pt) &&
+    pt.length === 2 &&
+    typeof pt[0] === "number" &&
+    typeof pt[1] === "number" &&
+    Number.isFinite(pt[0]) &&
+    Number.isFinite(pt[1]) &&
+    pt[0] >= 0 &&
+    pt[0] <= 1 &&
+    pt[1] >= 0 &&
+    pt[1] <= 1
+  );
+}
+
+export function validateClothingAnchors(anchors: unknown): boolean {
+  if (!anchors || typeof anchors !== "object") return false;
+  const a = anchors as Record<string, unknown>;
+  if (
+    !isValidNormPoint(a.leftShoulder) ||
+    !isValidNormPoint(a.rightShoulder) ||
+    !isValidNormPoint(a.leftHip) ||
+    !isValidNormPoint(a.rightHip)
+  ) {
+    return false;
+  }
+  const shoulderSpan = Math.hypot(a.rightShoulder[0] - a.leftShoulder[0], a.rightShoulder[1] - a.leftShoulder[1]);
+  const leftTorsoSpan = Math.hypot(a.leftHip[0] - a.leftShoulder[0], a.leftHip[1] - a.leftShoulder[1]);
+  const rightTorsoSpan = Math.hypot(a.rightHip[0] - a.rightShoulder[0], a.rightHip[1] - a.rightShoulder[1]);
+  return shoulderSpan > 0.02 && leftTorsoSpan > 0.02 && rightTorsoSpan > 0.02;
+}
+
 export function decideCategoryExperience(
   category: ArCategory,
   caps: DeviceCapabilities,
-  assets: { hasGlb: boolean; hasUsdz: boolean; hasImage: boolean; hasClothingAnchors?: boolean },
+  assets: {
+    hasGlb: boolean;
+    hasUsdz: boolean;
+    hasImage: boolean;
+    hasClothingAnchors?: boolean;
+    hasRiggedGlb?: boolean;
+  },
 ): CategoryExperienceDecision {
   if (!caps.hasWebGL) {
     if (category === "clothing" && assets.hasImage) {
@@ -197,19 +235,29 @@ export function decideCategoryExperience(
     };
   }
 
-  // Clothing
+  // Clothing deterministic priority:
+  // Priority 1: Valid 2D calibration anchors -> Mode A: Real-Time 2D Live AR
   if (assets.hasImage && assets.hasClothingAnchors) {
     return {
       state: "supported_with_limitations",
       mode: "live_2d",
-      reason: "Live body-aligned 2D garment overlay ready (AI photo try-on also available).",
+      reason: "Mode A: Live body-aligned 2D garment overlay ready (AI photo try-on also available).",
     };
   }
+  // Priority 2: Compatible rigged GLB -> 3D Clothing Engine
+  if (assets.hasGlb && assets.hasRiggedGlb) {
+    return {
+      state: caps.recommendedProfile === "low" ? "supported_with_limitations" : "supported",
+      mode: "live_3d",
+      reason: "Priority 2: Rigged 3D garment model ready for live pose tracking.",
+    };
+  }
+  // Priority 3: Mode B AI Photo Try-On fallback
   if (assets.hasImage) {
     return {
       state: "supported_with_limitations",
       mode: "ai_photo",
-      reason: "Garment landmarks not calibrated for live warp; using AI photo try-on.",
+      reason: "Garment landmarks not calibrated for live warp; using Mode B AI photo try-on.",
     };
   }
   return {

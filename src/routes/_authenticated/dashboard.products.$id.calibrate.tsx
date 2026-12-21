@@ -14,7 +14,21 @@ import {
 import { resolveCategory } from "@/lib/ar/runtime-adapter";
 import { ModelEditor3D } from "@/components/ar/ModelEditor3D";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
-import type { ArCategory } from "@/lib/ar/types";
+import type { ArCategory, ClothingAnchorsNorm } from "@/lib/ar/types";
+
+const DEFAULT_CLOTHING_ANCHORS: ClothingAnchorsNorm = {
+  leftShoulder: [0.28, 0.22],
+  rightShoulder: [0.72, 0.22],
+  leftHip: [0.3, 0.78],
+  rightHip: [0.7, 0.78],
+  fit: 1.06,
+  garmentScale: 1,
+  horizontalOffset: 0,
+  verticalOffset: 0,
+  rotation: 0,
+};
+
+type AnchorPinKey = "leftShoulder" | "rightShoulder" | "leftHip" | "rightHip";
 import {
   Sliders,
   Box,
@@ -62,6 +76,8 @@ function CalibrationStudioPage() {
   const [frameWidthMm, setFrameWidthMm] = useState("138");
   const [ringSizeMm, setRingSizeMm] = useState("18");
   const [finger, setFinger] = useState<"index" | "middle" | "ring" | "pinky">("ring");
+  const [clothingAnchors, setClothingAnchors] = useState<ClothingAnchorsNorm>(DEFAULT_CLOTHING_ANCHORS);
+  const [activeAnchorPin, setActiveAnchorPin] = useState<AnchorPinKey>("leftShoulder");
   const [modelStats, setModelStats] = useState<{
     triangles: number;
     meshes: number;
@@ -137,6 +153,15 @@ function CalibrationStudioPage() {
         if (latestCal.category_params.ringSizeMm) setRingSizeMm(String(latestCal.category_params.ringSizeMm));
         if (latestCal.category_params.finger) setFinger(latestCal.category_params.finger);
       }
+      const savedAnchors = latestCal?.category_params?.clothingAnchors ?? metaFallback?.clothingAnchors;
+      if (savedAnchors && savedAnchors.leftShoulder && savedAnchors.rightShoulder && savedAnchors.leftHip && savedAnchors.rightHip) {
+        setClothingAnchors({
+          ...DEFAULT_CLOTHING_ANCHORS,
+          ...savedAnchors,
+        });
+      } else {
+        setClothingAnchors(DEFAULT_CLOTHING_ANCHORS);
+      }
     } catch (e: any) {
       toast.error(e?.message || "Failed to load calibration studio");
     } finally {
@@ -174,7 +199,9 @@ function CalibrationStudioPage() {
               ? { frameWidthMm: Number(frameWidthMm) || 138 }
               : category === "jewellery"
                 ? { ringSizeMm: Number(ringSizeMm) || 18, finger }
-                : {},
+                : category === "clothing"
+                  ? { clothingAnchors }
+                  : {},
           publish,
         },
       });
@@ -322,10 +349,101 @@ function CalibrationStudioPage() {
                         category === "jewellery"
                           ? { ringSizeMm: ringSizeMm ? Number(ringSizeMm) : undefined, finger }
                           : undefined,
+                      clothingAnchors: category === "clothing" ? clothingAnchors : undefined,
                       status: "draft",
                       versionNumber: 1,
                     }}
                   />
+                </div>
+              ) : category === "clothing" && imageSignedUrl && !glbSignedUrl ? (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { key: "leftShoulder", label: "Left Shoulder", color: "#2563EB" },
+                          { key: "rightShoulder", label: "Right Shoulder", color: "#7C3AED" },
+                          { key: "leftHip", label: "Left Hip", color: "#059669" },
+                          { key: "rightHip", label: "Right Hip", color: "#D97706" },
+                        ] as const
+                      ).map((pin) => (
+                        <button
+                          key={pin.key}
+                          type="button"
+                          onClick={() => setActiveAnchorPin(pin.key)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium border ${
+                            activeAnchorPin === pin.key
+                              ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                              : "border-[#E8EBF0] bg-white text-[#595959]"
+                          }`}
+                        >
+                          <span className="h-2 w-2 rounded-full" style={{ background: pin.color }} />
+                          {pin.label}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-[#595959]">
+                      Click image to place <strong className="text-[#111111]">{activeAnchorPin}</strong>
+                    </span>
+                  </div>
+
+                  <div
+                    className="relative mx-auto w-full max-w-[420px] aspect-square rounded-xl border border-[#E8EBF0] bg-[#F6F7F9] overflow-hidden cursor-crosshair select-none"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const nx = Math.max(0, Math.min(1, Number(((e.clientX - rect.left) / rect.width).toFixed(3))));
+                      const ny = Math.max(0, Math.min(1, Number(((e.clientY - rect.top) / rect.height).toFixed(3))));
+                      setClothingAnchors((prev) => ({
+                        ...prev,
+                        [activeAnchorPin]: [nx, ny],
+                      }));
+                    }}
+                  >
+                    <img
+                      src={imageSignedUrl}
+                      alt={product?.product_name || "Garment preview"}
+                      className="h-full w-full object-contain pointer-events-none"
+                    />
+                    <svg
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      className="absolute inset-0 h-full w-full pointer-events-none"
+                    >
+                      <polygon
+                        points={`${clothingAnchors.leftShoulder[0] * 100},${clothingAnchors.leftShoulder[1] * 100} ${clothingAnchors.rightShoulder[0] * 100},${clothingAnchors.rightShoulder[1] * 100} ${clothingAnchors.rightHip[0] * 100},${clothingAnchors.rightHip[1] * 100} ${clothingAnchors.leftHip[0] * 100},${clothingAnchors.leftHip[1] * 100}`}
+                        fill="rgba(21, 94, 239, 0.12)"
+                        stroke="#155EEF"
+                        strokeWidth="0.6"
+                        strokeDasharray="1.5 1.5"
+                      />
+                    </svg>
+                    {(
+                      [
+                        { key: "leftShoulder", label: "LS", color: "#2563EB" },
+                        { key: "rightShoulder", label: "RS", color: "#7C3AED" },
+                        { key: "leftHip", label: "LH", color: "#059669" },
+                        { key: "rightHip", label: "RH", color: "#D97706" },
+                      ] as const
+                    ).map((pin) => {
+                      const [px, py] = clothingAnchors[pin.key];
+                      const isActive = activeAnchorPin === pin.key;
+                      return (
+                        <div
+                          key={pin.key}
+                          style={{
+                            left: `${px * 100}%`,
+                            top: `${py * 100}%`,
+                            background: pin.color,
+                          }}
+                          className={`absolute -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full border-2 border-white text-[9px] font-bold text-white flex items-center justify-center shadow pointer-events-none ${
+                            isActive ? "ring-2 ring-[#155EEF] scale-110" : ""
+                          }`}
+                        >
+                          {pin.label}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : glbSignedUrl ? (
                 <div className="space-y-3">
@@ -502,6 +620,83 @@ function CalibrationStudioPage() {
                       value={ringSizeMm}
                       onChange={(e) => setRingSizeMm(e.target.value)}
                       className="mt-1 w-full rounded-lg border border-[#E8EBF0] px-3 py-2 text-[13px] text-[#111111]"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {category === "clothing" && (
+                <div className="space-y-3 border-t border-[#E8EBF0] pt-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-semibold text-[#111111]">
+                      Mode A: 2D Garment Warp Anchors
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setClothingAnchors(DEFAULT_CLOTHING_ANCHORS)}
+                      className="inline-flex items-center gap-1 rounded border border-[#E8EBF0] px-2 py-0.5 text-[11px] font-medium text-[#595959] hover:bg-[#F6F7F9]"
+                    >
+                      <RotateCcw size={11} /> Reset Anchors
+                    </button>
+                  </div>
+
+                  <label className="block text-[12px] text-[#595959]">
+                    Garment Scale ({(clothingAnchors.garmentScale ?? 1).toFixed(2)}×)
+                    <input
+                      type="range"
+                      min="0.5"
+                      max="1.8"
+                      step="0.02"
+                      value={clothingAnchors.garmentScale ?? 1}
+                      onChange={(e) =>
+                        setClothingAnchors((prev) => ({ ...prev, garmentScale: Number(e.target.value) }))
+                      }
+                      className="w-full mt-1"
+                    />
+                  </label>
+
+                  <label className="block text-[12px] text-[#595959]">
+                    Horizontal Offset ({((clothingAnchors.horizontalOffset ?? 0) * 100).toFixed(0)}%)
+                    <input
+                      type="range"
+                      min="-0.25"
+                      max="0.25"
+                      step="0.01"
+                      value={clothingAnchors.horizontalOffset ?? 0}
+                      onChange={(e) =>
+                        setClothingAnchors((prev) => ({ ...prev, horizontalOffset: Number(e.target.value) }))
+                      }
+                      className="w-full mt-1"
+                    />
+                  </label>
+
+                  <label className="block text-[12px] text-[#595959]">
+                    Vertical Offset ({((clothingAnchors.verticalOffset ?? 0) * 100).toFixed(0)}%)
+                    <input
+                      type="range"
+                      min="-0.25"
+                      max="0.25"
+                      step="0.01"
+                      value={clothingAnchors.verticalOffset ?? 0}
+                      onChange={(e) =>
+                        setClothingAnchors((prev) => ({ ...prev, verticalOffset: Number(e.target.value) }))
+                      }
+                      className="w-full mt-1"
+                    />
+                  </label>
+
+                  <label className="block text-[12px] text-[#595959]">
+                    Rotation ({clothingAnchors.rotation ?? 0}°)
+                    <input
+                      type="range"
+                      min="-25"
+                      max="25"
+                      step="1"
+                      value={clothingAnchors.rotation ?? 0}
+                      onChange={(e) =>
+                        setClothingAnchors((prev) => ({ ...prev, rotation: Number(e.target.value) }))
+                      }
+                      className="w-full mt-1"
                     />
                   </label>
                 </div>

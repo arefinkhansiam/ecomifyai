@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { validateGlbBuffer, validateImageMetadata } from "../validation";
-import { decideCategoryExperience } from "../capabilities";
-import { buildTryOnItManifest, resolveCategory } from "../runtime-adapter";
+import { decideCategoryExperience, validateClothingAnchors } from "../capabilities";
+import { applyClothingAdjustmentsToAnchors, buildTryOnItManifest, resolveCategory } from "../runtime-adapter";
 import { canTransitionJob, type DeviceCapabilities } from "../types";
 import { isValidShopDomain, signState, verifyState } from "@/lib/shopify-helpers.server";
 import { signWorkerPayload, verifyWorkerCallbackSignature } from "@/lib/worker-crypto.server";
@@ -574,5 +574,96 @@ describe("Capability Fallbacks", () => {
       },
     });
     expect(m?.type).toBe("clothing.top");
+  });
+});
+
+describe("Clothing Mode A Live 2D Priority & Anchor Calibration", () => {
+  it("validates 4-point clothing anchors and rejects incomplete/degenerate anchors", () => {
+    expect(
+      validateClothingAnchors({
+        leftShoulder: [0.28, 0.22],
+        rightShoulder: [0.72, 0.22],
+        leftHip: [0.3, 0.78],
+        rightHip: [0.7, 0.78],
+      }),
+    ).toBe(true);
+
+    expect(validateClothingAnchors(null)).toBe(false);
+    expect(validateClothingAnchors({ leftShoulder: [0.28, 0.22] })).toBe(false);
+    expect(
+      validateClothingAnchors({
+        leftShoulder: [0.5, 0.5],
+        rightShoulder: [0.5, 0.5],
+        leftHip: [0.5, 0.5],
+        rightHip: [0.5, 0.5],
+      }),
+    ).toBe(false);
+    expect(
+      validateClothingAnchors({
+        leftShoulder: [-0.2, 0.2],
+        rightShoulder: [0.8, 0.2],
+        leftHip: [0.3, 0.8],
+        rightHip: [0.7, 0.8],
+      }),
+    ).toBe(false);
+  });
+
+  it("enforces deterministic priority: Mode A Live 2D -> Priority 2 Rigged 3D -> Mode B AI Photo", () => {
+    const p1 = decideCategoryExperience("clothing", FULL_CAPS, {
+      hasGlb: false,
+      hasUsdz: false,
+      hasImage: true,
+      hasClothingAnchors: true,
+    });
+    expect(p1.mode).toBe("live_2d");
+
+    const p1Over3d = decideCategoryExperience("clothing", FULL_CAPS, {
+      hasGlb: true,
+      hasUsdz: false,
+      hasImage: true,
+      hasClothingAnchors: true,
+      hasRiggedGlb: true,
+    });
+    expect(p1Over3d.mode).toBe("live_2d");
+
+    const p2 = decideCategoryExperience("clothing", FULL_CAPS, {
+      hasGlb: true,
+      hasUsdz: false,
+      hasImage: true,
+      hasClothingAnchors: false,
+      hasRiggedGlb: true,
+    });
+    expect(p2.mode).toBe("live_3d");
+
+    const p3 = decideCategoryExperience("clothing", FULL_CAPS, {
+      hasGlb: false,
+      hasUsdz: false,
+      hasImage: true,
+      hasClothingAnchors: false,
+    });
+    expect(p3.mode).toBe("ai_photo");
+    expect(p3.reason).toMatch(/Mode B/i);
+  });
+
+  it("applies garmentScale, horizontalOffset, verticalOffset, and rotation to anchors", () => {
+    const adjusted = applyClothingAdjustmentsToAnchors({
+      leftShoulder: [0.3, 0.2],
+      rightShoulder: [0.7, 0.2],
+      leftHip: [0.3, 0.8],
+      rightHip: [0.7, 0.8],
+      garmentScale: 1.2,
+      horizontalOffset: 0.05,
+      verticalOffset: -0.04,
+      rotation: 5,
+    });
+    expect(adjusted.leftShoulder[0]).not.toBe(0.3);
+    expect(adjusted.rightShoulder[0]).toBeGreaterThan(0.7);
+    expect(adjusted.leftShoulder[1]).toBeLessThan(0.2);
+    for (const pt of [adjusted.leftShoulder, adjusted.rightShoulder, adjusted.leftHip, adjusted.rightHip]) {
+      expect(pt[0]).toBeGreaterThanOrEqual(0);
+      expect(pt[0]).toBeLessThanOrEqual(1);
+      expect(pt[1]).toBeGreaterThanOrEqual(0);
+      expect(pt[1]).toBeLessThanOrEqual(1);
+    }
   });
 });

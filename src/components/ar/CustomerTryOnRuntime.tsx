@@ -8,7 +8,11 @@ import type {
   DeviceCapabilities,
   DimensionsCm,
 } from "@/lib/ar/types";
-import { decideCategoryExperience, detectDeviceCapabilities } from "@/lib/ar/capabilities";
+import {
+  decideCategoryExperience,
+  detectDeviceCapabilities,
+  validateClothingAnchors,
+} from "@/lib/ar/capabilities";
 import { buildTryOnItManifest, resolveCategory } from "@/lib/ar/runtime-adapter";
 import { LiveTrackingEngine } from "./LiveTrackingEngine";
 import { FurnitureModelViewer } from "./FurnitureModelViewer";
@@ -90,6 +94,17 @@ export function CustomerTryOnRuntime({
     [productId, resolved.category, resolved.subtype],
   );
 
+  const clothingAnchorsKey = useMemo(
+    () => JSON.stringify(calibration?.clothingAnchors ?? null),
+    [calibration?.clothingAnchors],
+  );
+  const hasValidAnchors = useMemo(
+    () => validateClothingAnchors(calibration?.clothingAnchors),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clothingAnchorsKey],
+  );
+  const hasRiggedGlb = Boolean(glbUrl && clothingRigStatus === "RIGGED_COMPATIBLE");
+
   useEffect(() => {
     let active = true;
     emitEvent("tryon_started");
@@ -101,7 +116,8 @@ export function CustomerTryOnRuntime({
         hasGlb: !!glbUrl,
         hasUsdz: !!usdzUrl,
         hasImage: !!imageUrl,
-        hasClothingAnchors: !!calibration?.clothingAnchors,
+        hasClothingAnchors: hasValidAnchors,
+        hasRiggedGlb,
       });
       setDecision(dec);
     });
@@ -111,7 +127,7 @@ export function CustomerTryOnRuntime({
       emitEvent("tryon_exited");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productId, resolved.category, glbUrl, usdzUrl, imageUrl]);
+  }, [productId, resolved.category, glbUrl, usdzUrl, imageUrl, hasValidAnchors, hasRiggedGlb]);
 
   const manifest = useMemo(
     () =>
@@ -199,11 +215,54 @@ export function CustomerTryOnRuntime({
     );
   }
 
-  // Clothing: 3D Rigged Live AR (when RIGGED_COMPATIBLE GLB exists) vs Mode A (Live 2D) vs Mode B (AI Photo)
+  // Clothing deterministic priority:
+  // Priority 1: Mode A Live 2D Overlay (when valid 2D calibration anchors exist)
+  const canLive2D = decision.mode === "live_2d" && manifest !== null;
+  const activeIsLive =
+    forcedMode === "live" || (forcedMode === null && (canLive2D || (decision.mode === "live_3d" && manifest !== null)));
+
+  if (activeIsLive && manifest) {
+    return (
+      <div className="relative w-full h-full min-h-[520px] flex flex-col">
+        {resolved.category === "clothing" && onRenderPhotoFallback && (
+          <div className="bg-[#111827] border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-white">
+            <span className="inline-flex items-center gap-1.5">
+              <Camera size={13} className="text-[#60A5FA]" aria-hidden="true" />
+              <span>Mode A: Live 2D Body-Aligned Overlay</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setForcedMode("photo")}
+              className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 px-2.5 py-1 text-[11px] font-medium"
+            >
+              <Sparkles size={12} aria-hidden="true" /> Switch to AI Photo Try-On
+            </button>
+          </div>
+        )}
+        <div className="flex-1">
+          <LiveTrackingEngine
+            manifest={manifest}
+            productName={productName}
+            accentColor={accentColor}
+            overlayColor={overlayColor}
+            fontColor={fontColor}
+            showBranding={showBranding}
+            debugOverlay={debugOverlay}
+            onEvent={emitEvent}
+            onSnapshot={(url) => setSnapshotUrl(url)}
+            onFallbackToPhoto={onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}
+            onClose={onClose}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Priority 2: 3D Rigged Live AR (when RIGGED_COMPATIBLE GLB exists and Priority 1 did not activate)
   if (
     resolved.category === "clothing" &&
+    hasRiggedGlb &&
     glbUrl &&
-    clothingRigStatus === "RIGGED_COMPATIBLE" &&
     caps.hasCameraApi &&
     caps.hasWebGL &&
     forcedMode !== "photo"
@@ -245,48 +304,6 @@ export function CustomerTryOnRuntime({
     );
   }
 
-  // Clothing: explicitly separate Mode A (Live 2D Overlay) vs Mode B (AI Photo Try-On)
-  const canLiveTrack =
-    (decision.mode === "live_3d" || decision.mode === "live_2d") && manifest !== null;
-  const activeIsLive = forcedMode === "live" || (forcedMode === null && canLiveTrack);
-
-  if (activeIsLive && manifest) {
-    return (
-      <div className="relative w-full h-full min-h-[520px] flex flex-col">
-        {resolved.category === "clothing" && onRenderPhotoFallback && (
-          <div className="bg-[#111827] border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-white">
-            <span className="inline-flex items-center gap-1.5">
-              <Camera size={13} className="text-[#60A5FA]" aria-hidden="true" />
-              <span>Mode A: Live 2D Body-Aligned Overlay</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setForcedMode("photo")}
-              className="inline-flex items-center gap-1 rounded-md bg-white/10 hover:bg-white/20 px-2.5 py-1 text-[11px] font-medium"
-            >
-              <Sparkles size={12} aria-hidden="true" /> Switch to AI Photo Try-On
-            </button>
-          </div>
-        )}
-        <div className="flex-1">
-          <LiveTrackingEngine
-            manifest={manifest}
-            productName={productName}
-            accentColor={accentColor}
-            overlayColor={overlayColor}
-            fontColor={fontColor}
-            showBranding={showBranding}
-            debugOverlay={debugOverlay}
-            onEvent={emitEvent}
-            onSnapshot={(url) => setSnapshotUrl(url)}
-            onFallbackToPhoto={onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}
-            onClose={onClose}
-          />
-        </div>
-      </div>
-    );
-  }
-
   // Fallback / Mode B (AI Photo Try-On)
   if (onRenderPhotoFallback) {
     return (
@@ -300,7 +317,7 @@ export function CustomerTryOnRuntime({
                 : decision.reason}
             </span>
           </span>
-          {canLiveTrack && (
+          {(canLive2D || hasRiggedGlb) && (
             <button
               type="button"
               onClick={() => setForcedMode("live")}

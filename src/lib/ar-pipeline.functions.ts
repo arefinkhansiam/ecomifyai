@@ -353,6 +353,9 @@ export const saveCalibration = createServerFn({ method: "POST" })
               transform: data.transform,
               dimensionsCm: data.dimensionsCm ?? {},
               category_params: data.categoryParams ?? {},
+              ...((data.categoryParams as any)?.clothingAnchors
+                ? { clothingAnchors: (data.categoryParams as any).clothingAnchors }
+                : {}),
             },
           },
         } as any)
