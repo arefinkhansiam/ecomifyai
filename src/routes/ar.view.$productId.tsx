@@ -58,7 +58,19 @@ export const Route = createFileRoute("/ar/view/$productId")({
   loader: async ({ params }) => {
     const res = await loadPublicProductData({ data: { productId: params.productId } });
     if (!res) throw notFound();
-    return res;
+    // If running locally without SUPABASE_SERVICE_ROLE_KEY and merchant has an active browser session, re-sign private paths client-side
+    const signIfNeeded = async (url: string | null, rawPath: string | null | undefined) => {
+      if (!rawPath || /^https?:\/\//i.test(rawPath)) return url;
+      if (url && !url.includes("/object/public/")) return url;
+      const { data: signed } = await supabase.storage.from("product-images").createSignedUrl(rawPath, 3600);
+      return signed?.signedUrl ?? url;
+    };
+    const [imageUrl, glbUrl, usdzUrl] = await Promise.all([
+      signIfNeeded(res.imageUrl, res.product.processed_image_url || res.product.original_image_url),
+      signIfNeeded(res.glbUrl, res.product.glb_url),
+      signIfNeeded(res.usdzUrl, res.product.usdz_url),
+    ]);
+    return { ...res, imageUrl, glbUrl, usdzUrl };
   },
   notFoundComponent: () => <NotReady />,
   errorComponent: () => <NotReady />,

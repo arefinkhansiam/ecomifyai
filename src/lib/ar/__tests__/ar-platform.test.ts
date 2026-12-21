@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { validateGlbBuffer, validateImageMetadata } from "../validation";
 import { decideCategoryExperience } from "../capabilities";
 import { buildTryOnItManifest, resolveCategory } from "../runtime-adapter";
@@ -393,6 +395,50 @@ describe("GPU Worker Callback HMAC Verification", () => {
     expect(verifyWorkerCallbackSignature(body + " ", sig, secret)).toBe(false);
     expect(verifyWorkerCallbackSignature(body, "deadbeef", secret)).toBe(false);
     expect(verifyWorkerCallbackSignature(body, sig, undefined)).toBe(false);
+  });
+});
+
+describe("Three.js 2.5D GLB Export & Validation", () => {
+  it("exports a real binary glTF 2.0 GLB via GLTFExporter that passes validateGlbBuffer", async () => {
+    if (typeof globalThis.FileReader === "undefined") {
+      (globalThis as any).FileReader = class {
+        result: ArrayBuffer | null = null;
+        onloadend: (() => void) | null = null;
+        onload: (() => void) | null = null;
+        readAsArrayBuffer(blob: Blob) {
+          blob.arrayBuffer().then((buf) => {
+            this.result = buf;
+            this.onload?.();
+            this.onloadend?.();
+          });
+        }
+      };
+    }
+    const group = new THREE.Group();
+    const geom = new THREE.PlaneGeometry(0.14, 0.05, 4, 4);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x155eef, roughness: 0.5 });
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.z = (i - 1) * 0.002;
+      group.add(m);
+    }
+    const exporter = new GLTFExporter();
+    const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+      exporter.parse(
+        group,
+        (res) => {
+          if (res instanceof ArrayBuffer) resolve(res);
+          else reject(new Error("Expected binary ArrayBuffer"));
+        },
+        (err) => reject(err),
+        { binary: true },
+      );
+    });
+    const validation = validateGlbBuffer(buffer, "eyewear");
+    expect(validation.valid).toBe(true);
+    expect(validation.meshCount).toBeGreaterThanOrEqual(1);
+    expect(validation.triangleCount).toBeGreaterThan(0);
+    expect(validation.score).toBeGreaterThanOrEqual(80);
   });
 });
 

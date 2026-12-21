@@ -356,14 +356,56 @@ function UploadPage() {
       }
 
       let glbPath: string | null = null;
-      if (glbFile) {
+      let effectiveGlbFile: File | null = glbFile;
+      let effectiveGlbValidation: AssetValidationResult | null = glbValidation;
+      let modelKind: "manual_glb" | "2.5d_textured_glb" | undefined = glbFile ? "manual_glb" : undefined;
+
+      // Auto-generate a real, binary 2.5D textured GLB in-browser when merchant uploads a photo without a manual .glb
+      const needsAutoGlb =
+        !effectiveGlbFile &&
+        file &&
+        (arMode === "eyewear" ||
+          arMode === "furniture" ||
+          (arMode === "jewellery" && subtype !== "necklace"));
+
+      if (needsAutoGlb) {
+        try {
+          setStep("Generating 3D AR model (.glb)...");
+          markStep("Scanning", "done");
+          markStep("Angle capture", "active");
+          const { generate25dGlbFromImage } = await import("@/lib/ar/glb-generator");
+          const gen = await generate25dGlbFromImage({
+            source: (useTransparentCutout && autoPipeline?.processedFile) ? autoPipeline.processedFile : file!,
+            productName: name || file!.name,
+            category: arMode,
+            subtype,
+            dimensionsCm: {
+              width: dimWidth ? Number(dimWidth) : undefined,
+              height: dimHeight ? Number(dimHeight) : undefined,
+              depth: dimDepth ? Number(dimDepth) : undefined,
+              frameWidthMm: frameWidthMm ? Number(frameWidthMm) : undefined,
+              ringSizeMm: ringSizeMm ? Number(ringSizeMm) : undefined,
+            },
+          });
+          effectiveGlbFile = gen.glbFile;
+          effectiveGlbValidation = gen.validation;
+          modelKind = "2.5d_textured_glb";
+          log("Auto 3D GLB", `Generated ${(gen.glbFile.size / 1024).toFixed(0)}KB · QA ${gen.validation.score}/100`);
+          markStep("Angle capture", "done");
+        } catch (genErr) {
+          console.warn("[upload] auto 2.5D GLB fallback skipped:", genErr);
+          log("Auto 3D GLB", "Skipped (using 2D asset)");
+        }
+      }
+
+      if (effectiveGlbFile) {
         setStep("Uploading 3D GLB model...");
         markStep("Upload", "active");
-        log("3D Model", `${glbFile.name} · ${(glbFile.size / 1024 / 1024).toFixed(2)}MB`);
-        const glbExt = glbFile.name.split(".").pop() || "glb";
+        log("3D Model", `${effectiveGlbFile.name} · ${(effectiveGlbFile.size / 1024 / 1024).toFixed(2)}MB`);
+        const glbExt = effectiveGlbFile.name.split(".").pop() || "glb";
         glbPath = `${user.id}/${crypto.randomUUID()}.${glbExt}`;
-        const { error: glbErr } = await supabase.storage.from("product-images").upload(glbPath, glbFile, {
-          contentType: glbFile.type || "model/gltf-binary",
+        const { error: glbErr } = await supabase.storage.from("product-images").upload(glbPath, effectiveGlbFile, {
+          contentType: effectiveGlbFile.type || "model/gltf-binary",
         });
         if (glbErr) throw glbErr;
       }
@@ -445,8 +487,9 @@ function UploadPage() {
           ar_meta: {
             category: arMode,
             subtype,
+            modelKind,
             dimensionsCm: Object.keys(dimensionsPayload).length ? dimensionsPayload : undefined,
-            glbValidation: glbValidation ?? undefined,
+            glbValidation: effectiveGlbValidation ?? undefined,
             clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,
           },
         },
@@ -461,13 +504,13 @@ function UploadPage() {
             productId: created.id,
             assetType: glbPath ? "glb" : "processed_png",
             storagePath: (glbPath || processedPath || path) as string,
-            fileSizeBytes: (glbFile?.size ?? (useTransparentCutout ? autoPipeline?.processedFile?.size : undefined) ?? file?.size ?? 0),
-            validationResult: ((glbValidation ?? autoPipeline?.validation) as unknown as Record<string, unknown>) ?? {
+            fileSizeBytes: (effectiveGlbFile?.size ?? (useTransparentCutout ? autoPipeline?.processedFile?.size : undefined) ?? file?.size ?? 0),
+            validationResult: ((effectiveGlbValidation ?? autoPipeline?.validation) as unknown as Record<string, unknown>) ?? {
               valid: true,
               score: 85,
               checks: [],
             },
-            qualityScore: glbValidation?.score ?? autoPipeline?.validation.score ?? 85,
+            qualityScore: effectiveGlbValidation?.score ?? autoPipeline?.validation.score ?? 85,
             publishImmediately: !!glbPath || hasTransparent2dReady,
           },
         });
