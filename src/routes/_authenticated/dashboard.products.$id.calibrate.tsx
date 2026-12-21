@@ -112,7 +112,12 @@ function CalibrationStudioPage() {
         }
       }
 
-      const latestCal = state.calibrations?.[0] as any;
+      const metaFallback = (p.ar_customization as any)?.ar_meta;
+      const latestCal = (state.calibrations?.[0] as any) ?? (metaFallback ? {
+        transform: metaFallback.transform,
+        dimensions_cm: metaFallback.dimensionsCm,
+        category_params: metaFallback.category_params,
+      } : null);
       if (latestCal?.transform) {
         setPos(latestCal.transform.position ?? [0, 0, 0]);
         setRot(latestCal.transform.rotation ?? [0, 0, 0]);
@@ -123,6 +128,14 @@ function CalibrationStudioPage() {
         if (latestCal.dimensions_cm.width) setDimW(String(latestCal.dimensions_cm.width));
         if (latestCal.dimensions_cm.height) setDimH(String(latestCal.dimensions_cm.height));
         if (latestCal.dimensions_cm.depth) setDimD(String(latestCal.dimensions_cm.depth));
+        if (latestCal.dimensions_cm.frameWidthMm) setFrameWidthMm(String(latestCal.dimensions_cm.frameWidthMm));
+        if (latestCal.dimensions_cm.ringSizeMm) setRingSizeMm(String(latestCal.dimensions_cm.ringSizeMm));
+        if (latestCal.dimensions_cm.finger) setFinger(latestCal.dimensions_cm.finger);
+      }
+      if (latestCal?.category_params) {
+        if (latestCal.category_params.frameWidthMm) setFrameWidthMm(String(latestCal.category_params.frameWidthMm));
+        if (latestCal.category_params.ringSizeMm) setRingSizeMm(String(latestCal.category_params.ringSizeMm));
+        if (latestCal.category_params.finger) setFinger(latestCal.category_params.finger);
       }
     } catch (e: any) {
       toast.error(e?.message || "Failed to load calibration studio");

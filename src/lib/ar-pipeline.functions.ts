@@ -164,23 +164,50 @@ export const createProcessingJob = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
 
-    // If GPU_WORKER_URL is configured, dispatch asynchronously with webhook/callback token
+    // If GPU_WORKER_URL is configured, dispatch asynchronously with signed 1h image URL and HMAC callback signature
     if (requiresGpu && gpuUrl) {
-      fetch(`${gpuUrl.replace(/\/$/, "")}/jobs`, {
+      const { signWorkerPayload } = await import("@/lib/worker-crypto.server");
+      const { data: prodRow } = await supabase
+        .from("ar_products")
+        .select("original_image_url, processed_image_url, ar_subtype, extra_images")
+        .eq("id", data.productId)
+        .maybeSingle();
+
+      const imgPath = (prodRow as any)?.original_image_url || (prodRow as any)?.processed_image_url;
+      let inputImageUrl: string | null = null;
+      if (imgPath) {
+        if (/^https?:\/\//i.test(imgPath)) {
+          inputImageUrl = imgPath;
+        } else {
+          const { data: signed } = await supabase.storage.from("product-images").createSignedUrl(imgPath, 3600);
+          inputImageUrl = signed?.signedUrl ?? null;
+        }
+      }
+
+      const appUrl = (process.env.PUBLIC_APP_URL || "https://easibie.com").replace(/\/$/, "");
+      const payloadObj: Record<string, unknown> = {
+        jobId: job.id,
+        productId: data.productId,
+        category: data.category,
+        subtype: (prodRow as any)?.ar_subtype ?? null,
+        inputImageUrl,
+        additionalAngleUrls: [],
+        targetPolycount: 40000,
+        textureResolution: 1024,
+        callbackUrl: `${appUrl}/api/public/ar-worker-callback`,
+      };
+      const workerToken = process.env.GPU_WORKER_TOKEN || "";
+      if (workerToken) {
+        payloadObj.signature = signWorkerPayload(JSON.stringify(payloadObj), workerToken);
+      }
+
+      fetch(`${gpuUrl.replace(/\/$/, "")}/v1/reconstruct-3d`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(process.env.GPU_WORKER_TOKEN
-            ? { Authorization: `Bearer ${process.env.GPU_WORKER_TOKEN}` }
-            : {}),
+          ...(workerToken ? { Authorization: `Bearer ${workerToken}` } : {}),
         },
-        body: JSON.stringify({
-          jobId: job.id,
-          productId: data.productId,
-          category: data.category,
-          jobType: data.jobType,
-          inputMeta: data.inputMeta ?? {},
-        }),
+        body: JSON.stringify(payloadObj),
       }).catch(async (err) => {
         if (canTransitionJob("queued", "failed")) {
           await sb

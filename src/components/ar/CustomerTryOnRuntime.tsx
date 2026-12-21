@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, UploadCloud, Sparkles, AlertTriangle, Loader2 } from "lucide-react";
 import type {
   ArCalibrationProfile,
@@ -66,19 +66,22 @@ export function CustomerTryOnRuntime({
     [arMode, arSubtype],
   );
 
-  const emitEvent = (eventType: string, metadata?: Record<string, unknown>) => {
-    fetch("/api/public/ar-events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        productId,
-        sessionId: sessionIdRef.current,
-        eventType,
-        metadata: { category: resolved.category, subtype: resolved.subtype, ...(metadata ?? {}) },
-      }),
-      keepalive: true,
-    }).catch(() => {});
-  };
+  const emitEvent = useCallback(
+    (eventType: string, metadata?: Record<string, unknown>) => {
+      fetch("/api/public/ar-events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId,
+          sessionId: sessionIdRef.current,
+          eventType,
+          metadata: { category: resolved.category, subtype: resolved.subtype, ...(metadata ?? {}) },
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    },
+    [productId, resolved.category, resolved.subtype],
+  );
 
   useEffect(() => {
     let active = true;

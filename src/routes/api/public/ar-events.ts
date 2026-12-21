@@ -53,6 +53,12 @@ export const Route = createFileRoute("/api/public/ar-events")({
           }
 
           const parsed = EventInput.parse(await request.json());
+          if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+            return Response.json(
+              { ok: false, skipped: true, reason: "SUPABASE_SERVICE_ROLE_KEY not configured in local environment" },
+              { status: 202, headers: CORS },
+            );
+          }
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
           const { data: prod } = await supabaseAdmin

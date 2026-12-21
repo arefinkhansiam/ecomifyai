@@ -14,7 +14,7 @@ const resolveProductByToken = createServerFn({ method: "POST" })
       .select("id, is_public, status")
       .eq("embed_token", data.token)
       .maybeSingle();
-    if (!product || !product.is_public || product.status !== "ready") return null;
+    if (!product || !product.is_public || (product.status !== "ready" && product.status !== "published")) return null;
     await supabaseAdmin.rpc("increment_view_by_token", { p_token: data.token });
     return { id: product.id };
   });

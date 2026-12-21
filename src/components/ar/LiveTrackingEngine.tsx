@@ -35,6 +35,8 @@ export function LiveTrackingEngine({
 }: LiveTrackingEngineProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<TryOnEngine | null>(null);
+  const onEventRef = useRef(onEvent);
+  onEventRef.current = onEvent;
   const frameStatsRef = useRef<{ count: number; lastTick: number }>({ count: 0, lastTick: 0 });
 
   const [trackingState, setTrackingState] = useState<TrackingState>("initializing");
@@ -86,14 +88,14 @@ export function LiveTrackingEngine({
 
         unsubs.push(
           engine.on("assetLoaded", () => {
-            if (!cancelled) onEvent?.("asset_loaded", { assetType: manifest.type });
+            if (!cancelled) onEventRef.current?.("asset_loaded", { assetType: manifest.type });
           }),
           engine.on("statusChange", ({ status }) => {
             if (cancelled) return;
             if (status === "running") {
               setTrackingState((prev) => (prev === "tracking" ? "tracking" : "detecting"));
-              onEvent?.("camera_permission_granted");
-              onEvent?.("tracking_initialized", { assetType: manifest.type });
+              onEventRef.current?.("camera_permission_granted");
+              onEventRef.current?.("tracking_initialized", { assetType: manifest.type });
             } else if (status === "error") {
               setTrackingState("unavailable");
             }
@@ -109,9 +111,9 @@ export function LiveTrackingEngine({
             const msg = err?.message || "Camera or tracking failed to initialize.";
             const codeStr = String(err?.code ?? "");
             if (/permission|denied|notallowed/i.test(msg) || codeStr === "CAMERA_PERMISSION_DENIED") {
-              onEvent?.("camera_permission_denied", { error: msg });
+              onEventRef.current?.("camera_permission_denied", { error: msg });
             } else {
-              onEvent?.("tryon_failed", { error: msg, code: err?.code });
+              onEventRef.current?.("tryon_failed", { error: msg, code: err?.code });
             }
             setErrorMsg(msg);
             setTrackingState("unavailable");
@@ -134,7 +136,7 @@ export function LiveTrackingEngine({
         const msg = err instanceof Error ? err.message : "Failed to load Live AR runtime.";
         setErrorMsg(msg);
         setTrackingState("unavailable");
-        onEvent?.("tryon_failed", { error: msg });
+        onEventRef.current?.("tryon_failed", { error: msg });
       }
     })();
 
@@ -155,7 +157,7 @@ export function LiveTrackingEngine({
       }
       engineRef.current = null;
     };
-  }, [consentGiven, manifest, debugOverlay, performanceMode, onEvent]);
+  }, [consentGiven, manifest, debugOverlay, performanceMode]);
 
   const handleSnapshot = async () => {
     try {
@@ -295,6 +297,15 @@ export function LiveTrackingEngine({
             style={{ borderColor: accentColor }}
           >
             <Aperture size={26} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setConsentGiven(false)}
+            aria-label="Stop camera"
+            className="h-12 px-4 rounded-full text-[12px] font-semibold"
+            style={{ background: overlayColor, color: fontColor }}
+          >
+            Stop
           </button>
         </div>
       )}

@@ -1,8 +1,50 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
 import { resolveCategory } from "@/lib/ar/runtime-adapter";
+import { z } from "zod";
+
+const loadPublicProductData = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ productId: z.string().uuid() }).parse(d))
+  .handler(async ({ data: { productId } }) => {
+    const client = process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? (await import("@/integrations/supabase/client.server")).supabaseAdmin
+      : supabase;
+
+    const { data, error } = await (client as any)
+      .from("ar_products")
+      .select("id, user_id, product_name, original_image_url, processed_image_url, glb_url, usdz_url, button_label, button_bg_color, button_text_color, status, is_public, dominant_color, product_colors, show_branding, ar_customization, ar_mode, ar_subtype")
+      .eq("id", productId)
+      .maybeSingle();
+
+    const isReady = data && (data.status === "ready" || data.status === "published") && data.is_public;
+    if (error || !isReady) return null;
+
+    const resolveAssetUrl = async (path: string | null | undefined) => {
+      if (!path) return null;
+      if (/^https?:\/\//i.test(path)) return path;
+      const { data: signed } = await client.storage.from("product-images").createSignedUrl(path, 3600);
+      if (signed?.signedUrl) return signed.signedUrl;
+      const { data: pub } = client.storage.from("product-images").getPublicUrl(path);
+      return pub?.publicUrl ?? null;
+    };
+
+    const [imageUrl, glbUrl, usdzUrl] = await Promise.all([
+      resolveAssetUrl(data.processed_image_url || data.original_image_url),
+      resolveAssetUrl((data as any).glb_url),
+      resolveAssetUrl((data as any).usdz_url),
+    ]);
+
+    const { data: branding } = await (client as any)
+      .from("tryon_branding")
+      .select("*")
+      .eq("user_id", (data as any).user_id)
+      .maybeSingle();
+
+    return { product: data as any, imageUrl, glbUrl, usdzUrl, branding: (branding as any) ?? null };
+  });
 
 export const Route = createFileRoute("/ar/view/$productId")({
   ssr: false,
@@ -14,30 +56,9 @@ export const Route = createFileRoute("/ar/view/$productId")({
     ],
   }),
   loader: async ({ params }) => {
-    const { data, error } = await (supabase as any)
-      .from("ar_products")
-      .select("id, user_id, product_name, original_image_url, processed_image_url, glb_url, usdz_url, button_label, button_bg_color, button_text_color, status, is_public, dominant_color, product_colors, show_branding, ar_customization, ar_mode, ar_subtype")
-      .eq("id", params.productId)
-      .maybeSingle();
-    const isReady = data && (data.status === "ready" || data.status === "published") && data.is_public;
-    if (error || !isReady) throw notFound();
-    const resolveAssetUrl = async (path: string | null | undefined) => {
-      if (!path) return null;
-      if (/^https?:\/\//i.test(path)) return path;
-      const { data: signed } = await supabase.storage.from("product-images").createSignedUrl(path, 3600);
-      if (signed?.signedUrl) return signed.signedUrl;
-      const { data: pub } = supabase.storage.from("product-images").getPublicUrl(path);
-      return pub?.publicUrl ?? null;
-    };
-    const [imageUrl, glbUrl, usdzUrl] = await Promise.all([
-      resolveAssetUrl(data.processed_image_url || data.original_image_url),
-      resolveAssetUrl((data as any).glb_url),
-      resolveAssetUrl((data as any).usdz_url),
-    ]);
-    // Fetch vendor branding (watermark + page customization)
-    const { data: branding } = await supabase
-      .from("tryon_branding").select("*").eq("user_id", (data as any).user_id).maybeSingle();
-    return { product: data as any, imageUrl, glbUrl, usdzUrl, branding: (branding as any) ?? null };
+    const res = await loadPublicProductData({ data: { productId: params.productId } });
+    if (!res) throw notFound();
+    return res;
   },
   notFoundComponent: () => <NotReady />,
   errorComponent: () => <NotReady />,

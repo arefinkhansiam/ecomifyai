@@ -4,6 +4,7 @@ import { decideCategoryExperience } from "../capabilities";
 import { buildTryOnItManifest, resolveCategory } from "../runtime-adapter";
 import { canTransitionJob, type DeviceCapabilities } from "../types";
 import { isValidShopDomain, signState, verifyState } from "@/lib/shopify-helpers.server";
+import { signWorkerPayload, verifyWorkerCallbackSignature } from "@/lib/worker-crypto.server";
 import {
   analyzeRgbaBuffer,
   inferCategoryFromFilename,
@@ -379,6 +380,19 @@ describe("Automatic Image-to-AR Pipeline (All 4 Categories)", () => {
     });
     expect(sug.readyFor2dLiveAr).toBe(false);
     expect(sug.requiresGlbFor3dAr).toBe(true);
+  });
+});
+
+describe("GPU Worker Callback HMAC Verification", () => {
+  it("accepts a valid HMAC-SHA256 worker callback signature and rejects tampered payloads", () => {
+    const secret = "worker_secret_token_test";
+    const body = JSON.stringify({ jobId: "11111111-1111-4111-8111-111111111111", status: "completed" });
+    const sig = signWorkerPayload(body, secret);
+
+    expect(verifyWorkerCallbackSignature(body, sig, secret)).toBe(true);
+    expect(verifyWorkerCallbackSignature(body + " ", sig, secret)).toBe(false);
+    expect(verifyWorkerCallbackSignature(body, "deadbeef", secret)).toBe(false);
+    expect(verifyWorkerCallbackSignature(body, sig, undefined)).toBe(false);
   });
 });
 

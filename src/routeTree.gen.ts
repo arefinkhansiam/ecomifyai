@@ -34,6 +34,7 @@ import { Route as AuthenticatedDashboardShopifyRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_authenticated/dashboard.upload'
 import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
 import { Route as ApiPublicArEventsRouteImport } from './routes/api/public/ar-events'
+import { Route as ApiPublicArWorkerCallbackRouteImport } from './routes/api/public/ar-worker-callback'
 import { Route as ApiPublicTrackArSessionRouteImport } from './routes/api/public/track-ar-session'
 import { Route as ApiPublicTryonDemoRouteImport } from './routes/api/public/tryon-demo'
 import { Route as ApiPublicTryonEventRouteImport } from './routes/api/public/tryon-event'
@@ -184,6 +185,12 @@ const ApiPublicArEventsRoute = ApiPublicArEventsRouteImport.update({
   path: '/api/public/ar-events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicArWorkerCallbackRoute =
+  ApiPublicArWorkerCallbackRouteImport.update({
+    id: '/api/public/ar-worker-callback',
+    path: '/api/public/ar-worker-callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTrackArSessionRoute = ApiPublicTrackArSessionRouteImport.update({
   id: '/api/public/track-ar-session',
   path: '/api/public/track-ar-session',
@@ -283,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
+  '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
@@ -322,6 +330,7 @@ export interface FileRoutesByTo {
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
+  '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
@@ -364,6 +373,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
+  '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
     | '/dashboard/upload'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
+    | '/api/public/ar-worker-callback'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/dashboard/upload'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
+    | '/api/public/ar-worker-callback'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
@@ -486,6 +498,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/upload'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
+    | '/api/public/ar-worker-callback'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
@@ -518,6 +531,7 @@ export interface RootRouteChildren {
   ArTokenRoute: typeof ArTokenRoute
   ApiPublicArComposeRoute: typeof ApiPublicArComposeRoute
   ApiPublicArEventsRoute: typeof ApiPublicArEventsRoute
+  ApiPublicArWorkerCallbackRoute: typeof ApiPublicArWorkerCallbackRoute
   ApiPublicTrackArSessionRoute: typeof ApiPublicTrackArSessionRoute
   ApiPublicTryonDemoRoute: typeof ApiPublicTryonDemoRoute
   ApiPublicTryonEventRoute: typeof ApiPublicTryonEventRoute
@@ -708,6 +722,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicArEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ar-worker-callback': {
+      id: '/api/public/ar-worker-callback'
+      path: '/api/public/ar-worker-callback'
+      fullPath: '/api/public/ar-worker-callback'
+      preLoaderRoute: typeof ApiPublicArWorkerCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/track-ar-session': {
       id: '/api/public/track-ar-session'
       path: '/api/public/track-ar-session'
@@ -877,6 +898,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArTokenRoute: ArTokenRoute,
   ApiPublicArComposeRoute: ApiPublicArComposeRoute,
   ApiPublicArEventsRoute: ApiPublicArEventsRoute,
+  ApiPublicArWorkerCallbackRoute: ApiPublicArWorkerCallbackRoute,
   ApiPublicTrackArSessionRoute: ApiPublicTrackArSessionRoute,
   ApiPublicTryonDemoRoute: ApiPublicTryonDemoRoute,
   ApiPublicTryonEventRoute: ApiPublicTryonEventRoute,
