@@ -28,17 +28,6 @@ function detectWebGL(): { hasWebGL: boolean; webglVersion: 1 | 2 | 0; maxTexture
   return { hasWebGL: false, webglVersion: 0, maxTextureSize: 0 };
 }
 
-function detectQuickLookSupport(): boolean {
-  if (typeof document === "undefined") return false;
-  const a = document.createElement("a");
-  return typeof a.relList?.supports === "function" && a.relList.supports("ar");
-}
-
-function detectSceneViewerSupport(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return /Android/i.test(navigator.userAgent);
-}
-
 export async function detectDeviceCapabilities(): Promise<DeviceCapabilities> {
   const isSecureContext = typeof window !== "undefined" ? window.isSecureContext !== false : true;
   const hasCameraApi =
@@ -72,18 +61,6 @@ export async function detectDeviceCapabilities(): Promise<DeviceCapabilities> {
   const hasWasm = typeof WebAssembly === "object" && typeof WebAssembly.instantiate === "function";
   const hasWorkers = typeof Worker !== "undefined";
 
-  let hasWebXRImmersiveAR = false;
-  if (typeof navigator !== "undefined" && "xr" in navigator) {
-    try {
-      const xr = (navigator as unknown as { xr?: { isSessionSupported?: (m: string) => Promise<boolean> } }).xr;
-      if (xr?.isSessionSupported) {
-        hasWebXRImmersiveAR = await xr.isSessionSupported("immersive-ar");
-      }
-    } catch {
-      hasWebXRImmersiveAR = false;
-    }
-  }
-
   const nav = typeof navigator !== "undefined" ? (navigator as unknown as { deviceMemory?: number; hardwareConcurrency?: number }) : {};
   const deviceMemoryGb = typeof nav.deviceMemory === "number" ? nav.deviceMemory : null;
   const hardwareConcurrency = typeof nav.hardwareConcurrency === "number" ? nav.hardwareConcurrency : 4;
@@ -105,9 +82,9 @@ export async function detectDeviceCapabilities(): Promise<DeviceCapabilities> {
     maxTextureSize,
     hasWasm,
     hasWorkers,
-    hasWebXRImmersiveAR,
-    supportsQuickLook: detectQuickLookSupport(),
-    supportsSceneViewer: detectSceneViewerSupport(),
+    hasWebXRImmersiveAR: false,
+    supportsQuickLook: false,
+    supportsSceneViewer: false,
     deviceMemoryGb,
     hardwareConcurrency,
     devicePixelRatio,
@@ -152,80 +129,62 @@ export function decideCategoryExperience(
   category: ArCategory,
   caps: DeviceCapabilities,
   assets: {
-    hasGlb: boolean;
-    hasUsdz: boolean;
     hasImage: boolean;
+    hasTransparentOverlay?: boolean;
     hasClothingAnchors?: boolean;
-    hasRiggedGlb?: boolean;
+    liveEnabled?: boolean;
+    aiEnabled?: boolean;
   },
 ): CategoryExperienceDecision {
-  if (!caps.hasWebGL) {
-    if (category === "clothing" && assets.hasImage) {
-      return {
-        state: "supported_with_limitations",
-        mode: "ai_photo",
-        reason: "WebGL is unavailable on this browser; using photo-based AI try-on.",
-      };
-    }
-    return {
-      state: "unsupported_graphics",
-      mode: "fallback",
-      reason: "WebGL graphics acceleration is unavailable in this browser.",
-    };
-  }
+  const aiAllowed = assets.aiEnabled !== false;
+  const liveAllowed = assets.liveEnabled !== false;
 
+  // Furniture is strictly AI Photo Try-On (room photo + AI placement)
   if (category === "furniture") {
-    if (!assets.hasGlb && !assets.hasUsdz) {
-      return {
-        state: assets.hasImage ? "supported_with_limitations" : "asset_unavailable",
-        mode: assets.hasImage ? "ai_photo" : "fallback",
-        reason: assets.hasImage
-          ? "No 3D model uploaded yet; falling back to room photo placement."
-          : "No furniture asset available.",
-      };
-    }
-    if (caps.hasWebXRImmersiveAR || caps.supportsQuickLook || caps.supportsSceneViewer) {
+    if (assets.hasImage && aiAllowed) {
       return {
         state: "supported",
-        mode: "model_viewer_ar",
-        reason: "3D viewer and native mobile AR placement supported.",
+        mode: "ai_photo",
+        reason: "Upload or capture a room photo for AI furniture placement.",
       };
     }
     return {
-      state: "supported_with_limitations",
-      mode: "model_viewer_3d",
-      reason: "Interactive 3D inspection supported; native AR room placement requires a supported mobile browser.",
+      state: "asset_unavailable",
+      mode: "fallback",
+      reason: "No furniture reference image available.",
     };
   }
 
-  if (!caps.isSecureContext || !caps.hasCameraApi || !caps.hasWasm) {
-    if (assets.hasImage) {
+  if (!liveAllowed || !caps.isSecureContext || !caps.hasCameraApi || !caps.hasWasm) {
+    if (assets.hasImage && aiAllowed) {
       return {
         state: "supported_with_limitations",
         mode: "ai_photo",
-        reason: "Live camera tracking requires HTTPS, camera access, and WebAssembly; photo upload mode is available.",
+        reason: !liveAllowed
+          ? "Live camera try-on is disabled for this product; AI photo try-on is available."
+          : "Live camera tracking requires HTTPS, camera access, and WebAssembly; AI photo try-on is available.",
       };
     }
     return {
       state: "unsupported_browser",
       mode: "fallback",
-      reason: "Camera tracking requires a modern HTTPS browser with WebAssembly support.",
+      reason: "Live camera tracking requires a modern HTTPS browser with camera and WebAssembly support.",
     };
   }
 
   if (category === "eyewear" || category === "jewellery") {
-    if (assets.hasGlb) {
+    if (assets.hasTransparentOverlay !== false && assets.hasImage) {
       return {
         state: caps.recommendedProfile === "low" ? "supported_with_limitations" : "supported",
-        mode: "live_3d",
-        reason: "Real-time 3D tracking and WebGL rendering ready.",
+        mode: "live_2d",
+        reason: `Live 2D ${category} camera tracking ready (AI photo try-on also available).`,
       };
     }
-    if (assets.hasImage) {
+    if (assets.hasImage && aiAllowed) {
       return {
         state: "supported_with_limitations",
-        mode: "live_2d",
-        reason: "Using 2D transparent overlay tracking (upload a GLB model for full 3D rotation).",
+        mode: "ai_photo",
+        reason: "Transparent overlay not configured for live camera; using AI photo try-on.",
       };
     }
     return {
@@ -235,34 +194,29 @@ export function decideCategoryExperience(
     };
   }
 
-  // Clothing deterministic priority:
-  // Priority 1: Valid 2D calibration anchors -> Mode A: Real-Time 2D Live AR
-  if (assets.hasImage && assets.hasClothingAnchors) {
-    return {
-      state: "supported_with_limitations",
-      mode: "live_2d",
-      reason: "Mode A: Live body-aligned 2D garment overlay ready (AI photo try-on also available).",
-    };
+  // Clothing: Live 2D Pose-tracked overlay when calibrated + WebGL2 available
+  if (category === "clothing") {
+    if (assets.hasImage && assets.hasClothingAnchors && caps.hasWebGL) {
+      return {
+        state: "supported_with_limitations",
+        mode: "live_2d",
+        reason: "Live 2D body-aligned garment overlay ready (AI photo try-on also available).",
+      };
+    }
+    if (assets.hasImage && aiAllowed) {
+      return {
+        state: "supported_with_limitations",
+        mode: "ai_photo",
+        reason: !caps.hasWebGL
+          ? "WebGL is unavailable for live garment warp; using AI photo try-on."
+          : "Garment anchors not calibrated for live warp; using AI photo try-on.",
+      };
+    }
   }
-  // Priority 2: Compatible rigged GLB -> 3D Clothing Engine
-  if (assets.hasGlb && assets.hasRiggedGlb) {
-    return {
-      state: caps.recommendedProfile === "low" ? "supported_with_limitations" : "supported",
-      mode: "live_3d",
-      reason: "Priority 2: Rigged 3D garment model ready for live pose tracking.",
-    };
-  }
-  // Priority 3: Mode B AI Photo Try-On fallback
-  if (assets.hasImage) {
-    return {
-      state: "supported_with_limitations",
-      mode: "ai_photo",
-      reason: "Garment landmarks not calibrated for live warp; using Mode B AI photo try-on.",
-    };
-  }
+
   return {
     state: "asset_unavailable",
     mode: "fallback",
-    reason: "No garment image uploaded.",
+    reason: "No product image uploaded.",
   };
 }

@@ -7,13 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { generateAiHeroFromImage } from "@/lib/scan-ai.functions";
 import { createProcessingJob, registerAssetVersion, saveCalibration } from "@/lib/ar-pipeline.functions";
-import { validateGlbBuffer } from "@/lib/ar/validation";
-import { validateClothingGlbBuffer, type ClothingRigReport } from "@/lib/ar/clothing-rig";
 import type { ProcessedImagePipelineOutput } from "@/lib/ar/image-processor";
 import { suggestInitialCalibration } from "@/lib/ar/auto-pipeline";
-import { normalizeAssetUnits } from "@/lib/ar/unit-normalization";
-import { getDefaultPlacementProfile } from "@/lib/ar/furniture-alignment";
-import type { ArCategory, ArSubtype, AssetValidationResult, ClothingAnchorsNorm } from "@/lib/ar/types";
+import type { ArCategory, ArSubtype, ClothingAnchorsNorm } from "@/lib/ar/types";
 import { ArLivePreview } from "@/components/ArLivePreview";
 import { ColorControl } from "@/components/ColorControl";
 import {
@@ -63,14 +59,14 @@ const MODE_INFO: Record<ArCategory, { label: string; desc: string; Icon: typeof 
     desc: "Live face-tracked glasses & sunglasses",
     Icon: Glasses,
     accept: "image/jpeg,image/png,image/webp",
-    hint: "Upload front-facing eyewear photo (PNG/WebP/JPG) + optional .glb 3D frame",
+    hint: "Upload front-facing eyewear photo (transparent PNG/WebP for live camera, or JPG for AI Photo Try-On)",
   },
   jewellery: {
     label: "Jewellery AR",
     desc: "Rings, watches, bracelets, earrings & necklaces",
     Icon: Gem,
     accept: "image/jpeg,image/png,image/webp",
-    hint: "Upload clean jewellery photo + optional .glb 3D model",
+    hint: "Upload clean jewellery photo (transparent PNG/WebP for live camera, or JPG for AI Photo Try-On)",
   },
   clothing: {
     label: "Clothing Try-On",
@@ -84,7 +80,7 @@ const MODE_INFO: Record<ArCategory, { label: string; desc: string; Icon: typeof 
     desc: "Room-scale WebXR / Scene Viewer / Quick Look",
     Icon: Sofa,
     accept: "image/jpeg,image/png,image/webp",
-    hint: "Upload furniture photo + .glb 3D model for real-world scale",
+    hint: "Upload furniture reference photo for AI Room Placement",
   },
 };
 
@@ -145,9 +141,8 @@ function UploadPage() {
   const [autoPipeline, setAutoPipeline] = useState<ProcessedImagePipelineOutput | null>(null);
   const [useTransparentCutout, setUseTransparentCutout] = useState(true);
   const [analyzingImage, setAnalyzingImage] = useState(false);
-  const [glbFile, setGlbFile] = useState<File | null>(null);
-  const [glbValidation, setGlbValidation] = useState<AssetValidationResult | null>(null);
-  const [clothingRigReport, setClothingRigReport] = useState<ClothingRigReport | null>(null);
+  const [liveEnabled, setLiveEnabled] = useState(true);
+  const [aiEnabled, setAiEnabled] = useState(true);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [name, setName] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -241,7 +236,7 @@ function UploadPage() {
         f,
         modeLocked ? arMode : undefined,
         modeLocked ? subtype : undefined,
-        !!glbFile,
+        false,
       );
       if (!out.validation.valid) {
         const err = out.validation.checks.find((c) => !c.passed && c.severity === "error");
@@ -272,47 +267,9 @@ function UploadPage() {
     }
   };
 
-  const onGlbFile = async (f: File | null) => {
-    if (!f) return;
-    const isGlb = /\.(glb|gltf)$/i.test(f.name) || f.type === "model/gltf-binary" || f.type === "model/gltf+json";
-    if (!isGlb) {
-      toast.error("Please select a .glb or .gltf 3D model file");
-      return;
-    }
-    if (f.size > 50 * 1024 * 1024) {
-      toast.error("3D model exceeds 50MB limit");
-      return;
-    }
-    const buffer = await f.arrayBuffer();
-    if (arMode === "clothing") {
-      const rigRep = validateClothingGlbBuffer(buffer, 50 * 1024 * 1024);
-      setClothingRigReport(rigRep);
-      setGlbValidation(rigRep.glbValidation);
-      if (rigRep.classification === "INVALID_ASSET") {
-        toast.error(rigRep.warnings[0] || "Invalid 3D GLB asset");
-        setGlbFile(null);
-        return;
-      }
-      setGlbFile(f);
-      if (rigRep.classification === "RIGGED_COMPATIBLE") {
-        toast.success(`Rigged 3D garment detected (${rigRep.boneCount} bones) · Ready for Live 3D Body AR`);
-      } else {
-        toast.warning("Static 3D mesh (no skeleton). 3D preview & AI Photo Try-On supported; live body deformation requires a rigged GLB.");
-      }
-      return;
-    }
-
-    setClothingRigReport(null);
-    const validation = validateGlbBuffer(buffer, arMode, 50 * 1024 * 1024);
-    setGlbValidation(validation);
-    if (!validation.valid) {
-      const errCheck = validation.checks.find((c) => !c.passed && c.severity === "error");
-      toast.error(errCheck?.detail || "Invalid 3D GLB asset");
-      setGlbFile(null);
-      return;
-    }
-    setGlbFile(f);
-    toast.success(`GLB validated · ${(validation.triangleCount ?? 0).toLocaleString()} triangles · QA ${validation.score}/100`);
+  const addColor = () => {
+    if (colors.includes(newColor)) return;
+    setColors([...colors, newColor]);
   };
 
   const onExtraFiles = (files: FileList | null) => {
@@ -335,102 +292,38 @@ function UploadPage() {
     setExtraPreviews(next.map((f) => URL.createObjectURL(f)));
   };
 
-
-
-  const addColor = () => {
-    if (colors.includes(newColor)) return;
-    setColors([...colors, newColor]);
-  };
-
   const upload = async () => {
-    if ((!file && !glbFile) || !user) return;
+    if (!file || !user) return;
     setBusy(true);
     setTimeline(initialTimeline());
     setLogs([]);
     try {
       let path: string | null = null;
       let processedPath: string | null = null;
-      if (file) {
-        setStep("Uploading product photo...");
-        markStep("Upload", "active");
-        log("Upload", `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)}MB`);
-        const ext = file.name.split(".").pop();
-        path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
-          contentType: file.type || undefined,
-        });
-        if (upErr) throw upErr;
+      setStep("Uploading product photo...");
+      markStep("Upload", "active");
+      log("Upload", `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)}MB`);
+      const ext = file.name.split(".").pop();
+      path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
+        contentType: file.type || undefined,
+      });
+      if (upErr) throw upErr;
 
-        if (useTransparentCutout && autoPipeline?.processedFile) {
-          setStep("Uploading transparent AR cutout...");
-          processedPath = `${user.id}/${crypto.randomUUID()}-ar.png`;
-          const { error: cutErr } = await supabase.storage.from("product-images").upload(processedPath, autoPipeline.processedFile, {
-            contentType: "image/png",
-          });
-          if (cutErr) {
-            log("Cutout", "Fell back to original image");
-            processedPath = path;
-          } else {
-            log("AR Cutout", `Transparent PNG uploaded (${Math.round((autoPipeline.removedRatio || 0) * 100)}% BG removed)`);
-          }
-        } else {
+      if (useTransparentCutout && autoPipeline?.processedFile) {
+        setStep("Uploading transparent 2D overlay...");
+        processedPath = `${user.id}/${crypto.randomUUID()}-overlay.png`;
+        const { error: cutErr } = await supabase.storage.from("product-images").upload(processedPath, autoPipeline.processedFile, {
+          contentType: "image/png",
+        });
+        if (cutErr) {
+          log("Overlay", "Fell back to original image");
           processedPath = path;
+        } else {
+          log("2D Overlay", `Transparent PNG uploaded (${Math.round((autoPipeline.removedRatio || 0) * 100)}% BG removed)`);
         }
-      }
-
-      let glbPath: string | null = null;
-      let effectiveGlbFile: File | null = glbFile;
-      let effectiveGlbValidation: AssetValidationResult | null = glbValidation;
-      let modelKind: "manual_glb" | "2.5d_textured_glb" | undefined = glbFile ? "manual_glb" : undefined;
-
-      // Auto-generate a real, binary 2.5D textured GLB in-browser when merchant uploads a photo without a manual .glb
-      const needsAutoGlb =
-        !effectiveGlbFile &&
-        file &&
-        (arMode === "eyewear" ||
-          arMode === "furniture" ||
-          (arMode === "jewellery" && subtype !== "necklace"));
-
-      if (needsAutoGlb) {
-        try {
-          setStep("Generating 3D AR model (.glb)...");
-          markStep("Scanning", "done");
-          markStep("Angle capture", "active");
-          const { generate25dGlbFromImage } = await import("@/lib/ar/glb-generator");
-          const gen = await generate25dGlbFromImage({
-            source: (useTransparentCutout && autoPipeline?.processedFile) ? autoPipeline.processedFile : file!,
-            productName: name || file!.name,
-            category: arMode,
-            subtype,
-            dimensionsCm: {
-              width: dimWidth ? Number(dimWidth) : undefined,
-              height: dimHeight ? Number(dimHeight) : undefined,
-              depth: dimDepth ? Number(dimDepth) : undefined,
-              frameWidthMm: frameWidthMm ? Number(frameWidthMm) : undefined,
-              ringSizeMm: ringSizeMm ? Number(ringSizeMm) : undefined,
-            },
-          });
-          effectiveGlbFile = gen.glbFile;
-          effectiveGlbValidation = gen.validation;
-          modelKind = "2.5d_textured_glb";
-          log("Auto 3D GLB", `Generated ${(gen.glbFile.size / 1024).toFixed(0)}KB · QA ${gen.validation.score}/100`);
-          markStep("Angle capture", "done");
-        } catch (genErr) {
-          console.warn("[upload] auto 2.5D GLB fallback skipped:", genErr);
-          log("Auto 3D GLB", "Skipped (using 2D asset)");
-        }
-      }
-
-      if (effectiveGlbFile) {
-        setStep("Uploading 3D GLB model...");
-        markStep("Upload", "active");
-        log("3D Model", `${effectiveGlbFile.name} · ${(effectiveGlbFile.size / 1024 / 1024).toFixed(2)}MB`);
-        const glbExt = effectiveGlbFile.name.split(".").pop() || "glb";
-        glbPath = `${user.id}/${crypto.randomUUID()}.${glbExt}`;
-        const { error: glbErr } = await supabase.storage.from("product-images").upload(glbPath, effectiveGlbFile, {
-          contentType: effectiveGlbFile.type || "model/gltf-binary",
-        });
-        if (glbErr) throw glbErr;
+      } else {
+        processedPath = path;
       }
       markStep("Upload", "done");
 
@@ -462,40 +355,25 @@ function UploadPage() {
         dimensionsPayload.finger = ringFinger;
       }
 
-      const hasGlb = !!glbPath;
       const hasTransparent2dReady =
         (arMode === "eyewear" || arMode === "jewellery" || arMode === "clothing") &&
         !!processedPath &&
         (autoPipeline?.backgroundRemoved || autoPipeline?.analysis.hasExistingTransparency);
 
-      const unitNorm =
-        hasGlb && effectiveGlbValidation?.boundingBox?.size
-          ? normalizeAssetUnits({
-              category: arMode,
-              subtype,
-              boundingBoxSize: effectiveGlbValidation.boundingBox.size,
-              eyewear: arMode === "eyewear" ? (dimensionsPayload as any) : undefined,
-              jewellery: arMode === "jewellery" ? (dimensionsPayload as any) : undefined,
-              dimensionsCm: arMode === "furniture" ? (dimensionsPayload as any) : undefined,
-            })
-          : null;
-      const placementProfile = arMode === "furniture" ? getDefaultPlacementProfile(subtype) : undefined;
-
       setStep("Saving product...");
-      markStep("Scanning", hasGlb || hasTransparent2dReady ? "done" : "active");
+      markStep("Scanning", hasTransparent2dReady || arMode === "furniture" ? "done" : "active");
       const insertPayload = {
         user_id: user.id,
         product_name: name || "Untitled Product",
         original_image_url: path,
         processed_image_url: processedPath ?? path,
-        glb_url: glbPath,
         ar_mode: arMode,
         ar_category: arMode,
         ar_subtype: subtype ?? null,
-        status: hasGlb || hasTransparent2dReady || !path ? "ready" : "processing",
-        processing_step: hasGlb || hasTransparent2dReady ? "complete" : "image_uploaded",
-        processing_progress: hasGlb || hasTransparent2dReady ? 100 : 25,
-        file_size_bytes: (file?.size ?? 0) + (glbFile?.size ?? 0),
+        status: hasTransparent2dReady || arMode === "furniture" || !path ? "ready" : "processing",
+        processing_step: hasTransparent2dReady || arMode === "furniture" ? "complete" : "image_uploaded",
+        processing_progress: hasTransparent2dReady || arMode === "furniture" ? 100 : 25,
+        file_size_bytes: file.size ?? 0,
         dominant_color: bg,
         button_label: label,
         button_bg_color: bg,
@@ -523,15 +401,10 @@ function UploadPage() {
           ar_meta: {
             category: arMode,
             subtype,
-            modelKind,
-            clothingRigStatus: clothingRigReport?.classification,
-            mappedBones: clothingRigReport?.mappedBones,
+            live_enabled: arMode === "furniture" ? false : liveEnabled,
+            ai_enabled: aiEnabled,
             dimensionsCm: Object.keys(dimensionsPayload).length ? dimensionsPayload : undefined,
-            glbValidation: effectiveGlbValidation ?? undefined,
             clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,
-            asset_unit: unitNorm?.detectedUnit,
-            unit_scale_factor: unitNorm?.unitScaleFactor,
-            placement_profile: placementProfile,
           },
         },
       };
@@ -561,16 +434,16 @@ function UploadPage() {
         await registerVersion({
           data: {
             productId: created.id,
-            assetType: glbPath ? "glb" : "processed_png",
-            storagePath: (glbPath || processedPath || path) as string,
-            fileSizeBytes: (effectiveGlbFile?.size ?? (useTransparentCutout ? autoPipeline?.processedFile?.size : undefined) ?? file?.size ?? 0),
-            validationResult: ((effectiveGlbValidation ?? autoPipeline?.validation) as unknown as Record<string, unknown>) ?? {
+            assetType: "processed_png",
+            storagePath: (processedPath || path) as string,
+            fileSizeBytes: (useTransparentCutout ? autoPipeline?.processedFile?.size : undefined) ?? file.size ?? 0,
+            validationResult: (autoPipeline?.validation as unknown as Record<string, unknown>) ?? {
               valid: true,
               score: 85,
               checks: [],
             },
-            qualityScore: effectiveGlbValidation?.score ?? autoPipeline?.validation.score ?? 85,
-            publishImmediately: !!glbPath || hasTransparent2dReady,
+            qualityScore: autoPipeline?.validation.score ?? 85,
+            publishImmediately: hasTransparent2dReady || arMode === "furniture",
           },
         });
         const activeSuggestion = autoPipeline
@@ -578,7 +451,7 @@ function UploadPage() {
               category: arMode,
               subtype,
               foregroundBox: autoPipeline.analysis.foregroundBox,
-              hasGlb,
+              hasGlb: false,
             })
           : null;
         if (activeSuggestion || arMode === "clothing") {
@@ -598,7 +471,7 @@ function UploadPage() {
                     }
                   : undefined,
               categoryParams: arMode === "clothing" ? { clothingAnchors } : undefined,
-              publish: !!glbPath || hasTransparent2dReady,
+              publish: hasTransparent2dReady || arMode === "furniture",
             },
           });
         }
@@ -606,10 +479,9 @@ function UploadPage() {
           data: {
             productId: created.id,
             category: arMode,
-            jobType: glbPath ? "glb_optimization" : "asset_preparation",
+            jobType: "asset_preparation",
             inputMeta: {
               subtype,
-              hasGlb,
               hasPhoto: !!path,
               backgroundRemoved: !!autoPipeline?.backgroundRemoved,
             },
@@ -619,8 +491,7 @@ function UploadPage() {
         console.warn("[upload] pipeline metadata hook warning:", pipeErr);
       }
 
-      // For image uploads without a pre-built GLB or transparent 2D cutout, run the AI hero pass
-      if (path && !hasGlb && !hasTransparent2dReady) {
+      if (path && !hasTransparent2dReady && arMode !== "furniture") {
         markStep("Scanning", "done");
         markStep("Angle capture", "done");
         markStep("Mockup generation", "active");
@@ -814,7 +685,7 @@ function UploadPage() {
                   category: arMode,
                   subtype,
                   foregroundBox: autoPipeline.analysis.foregroundBox,
-                  hasGlb: !!glbFile,
+                  hasGlb: false,
                 });
                 return (
                   <div className="space-y-1 text-slate-600">
@@ -828,38 +699,18 @@ function UploadPage() {
             </div>
           )}
 
-          {/* Optional 3D GLB Upload + Real Binary Validation */}
-          <div className="mt-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <Box size={16} className="text-primary" />
-                <span>3D Model (.glb / .gltf){arMode === "furniture" ? " — Recommended for Room AR" : " — Optional"}</span>
-              </div>
-              <label className="text-xs font-semibold text-primary cursor-pointer hover:underline">
-                {glbFile ? "Replace GLB" : "Upload GLB"}
-                <input type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden onChange={(e) => onGlbFile(e.target.files?.[0] ?? null)} />
+          {/* Try-On Methods Configuration */}
+          <div className="mt-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+            <div className="text-sm font-semibold text-ink">Try-On Methods</div>
+            <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+              <span>AI Photo Try-On (Primary — works on all devices)</span>
+              <input type="checkbox" checked={aiEnabled} onChange={(e) => setAiEnabled(e.target.checked)} className="h-4 w-4" />
+            </label>
+            {arMode !== "furniture" && (
+              <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+                <span>Live 2D Camera Try-On (uses transparent PNG/WebP overlay)</span>
+                <input type="checkbox" checked={liveEnabled} onChange={(e) => setLiveEnabled(e.target.checked)} className="h-4 w-4" />
               </label>
-            </div>
-            {glbFile && glbValidation && (
-              <div className="mt-2.5 p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-ink flex items-center gap-1.5">
-                    {glbValidation.valid ? <CheckCircle2 size={14} className="text-emerald-600" /> : <AlertTriangle size={14} className="text-amber-600" />}
-                    {glbFile.name}
-                  </span>
-                  <span className="font-mono font-semibold text-primary">QA {glbValidation.score}/100</span>
-                </div>
-                {(glbValidation.meshCount !== undefined || glbValidation.triangleCount !== undefined) && (
-                  <div className="text-slate-500">
-                    {glbValidation.meshCount ?? 0} meshes · {(glbValidation.triangleCount ?? 0).toLocaleString()} triangles
-                  </div>
-                )}
-                {glbValidation.checks
-                  .filter((c) => !c.passed)
-                  .map((c) => (
-                    <div key={c.name} className="text-amber-700">• {c.name}: {c.detail}</div>
-                  ))}
-              </div>
             )}
           </div>
 
@@ -1120,7 +971,7 @@ function UploadPage() {
           </div>
 
 
-          <button onClick={upload} disabled={(!file && !glbFile) || busy || !!createdId} className="btn-primary w-full mt-6">
+          <button onClick={upload} disabled={!file || busy || !!createdId} className="btn-primary w-full mt-6">
             {busy ? step || "Working..." : createdId ? "Created" : "Create Try-On Product"}
           </button>
 

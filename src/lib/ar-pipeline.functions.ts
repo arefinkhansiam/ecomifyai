@@ -34,15 +34,12 @@ const SaveCalibrationInput = z.object({
     })
     .optional(),
   categoryParams: z.record(z.string(), z.unknown()).optional(),
-  assetUnit: z.enum(["m", "cm", "mm", "unknown"]).optional(),
-  unitScaleFactor: z.number().positive().optional(),
-  placementProfile: z.enum(["floor", "surface", "wall"]).optional(),
   publish: z.boolean().optional(),
 });
 
 const RegisterAssetVersionInput = z.object({
   productId: z.string().uuid(),
-  assetType: z.enum(["original_image", "processed_png", "glb", "usdz", "clothing_overlay"]),
+  assetType: z.enum(["original_image", "processed_png", "clothing_overlay"]),
   storagePath: z.string().min(1).max(1024),
   fileSizeBytes: z.number().int().min(0),
   validationResult: z.record(z.string(), z.unknown()),
@@ -265,9 +262,9 @@ export const registerAssetVersion = createServerFn({ method: "POST" })
       const updates: Record<string, unknown> = {
         status: "ready",
       };
-      if (data.assetType === "glb") updates.glb_url = data.storagePath;
-      if (data.assetType === "usdz") updates.usdz_url = data.storagePath;
-      if (data.assetType === "processed_png") updates.processed_image_url = data.storagePath;
+      if (data.assetType === "processed_png" || data.assetType === "clothing_overlay") {
+        updates.processed_image_url = data.storagePath;
+      }
 
       await supabase.from("ar_products").update(updates as any).eq("id", data.productId).eq("user_id", userId);
     }
@@ -352,9 +349,6 @@ export const saveCalibration = createServerFn({ method: "POST" })
         transform: data.transform,
         dimensionsCm: data.dimensionsCm ?? {},
         category_params: data.categoryParams ?? {},
-        ...(data.assetUnit ? { asset_unit: data.assetUnit } : {}),
-        ...(data.unitScaleFactor ? { unit_scale_factor: data.unitScaleFactor } : {}),
-        ...(data.placementProfile ? { placement_profile: data.placementProfile } : {}),
         ...((data.categoryParams as any)?.clothingAnchors
           ? { clothingAnchors: (data.categoryParams as any).clothingAnchors }
           : {}),

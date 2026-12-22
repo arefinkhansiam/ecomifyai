@@ -63,13 +63,29 @@ export interface EyewearMeasurements {
   bridgeWidthMm?: number;
   templeLengthMm?: number;
   lensWidthMm?: number;
+  offsetX?: number;
+  offsetY?: number;
+  depthOffset?: number;
+  scale?: number;
+  rotationDeg?: number;
+  opacity?: number;
 }
 
 export interface JewelleryMeasurements {
   ringSizeMm?: number;
   finger?: "index" | "middle" | "ring" | "pinky";
+  handSide?: "any" | "left" | "right";
   wristWidthMm?: number;
   earringSide?: "both" | "left" | "right";
+  leftEarAnchor?: [number, number];
+  rightEarAnchor?: [number, number];
+  necklaceLengthRatio?: number;
+  necklaceWidthRatio?: number;
+  offsetX?: number;
+  offsetY?: number;
+  scale?: number;
+  rotationDeg?: number;
+  opacity?: number;
 }
 
 export interface ClothingAnchorsNorm {
@@ -89,6 +105,7 @@ export interface ClothingAnchorsNorm {
   horizontalOffset?: number;
   verticalOffset?: number;
   rotation?: number;
+  opacity?: number;
 }
 
 export interface ArCalibrationTransform {
@@ -98,8 +115,6 @@ export interface ArCalibrationTransform {
   offset2d?: [number, number];
   scale2d?: number;
 }
-
-export type PlacementProfile = "floor" | "surface" | "wall";
 
 export interface ArCalibrationProfile {
   id?: string;
@@ -113,10 +128,6 @@ export interface ArCalibrationProfile {
   eyewear?: EyewearMeasurements;
   jewellery?: JewelleryMeasurements;
   clothingAnchors?: ClothingAnchorsNorm;
-  assetUnit?: "m" | "cm" | "mm" | "unknown";
-  unitScaleFactor?: number;
-  alreadyNormalized?: boolean;
-  placementProfile?: PlacementProfile;
   status: "draft" | "approved" | "published";
   versionNumber: number;
   updatedAt?: string;
@@ -168,7 +179,7 @@ export interface DeviceCapabilities {
 
 export interface CategoryExperienceDecision {
   state: CompatibilityState;
-  mode: "live_3d" | "live_2d" | "ai_photo" | "model_viewer_ar" | "model_viewer_3d" | "fallback";
+  mode: "live_2d" | "ai_photo" | "fallback";
   reason: string;
 }
 

@@ -28,7 +28,7 @@ const NAV_MAIN = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/products", label: "Try-On Products", icon: Box },
   { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
-  { to: "/dashboard/ar-lab", label: "AR Lab", icon: FlaskConical },
+  { to: "/dashboard/ar-lab", label: "Try-On Lab", icon: FlaskConical },
   { to: "/dashboard/analytics", label: "Analytics", icon: BarChart2 },
   { to: "/dashboard/behaviour", label: "Customers", icon: Activity },
 ] as const;

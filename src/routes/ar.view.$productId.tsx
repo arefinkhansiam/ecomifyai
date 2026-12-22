@@ -201,7 +201,7 @@ function ARRouter() {
 
   const dims = meta.dimensionsCm || custObj.dimensionsCm || undefined;
   const resolvedClothingAnchors = meta.category_params?.clothingAnchors || meta.clothingAnchors;
-  const calibration = meta.transform || resolvedClothingAnchors
+  const calibration = meta.transform || resolvedClothingAnchors || meta.category_params
     ? {
         productId: product.id,
         category: resolved.category,
@@ -212,10 +212,6 @@ function ARRouter() {
         eyewear: meta.category_params,
         jewellery: meta.category_params,
         clothingAnchors: resolvedClothingAnchors,
-        assetUnit: meta.asset_unit,
-        unitScaleFactor: meta.unit_scale_factor,
-        alreadyNormalized: meta.already_normalized,
-        placementProfile: meta.placement_profile,
         status: "published" as const,
         versionNumber: meta.calibration_version || 1,
       }
@@ -228,12 +224,11 @@ function ARRouter() {
       arMode={rawCategory}
       arSubtype={product.ar_subtype}
       imageUrl={imageUrl}
-      glbUrl={glbUrl}
-      usdzUrl={usdzUrl}
-      clothingRigStatus={meta.clothingRigStatus ?? null}
-      clothingCalibration={meta.clothingCalibration}
+      overlayUrl={imageUrl}
       dimensionsCm={dims}
       calibration={calibration}
+      liveEnabled={meta.live_enabled !== false}
+      aiEnabled={meta.ai_enabled !== false}
       accentColor={cust.accent}
       overlayColor={cust.overlay}
       fontColor={cust.fontColor}
@@ -263,6 +258,8 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
 
   const [phase, setPhase] = useState<"requesting" | "ready" | "capturing" | "processing" | "result" | "denied" | "unsupported">("requesting");
   const [progress, setProgress] = useState(0);
+  const [originalPhotoUrl, setOriginalPhotoUrl] = useState<string | null>(null);
+  const [compareOriginal, setCompareOriginal] = useState(false);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<null | "liked" | "disliked">(null);
@@ -355,11 +352,14 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
   };
 
   const composeWith = async (dataUrl: string) => {
+    if (phase === "processing") return;
     streamRef.current?.getTracks().forEach((t) => t.stop());
+    setOriginalPhotoUrl(dataUrl);
+    setCompareOriginal(false);
+    setErrorMsg(null);
     setPhase("processing");
     logEvent("tryon_started", { mode });
     const ctrl = new AbortController();
-    // Image generation can take a while — give it real headroom before we fall back.
     const timer = setTimeout(() => ctrl.abort(), 150_000);
     try {
       const r = await fetch("/api/public/ar-compose", {
@@ -371,15 +371,13 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j?.error || `Error (${r.status})`);
       if (j?.fallback) {
-        // AI did not actually run (no credits / busy / no image). Do NOT pretend the
-        // user's own photo is the try-on result — surface the real reason.
         const reason: string = j?.reason || "";
         const friendly =
           reason === "credits_exhausted"
             ? "AI try-on is temporarily unavailable (out of credits). Please try again later."
             : reason === "busy"
             ? "AI is busy right now — please try again in a moment."
-            : "AI try-on couldn't complete. Please try again.";
+            : "AI try-on couldn't complete. Please retry.";
         setErrorMsg(friendly);
         setPhase("ready");
         await startCamera(facing);
@@ -391,12 +389,12 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
       logEvent("tryon_completed", { fallback: false });
 
     } catch (e: any) {
-      setResultUrl(dataUrl);
       const msg = e?.name === "AbortError"
-        ? "AI is taking too long — showing your photo. Tap retake to try again."
-        : (e?.message || "AI unavailable — showing your photo so the flow completes.");
+        ? "AI generation timed out. Tap Retry to try again."
+        : (e?.message || "AI generation failed. Please retry.");
       setErrorMsg(msg);
-      setPhase("result");
+      setPhase("ready");
+      await startCamera(facing);
       logEvent("tryon_completed", { fallback: true, reason: e?.message || "request_failed" });
     } finally {
       clearTimeout(timer);
@@ -462,7 +460,7 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
       setErrorMsg("Unsupported format. Use JPG, PNG, or WEBP.");
       return;
     }
-    if (file.size > 15 * 1024 * 1024) { setErrorMsg("Image too large (max 15MB)"); return; }
+    if (file.size > 10 * 1024 * 1024) { setErrorMsg("Image too large (max 10 MB)."); return; }
     tracker.markInteract();
     try {
       // Use createImageBitmap for EXIF-correct orientation when available.
@@ -658,7 +656,11 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: cust.pageBg, color: cust.fontColor, fontFamily: `'${cust.fontFamily}', system-ui, sans-serif` }}>
       {phase === "result" && resultUrl ? (
-        <img src={resultUrl} alt="Try-on result" className="absolute inset-0 w-full h-full object-contain bg-black transition-opacity duration-500" />
+        <img
+          src={compareOriginal && originalPhotoUrl ? originalPhotoUrl : resultUrl}
+          alt={compareOriginal ? "Original photo" : "Try-on result"}
+          className="absolute inset-0 w-full h-full object-contain bg-black transition-opacity duration-300"
+        />
       ) : (
         <video ref={videoRef} playsInline autoPlay muted className="absolute inset-0 w-full h-full object-cover" style={{ transform: facing === "user" ? "scaleX(-1)" : undefined }} />
       )}
@@ -713,8 +715,17 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
       )}
 
       {errorMsg && phase === "ready" && (
-        <div className="absolute left-4 right-4 z-40 mt-2 p-3 rounded-xl text-sm" style={{ background: "rgba(220,38,38,0.95)", color: "#fff", top: "calc(env(safe-area-inset-top) + 110px)" }}>
-          {errorMsg}
+        <div className="absolute left-4 right-4 z-40 mt-2 p-3 rounded-xl text-sm flex items-center justify-between gap-3" style={{ background: "rgba(220,38,38,0.95)", color: "#fff", top: "calc(env(safe-area-inset-top) + 110px)" }}>
+          <span>{errorMsg}</span>
+          {originalPhotoUrl && (
+            <button
+              type="button"
+              onClick={() => composeWith(originalPhotoUrl)}
+              className="shrink-0 rounded-lg bg-white text-[#111111] px-3 py-1 text-xs font-semibold"
+            >
+              Retry
+            </button>
+          )}
         </div>
       )}
 
@@ -723,8 +734,8 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
         <div className="absolute left-0 right-0 z-30 flex flex-col items-center gap-3" style={{ bottom: "calc(env(safe-area-inset-bottom) + 18px)" }}>
           <label className="px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
             style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
-            Upload your photo instead
-            <input type="file" accept="image/*" hidden onChange={(e) => onPickPhoto(e.target.files?.[0] ?? null)} />
+            Upload your photo (JPG, PNG, WebP · max 10 MB)
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => onPickPhoto(e.target.files?.[0] ?? null)} />
           </label>
           <div className="flex items-center justify-center gap-4">
             <div className="w-12" />
@@ -743,6 +754,16 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
 
       {phase === "result" && (
         <div className="absolute left-0 right-0 z-30 flex flex-col items-center gap-3 px-3 transition-all duration-500" style={{ bottom: "calc(env(safe-area-inset-bottom) + 14px)" }}>
+          {originalPhotoUrl && (
+            <button
+              type="button"
+              onClick={() => setCompareOriginal((v) => !v)}
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold"
+              style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}
+            >
+              {compareOriginal ? "Showing Original — Tap for AI Result" : "Compare with Original Photo"}
+            </button>
+          )}
           {feedback === null && (
             <div className="px-4 py-2.5 rounded-2xl flex items-center gap-3 text-xs font-semibold animate-in fade-in slide-in-from-bottom-2" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
               <span>How does it look?</span>

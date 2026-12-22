@@ -1,6 +1,5 @@
 import type { AssetManifest } from "@tryonit/core";
 import { validateClothingAnchors } from "./capabilities";
-import { normalizeAssetUnits } from "./unit-normalization";
 import type {
   ArCalibrationProfile,
   ArCategory,
@@ -14,28 +13,28 @@ export interface EasibieRuntimeProduct {
   category: ArCategory;
   subtype?: ArSubtype;
   imageUrl?: string | null;
-  glbUrl?: string | null;
-  usdzUrl?: string | null;
+  overlayUrl?: string | null;
   calibration?: ArCalibrationProfile | null;
 }
 
 /**
- * Normalizes legacy Easibie ar_mode / ar_subtype values into the 4 canonical Live AR categories.
+ * Normalizes legacy Easibie ar_mode / ar_subtype values into the 4 canonical Try-On categories.
  */
 export function resolveCategory(
-  arMode?: string | null,
-  arSubtype?: string | null,
+  rawMode?: string | null,
+  rawSubtype?: string | null,
 ): { category: ArCategory; subtype?: ArSubtype } {
-  const mode = (arMode || "").toLowerCase();
-  const sub = (arSubtype || "").toLowerCase();
+  const mode = (rawMode ?? "").toLowerCase();
+  const sub = (rawSubtype ?? "").toLowerCase();
 
-  if (mode === "eyewear" || sub === "glasses" || sub === "sunglasses") {
-    return { category: "eyewear", subtype: sub === "sunglasses" ? "sunglasses" : "glasses" };
+  if (mode === "eyewear" || sub === "glasses" || sub === "sunglasses" || mode === "makeup") {
+    return {
+      category: "eyewear",
+      subtype: sub === "sunglasses" ? "sunglasses" : "glasses",
+    };
   }
   if (
     mode === "jewellery" ||
-    mode === "jewelry" ||
-    sub === "jewellery" ||
     sub === "ring" ||
     sub === "bracelet" ||
     sub === "watch" ||
@@ -113,147 +112,15 @@ export function applyClothingAdjustmentsToAnchors(a: ClothingAnchorsNorm): Cloth
 }
 
 /**
- * Converts an Easibie product + optional calibration into a @tryonit/core AssetManifest.
- * Returns null for furniture (which uses @google/model-viewer) or when no compatible asset exists.
+ * Converts an Easibie clothing product into a 2D Pose-warped @tryonit/core clothing.top manifest.
+ * Returns null for non-clothing or when 4-point clothing anchors are missing/invalid.
  */
 export function buildTryOnItManifest(product: EasibieRuntimeProduct): AssetManifest | null {
+  const activeOverlay = product.overlayUrl || product.imageUrl;
   const cal = product.calibration;
-  const t = cal?.transform;
-
-  const baseScale = t?.scale ?? [1, 1, 1];
-  const explicitUnitScale =
-    cal?.unitScaleFactor && Number.isFinite(cal.unitScaleFactor) && cal.unitScaleFactor > 0
-      ? cal.unitScaleFactor
-      : cal?.assetUnit && cal.assetUnit !== "unknown" && !cal.alreadyNormalized
-        ? normalizeAssetUnits({
-            category: product.category,
-            subtype: product.subtype,
-            explicitUnit: cal.assetUnit,
-            eyewear: cal.eyewear,
-            jewellery: cal.jewellery,
-            dimensionsCm: cal.dimensionsCm,
-          }).unitScaleFactor
-        : 1;
-
-  const transform = t || explicitUnitScale !== 1
-    ? {
-        position: t?.position ?? ([0, 0, 0] as [number, number, number]),
-        rotation: t?.rotation ?? ([0, 0, 0] as [number, number, number]),
-        scale: [
-          baseScale[0] * explicitUnitScale,
-          baseScale[1] * explicitUnitScale,
-          baseScale[2] * explicitUnitScale,
-        ] as [number, number, number],
-      }
-    : undefined;
-
-  if (product.category === "eyewear") {
-    if (product.glbUrl) {
-      return {
-        version: 1,
-        id: product.id,
-        name: product.name,
-        type: "glasses",
-        model: product.glbUrl,
-        occlusion: "head",
-        transform,
-      };
-    }
-    if (product.imageUrl) {
-      return {
-        version: 1,
-        id: product.id,
-        name: product.name,
-        type: "face.overlay2d",
-        image: product.imageUrl,
-        anchor: "noseBridge",
-        scale: t?.scale2d ?? 1.35,
-        offset: t?.offset2d ?? [0, 0],
-        opacity: 0.96,
-      };
-    }
-    return null;
-  }
-
-  if (product.category === "jewellery") {
-    const sub = product.subtype;
-    if (product.glbUrl) {
-      if (sub === "ring") {
-        return {
-          version: 1,
-          id: product.id,
-          name: product.name,
-          type: "ring",
-          model: product.glbUrl,
-          finger: cal?.jewellery?.finger ?? "ring",
-          sizeMm: cal?.jewellery?.ringSizeMm ?? 18,
-          transform,
-        };
-      }
-      if (sub === "watch" || sub === "bracelet") {
-        return {
-          version: 1,
-          id: product.id,
-          name: product.name,
-          type: "watch",
-          model: product.glbUrl,
-          wristWidthMm: cal?.jewellery?.wristWidthMm ?? 60,
-          transform,
-        };
-      }
-      if (sub === "earrings") {
-        return {
-          version: 1,
-          id: product.id,
-          name: product.name,
-          type: "earrings",
-          model: product.glbUrl,
-          side: cal?.jewellery?.earringSide ?? "both",
-          transform,
-        };
-      }
-      if (sub === "necklace" && product.imageUrl) {
-        return {
-          version: 1,
-          id: product.id,
-          name: product.name,
-          type: "face.overlay2d",
-          image: product.imageUrl,
-          anchor: "chin",
-          scale: t?.scale2d ?? 0.75,
-          offset: t?.offset2d ?? [0, 0.28],
-          opacity: 0.95,
-        };
-      }
-      return {
-        version: 1,
-        id: product.id,
-        name: product.name,
-        type: "earrings",
-        model: product.glbUrl,
-        side: cal?.jewellery?.earringSide ?? "both",
-        transform,
-      };
-    }
-
-    if (product.imageUrl) {
-      return {
-        version: 1,
-        id: product.id,
-        name: product.name,
-        type: "face.overlay2d",
-        image: product.imageUrl,
-        anchor: sub === "necklace" ? "chin" : "noseTip",
-        scale: t?.scale2d ?? 0.65,
-        offset: t?.offset2d ?? (sub === "necklace" ? [0, 0.25] : [0, 0]),
-        opacity: 0.95,
-      };
-    }
-    return null;
-  }
 
   if (product.category === "clothing") {
-    if (!product.imageUrl || !cal?.clothingAnchors || !validateClothingAnchors(cal.clothingAnchors)) {
+    if (!activeOverlay || !cal?.clothingAnchors || !validateClothingAnchors(cal.clothingAnchors)) {
       return null;
     }
     const a = applyClothingAdjustmentsToAnchors(cal.clothingAnchors);
@@ -262,7 +129,7 @@ export function buildTryOnItManifest(product: EasibieRuntimeProduct): AssetManif
       id: product.id,
       name: product.name,
       type: "clothing.top",
-      image: product.imageUrl,
+      image: activeOverlay,
       anchors: {
         leftShoulder: a.leftShoulder,
         rightShoulder: a.rightShoulder,
@@ -278,7 +145,7 @@ export function buildTryOnItManifest(product: EasibieRuntimeProduct): AssetManif
       },
       fit: a.fit ?? 1.06,
       padding: 1.15,
-      opacity: 1,
+      opacity: typeof a.opacity === "number" ? Math.max(0.1, Math.min(1, a.opacity)) : 1,
       shading: 0.6,
     };
   }

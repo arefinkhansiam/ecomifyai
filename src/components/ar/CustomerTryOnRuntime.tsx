@@ -14,14 +14,8 @@ import {
   validateClothingAnchors,
 } from "@/lib/ar/capabilities";
 import { buildTryOnItManifest, resolveCategory } from "@/lib/ar/runtime-adapter";
-import { getDefaultPlacementProfile } from "@/lib/ar/furniture-alignment";
-import { normalizeAssetUnits, type UnitNormalizationResult } from "@/lib/ar/unit-normalization";
-import { validateGlbBuffer } from "@/lib/ar/validation";
 import { LiveTrackingEngine } from "./LiveTrackingEngine";
-import { FurnitureModelViewer } from "./FurnitureModelViewer";
-import { ClothingLiveAREngine } from "./ClothingLiveAREngine";
-import type { ClothingRigClassification } from "@/lib/ar/clothing-rig";
-import type { ClothingCalibrationParams } from "@/lib/ar/pose-retargeter";
+import { Live2DCameraEngine } from "./Live2DCameraEngine";
 
 interface CustomerTryOnRuntimeProps {
   productId: string;
@@ -29,12 +23,11 @@ interface CustomerTryOnRuntimeProps {
   arMode?: string | null;
   arSubtype?: string | null;
   imageUrl?: string | null;
-  glbUrl?: string | null;
-  usdzUrl?: string | null;
-  clothingRigStatus?: ClothingRigClassification | null;
-  clothingCalibration?: ClothingCalibrationParams;
+  overlayUrl?: string | null;
   dimensionsCm?: DimensionsCm;
   calibration?: ArCalibrationProfile | null;
+  liveEnabled?: boolean;
+  aiEnabled?: boolean;
   accentColor?: string;
   overlayColor?: string;
   fontColor?: string;
@@ -50,12 +43,10 @@ export function CustomerTryOnRuntime({
   arMode,
   arSubtype,
   imageUrl,
-  glbUrl,
-  usdzUrl,
-  clothingRigStatus,
-  clothingCalibration,
-  dimensionsCm,
+  overlayUrl,
   calibration,
+  liveEnabled = true,
+  aiEnabled = true,
   accentColor = "#155EEF",
   overlayColor = "rgba(17,17,17,0.72)",
   fontColor = "#FFFFFF",
@@ -65,7 +56,7 @@ export function CustomerTryOnRuntime({
   onRenderPhotoFallback,
 }: CustomerTryOnRuntimeProps) {
   const sessionIdRef = useRef<string>(
-    typeof crypto !== "undefined" && crypto.randomUUID
+    typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : Math.random().toString(36).slice(2),
   );
@@ -74,12 +65,13 @@ export function CustomerTryOnRuntime({
   const [decision, setDecision] = useState<CategoryExperienceDecision | null>(null);
   const [forcedMode, setForcedMode] = useState<"live" | "photo" | null>(null);
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
-  const [runtimeUnitNorm, setRuntimeUnitNorm] = useState<UnitNormalizationResult | null>(null);
 
   const resolved = useMemo(
     () => resolveCategory(arMode, arSubtype),
     [arMode, arSubtype],
   );
+
+  const effectiveOverlayUrl = overlayUrl || imageUrl || null;
 
   const emitEvent = useCallback(
     (eventType: string, metadata?: Record<string, unknown>) => {
@@ -107,7 +99,6 @@ export function CustomerTryOnRuntime({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [clothingAnchorsKey],
   );
-  const hasRiggedGlb = Boolean(glbUrl && clothingRigStatus === "RIGGED_COMPATIBLE");
 
   useEffect(() => {
     let active = true;
@@ -117,11 +108,11 @@ export function CustomerTryOnRuntime({
       if (!active) return;
       setCaps(detected);
       const dec = decideCategoryExperience(resolved.category as ArCategory, detected, {
-        hasGlb: !!glbUrl,
-        hasUsdz: !!usdzUrl,
         hasImage: !!imageUrl,
+        hasTransparentOverlay: !!effectiveOverlayUrl,
         hasClothingAnchors: hasValidAnchors,
-        hasRiggedGlb,
+        liveEnabled,
+        aiEnabled,
       });
       setDecision(dec);
     });
@@ -131,96 +122,29 @@ export function CustomerTryOnRuntime({
       emitEvent("tryon_exited");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productId, resolved.category, glbUrl, usdzUrl, imageUrl, hasValidAnchors, hasRiggedGlb]);
+  }, [productId, resolved.category, imageUrl, effectiveOverlayUrl, hasValidAnchors, liveEnabled, aiEnabled]);
 
-  // Inspect eyewear/jewellery GLB bounds once if unitScaleFactor was not already persisted
-  useEffect(() => {
-    if (
-      (resolved.category !== "eyewear" && resolved.category !== "jewellery") ||
-      !glbUrl ||
-      calibration?.unitScaleFactor != null
-    ) {
-      setRuntimeUnitNorm(null);
-      return;
-    }
-    let cancelled = false;
-    fetch(glbUrl)
-      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
-      .then((buf) => {
-        if (cancelled) return;
-        const val = validateGlbBuffer(buf, resolved.category);
-        const norm = normalizeAssetUnits({
-          category: resolved.category,
-          subtype: resolved.subtype,
-          boundingBoxSize: val.boundingBox?.size,
-          explicitUnit: calibration?.assetUnit,
-          alreadyNormalized: calibration?.alreadyNormalized,
-          eyewear: calibration?.eyewear,
-          jewellery: calibration?.jewellery,
-          dimensionsCm: dimensionsCm ?? calibration?.dimensionsCm,
-        });
-        setRuntimeUnitNorm(norm);
-      })
-      .catch(() => {
-        if (!cancelled) setRuntimeUnitNorm(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    glbUrl,
-    resolved.category,
-    resolved.subtype,
-    calibration?.unitScaleFactor,
-    calibration?.assetUnit,
-    calibration?.alreadyNormalized,
-    calibration?.eyewear,
-    calibration?.jewellery,
-    calibration?.dimensionsCm,
-    dimensionsCm,
-  ]);
-
-  const effectiveCalibration = useMemo<ArCalibrationProfile | null>(() => {
-    if (!calibration && !runtimeUnitNorm) return null;
-    if (calibration?.unitScaleFactor != null) return calibration;
-    if (!runtimeUnitNorm) return calibration ?? null;
-    return {
-      productId,
-      category: resolved.category,
-      subtype: resolved.subtype as ArSubtype | undefined,
-      anchorType: calibration?.anchorType ?? "default",
-      transform: calibration?.transform ?? { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-      dimensionsCm: calibration?.dimensionsCm ?? dimensionsCm,
-      eyewear: calibration?.eyewear,
-      jewellery: calibration?.jewellery,
-      clothingAnchors: calibration?.clothingAnchors,
-      assetUnit: runtimeUnitNorm.detectedUnit,
-      unitScaleFactor: runtimeUnitNorm.unitScaleFactor,
-      status: calibration?.status ?? "published",
-      versionNumber: calibration?.versionNumber ?? 1,
-    };
-  }, [calibration, runtimeUnitNorm, productId, resolved.category, resolved.subtype, dimensionsCm]);
-
-  const manifest = useMemo(
+  const clothingManifest = useMemo(
     () =>
-      buildTryOnItManifest({
-        id: productId,
-        name: productName,
-        category: resolved.category,
-        subtype: resolved.subtype as ArSubtype | undefined,
-        imageUrl,
-        glbUrl,
-        usdzUrl,
-        calibration: effectiveCalibration,
-      }),
-    [productId, productName, resolved.category, resolved.subtype, imageUrl, glbUrl, usdzUrl, effectiveCalibration],
+      resolved.category === "clothing"
+        ? buildTryOnItManifest({
+            id: productId,
+            name: productName,
+            category: resolved.category,
+            subtype: resolved.subtype as ArSubtype | undefined,
+            imageUrl,
+            overlayUrl: effectiveOverlayUrl,
+            calibration,
+          })
+        : null,
+    [productId, productName, resolved.category, resolved.subtype, imageUrl, effectiveOverlayUrl, calibration],
   );
 
   if (!caps || !decision) {
     return (
       <div className="min-h-[480px] h-full w-full flex flex-col items-center justify-center bg-[#0B1220] text-white p-6">
         <Loader2 className="animate-spin text-[#60A5FA]" size={28} aria-hidden="true" />
-        <p className="mt-3 text-[13px] text-slate-300">Checking device AR capabilities…</p>
+        <p className="mt-3 text-[13px] text-slate-300">Preparing try-on experience…</p>
       </div>
     );
   }
@@ -240,7 +164,7 @@ export function CustomerTryOnRuntime({
             onClick={() => setSnapshotUrl(null)}
             className="min-h-[44px] rounded-lg border border-white/20 bg-white/10 px-4 text-[13px] font-medium text-white"
           >
-            Back to Live AR
+            Back to Live Try-On
           </button>
           <a
             href={snapshotUrl}
@@ -254,57 +178,20 @@ export function CustomerTryOnRuntime({
     );
   }
 
-  // Furniture 3D + WebXR/QuickLook/SceneViewer
-  if (
-    resolved.category === "furniture" &&
-    (decision.mode === "model_viewer_ar" || decision.mode === "model_viewer_3d") &&
-    forcedMode !== "photo"
-  ) {
+  const canLive2D =
+    decision.mode === "live_2d" &&
+    (resolved.category === "clothing" ? clothingManifest !== null : !!effectiveOverlayUrl);
+
+  const activeIsLive = forcedMode === "live" || (forcedMode === null && canLive2D);
+
+  if (activeIsLive && resolved.category === "clothing" && clothingManifest) {
     return (
       <div className="relative w-full h-full min-h-[520px] flex flex-col">
-        <FurnitureModelViewer
-          glbUrl={glbUrl}
-          usdzUrl={usdzUrl}
-          posterUrl={imageUrl}
-          productName={productName}
-          dimensionsCm={dimensionsCm}
-          placementProfile={
-            calibration?.placementProfile ?? getDefaultPlacementProfile(resolved.subtype)
-          }
-          scaleMultiplier={calibration?.transform?.scale?.[0] ?? 1}
-          arSupported={decision.mode === "model_viewer_ar"}
-          onEvent={emitEvent}
-        />
-        {onRenderPhotoFallback && (
-          <div className="bg-white border-t border-[#E8EBF0] px-5 py-2.5 flex items-center justify-between text-[12px]">
-            <span className="text-[#595959]">Want to preview in a saved room photo instead?</span>
-            <button
-              type="button"
-              onClick={() => setForcedMode("photo")}
-              className="font-semibold text-[#155EEF] hover:underline"
-            >
-              Switch to Room Photo Mode
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // Clothing deterministic priority:
-  // Priority 1: Mode A Live 2D Overlay (when valid 2D calibration anchors exist)
-  const canLive2D = decision.mode === "live_2d" && manifest !== null;
-  const activeIsLive =
-    forcedMode === "live" || (forcedMode === null && (canLive2D || (decision.mode === "live_3d" && manifest !== null)));
-
-  if (activeIsLive && manifest) {
-    return (
-      <div className="relative w-full h-full min-h-[520px] flex flex-col">
-        {resolved.category === "clothing" && onRenderPhotoFallback && (
+        {aiEnabled && onRenderPhotoFallback && (
           <div className="bg-[#111827] border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-white">
             <span className="inline-flex items-center gap-1.5">
               <Camera size={13} className="text-[#60A5FA]" aria-hidden="true" />
-              <span>Mode A: Live 2D Body-Aligned Overlay</span>
+              <span>Live 2D Garment Overlay (Pose-Tracked)</span>
             </span>
             <button
               type="button"
@@ -317,26 +204,16 @@ export function CustomerTryOnRuntime({
         )}
         <div className="flex-1">
           <LiveTrackingEngine
-            manifest={manifest}
+            manifest={clothingManifest}
             productName={productName}
             accentColor={accentColor}
             overlayColor={overlayColor}
             fontColor={fontColor}
             showBranding={showBranding}
             debugOverlay={debugOverlay}
-            diagnostics={
-              runtimeUnitNorm || effectiveCalibration?.unitScaleFactor
-                ? {
-                    detectedUnit: runtimeUnitNorm?.detectedUnit ?? effectiveCalibration?.assetUnit,
-                    unitScaleFactor: runtimeUnitNorm?.unitScaleFactor ?? effectiveCalibration?.unitScaleFactor,
-                    normalizedExtent: runtimeUnitNorm?.normalizedExtent,
-                    warnings: runtimeUnitNorm?.warnings,
-                  }
-                : undefined
-            }
             onEvent={emitEvent}
             onSnapshot={(url) => setSnapshotUrl(url)}
-            onFallbackToPhoto={onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}
+            onFallbackToPhoto={aiEnabled && onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}
             onClose={onClose}
           />
         </div>
@@ -344,22 +221,20 @@ export function CustomerTryOnRuntime({
     );
   }
 
-  // Priority 2: 3D Rigged Live AR (when RIGGED_COMPATIBLE GLB exists and Priority 1 did not activate)
   if (
-    resolved.category === "clothing" &&
-    hasRiggedGlb &&
-    glbUrl &&
-    caps.hasCameraApi &&
-    caps.hasWebGL &&
-    forcedMode !== "photo"
+    activeIsLive &&
+    (resolved.category === "eyewear" || resolved.category === "jewellery") &&
+    effectiveOverlayUrl
   ) {
     return (
       <div className="relative w-full h-full min-h-[520px] flex flex-col">
-        {onRenderPhotoFallback && (
+        {aiEnabled && onRenderPhotoFallback && (
           <div className="bg-[#111827] border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-white">
             <span className="inline-flex items-center gap-1.5">
-              <Camera size={13} className="text-[#10B981]" aria-hidden="true" />
-              <span>Live 3D Body-Tracked Clothing AR</span>
+              <Camera size={13} className="text-[#60A5FA]" aria-hidden="true" />
+              <span>
+                Live 2D {resolved.category === "eyewear" ? "Eyewear" : resolved.subtype || "Jewellery"} Camera Try-On
+              </span>
             </span>
             <button
               type="button"
@@ -371,10 +246,12 @@ export function CustomerTryOnRuntime({
           </div>
         )}
         <div className="flex-1">
-          <ClothingLiveAREngine
-            glbUrl={glbUrl}
+          <Live2DCameraEngine
+            category={resolved.category}
+            subtype={resolved.subtype}
+            overlayUrl={effectiveOverlayUrl}
             productName={productName}
-            calibration={clothingCalibration}
+            calibration={calibration}
             accentColor={accentColor}
             overlayColor={overlayColor}
             fontColor={fontColor}
@@ -382,7 +259,7 @@ export function CustomerTryOnRuntime({
             debugOverlay={debugOverlay}
             onEvent={emitEvent}
             onSnapshot={(url) => setSnapshotUrl(url)}
-            onFallbackToPhoto={onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}
+            onFallbackToPhoto={aiEnabled && onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}
             onClose={onClose}
           />
         </div>
@@ -390,26 +267,26 @@ export function CustomerTryOnRuntime({
     );
   }
 
-  // Fallback / Mode B (AI Photo Try-On)
-  if (onRenderPhotoFallback) {
+  // Primary AI Photo Try-On (and Furniture room placement)
+  if (aiEnabled && onRenderPhotoFallback) {
     return (
       <div className="relative w-full h-full min-h-[520px] flex flex-col">
         <div className="bg-[#111827] border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-white">
           <span className="inline-flex items-center gap-1.5">
             <UploadCloud size={13} className="text-[#60A5FA]" aria-hidden="true" />
             <span>
-              {resolved.category === "clothing"
-                ? "Mode B: AI Photo Try-On (Static Generated Image)"
-                : decision.reason}
+              {resolved.category === "furniture"
+                ? "AI Room Placement — Upload or capture a room photo"
+                : "AI Photo Try-On"}
             </span>
           </span>
-          {(canLive2D || hasRiggedGlb) && (
+          {canLive2D && (
             <button
               type="button"
               onClick={() => setForcedMode("live")}
               className="inline-flex items-center gap-1 rounded-md bg-[#155EEF] px-2.5 py-1 text-[11px] font-medium"
             >
-              <Camera size={12} aria-hidden="true" /> Switch to Live AR
+              <Camera size={12} aria-hidden="true" /> Switch to Live 2D Camera
             </button>
           )}
         </div>
@@ -422,7 +299,7 @@ export function CustomerTryOnRuntime({
     <div className="min-h-[480px] flex items-center justify-center bg-[#0B1220] text-white p-6 text-center">
       <div className="max-w-sm">
         <AlertTriangle size={32} className="mx-auto text-amber-400" aria-hidden="true" />
-        <h3 className="mt-3 text-[16px] font-semibold">Experience unavailable</h3>
+        <h3 className="mt-3 text-[16px] font-semibold">Try-on unavailable</h3>
         <p className="mt-2 text-[13px] text-slate-300">{decision.reason}</p>
       </div>
     </div>

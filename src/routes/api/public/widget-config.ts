@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/public/widget-config")({
           const { data, error } = await (supabaseAdmin as any)
             .from("ar_products")
             .select(
-              "id, product_name, status, is_public, ar_mode, ar_subtype, button_label, button_bg_color, button_text_color, button_border_radius, button_size, use_gradient, gradient_from, gradient_to, show_branding, ar_customization, glb_url, usdz_url, processed_image_url, original_image_url",
+              "id, product_name, status, is_public, ar_mode, ar_subtype, button_label, button_bg_color, button_text_color, button_border_radius, button_size, use_gradient, gradient_from, gradient_to, show_branding, ar_customization, processed_image_url, original_image_url",
             )
             .eq("id", productId)
             .maybeSingle();
@@ -41,31 +41,24 @@ export const Route = createFileRoute("/api/public/widget-config")({
           const resolved = resolveCategory(meta.category || data.ar_mode, data.ar_subtype);
           const clothingAnchors = meta.category_params?.clothingAnchors || meta.clothingAnchors || null;
           const hasValidClothingAnchors = validateClothingAnchors(clothingAnchors);
-          const hasRiggedGlb = Boolean(data.glb_url && meta.clothingRigStatus === "RIGGED_COMPATIBLE");
           const hasImage = Boolean(data.processed_image_url || data.original_image_url);
+          const liveEnabled = meta.live_enabled !== false;
+          const aiEnabled = meta.ai_enabled !== false;
 
-          let selectedMode: "live_2d" | "live_3d" | "model_viewer_ar" | "ai_photo" = "ai_photo";
+          let selectedMode: "live_2d" | "ai_photo" = "ai_photo";
           let reason = "AI photo try-on available.";
-          if (resolved.category === "furniture" && (data.glb_url || data.usdz_url)) {
-            selectedMode = "model_viewer_ar";
-            reason = "3D/AR furniture viewer available.";
-          } else if (resolved.category === "eyewear" || resolved.category === "jewellery") {
-            selectedMode = data.glb_url ? "live_3d" : "live_2d";
-            reason = data.glb_url ? "Live 3D face/hand tracking available." : "Live 2D overlay tracking available.";
-          } else if (resolved.category === "clothing") {
-            if (hasImage && hasValidClothingAnchors) {
-              selectedMode = "live_2d";
-              reason = "Mode A: Live 2D body-aligned garment overlay ready.";
-            } else if (hasRiggedGlb) {
-              selectedMode = "live_3d";
-              reason = "Priority 2: Rigged 3D garment live AR ready.";
-            } else {
-              selectedMode = "ai_photo";
-              reason = "Garment landmarks not calibrated; Mode B AI photo try-on active.";
-            }
+          if (resolved.category === "furniture") {
+            selectedMode = "ai_photo";
+            reason = "AI room photo placement available.";
+          } else if ((resolved.category === "eyewear" || resolved.category === "jewellery") && liveEnabled && hasImage) {
+            selectedMode = "live_2d";
+            reason = `Live 2D ${resolved.category} camera overlay available.`;
+          } else if (resolved.category === "clothing" && liveEnabled && hasImage && hasValidClothingAnchors) {
+            selectedMode = "live_2d";
+            reason = "Live 2D body-aligned garment overlay ready.";
           }
 
-          const { glb_url: _g, usdz_url: _u, processed_image_url: _p, original_image_url: _o, ...publicProduct } = data;
+          const { processed_image_url: _p, original_image_url: _o, ...publicProduct } = data;
 
           return Response.json(
             {
@@ -73,13 +66,15 @@ export const Route = createFileRoute("/api/public/widget-config")({
               calibration: {
                 anchorType: meta.anchor_type || "default",
                 transform: meta.transform || null,
+                categoryParams: meta.category_params || {},
                 clothingAnchors: hasValidClothingAnchors ? clothingAnchors : null,
                 versionNumber: meta.calibration_version || 1,
               },
               trackingConfig: {
                 category: resolved.category,
                 subtype: resolved.subtype ?? null,
-                liveArAvailable: selectedMode !== "ai_photo",
+                liveArAvailable: selectedMode === "live_2d",
+                aiTryOnAvailable: aiEnabled && hasImage,
                 selectedMode,
                 reason,
               },
