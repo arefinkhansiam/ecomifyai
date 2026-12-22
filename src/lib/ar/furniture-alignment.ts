@@ -79,3 +79,27 @@ export function getDefaultPlacementProfile(subtype?: string | null): PlacementPr
   }
   return "floor";
 }
+
+export type FurniturePlacementState = "idle" | "scanning" | "placed_unlocked" | "locked";
+export type FurniturePlacementAction = "START_SCAN" | "PLACE" | "CONFIRM_LOCK" | "REPOSITION" | "RESET" | "END";
+
+export function transitionPlacementState(
+  current: FurniturePlacementState,
+  action: FurniturePlacementAction,
+): FurniturePlacementState {
+  switch (action) {
+    case "START_SCAN":
+      return "scanning";
+    case "PLACE":
+      return current === "scanning" ? "placed_unlocked" : current;
+    case "CONFIRM_LOCK":
+      return current === "placed_unlocked" ? "locked" : current;
+    case "REPOSITION":
+    case "RESET":
+      return current === "placed_unlocked" || current === "locked" ? "scanning" : current;
+    case "END":
+      return "idle";
+    default:
+      return current;
+  }
+}

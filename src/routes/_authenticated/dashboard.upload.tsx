@@ -540,11 +540,12 @@ function UploadPage() {
         .insert(insertPayload as any)
         .select()
         .single();
-      if (insErr && /check constraint|ar_mode/i.test(insErr.message)) {
+      if (insErr && /check constraint|ar_mode|ar_category|schema cache|does not exist/i.test(insErr.message)) {
+        const { ar_category: _omitCat, ...legacyPayload } = insertPayload;
         const retry = await supabase
           .from("ar_products")
           .insert({
-            ...insertPayload,
+            ...legacyPayload,
             ar_mode: arMode === "furniture" ? "furniture" : "fashion",
           } as any)
           .select()

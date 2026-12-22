@@ -372,11 +372,12 @@ export const saveCalibration = createServerFn({ method: "POST" })
         .update(updatePayload as any)
         .eq("id", data.productId)
         .eq("user_id", userId);
-      if (upErr && /check constraint|ar_mode/i.test(upErr.message)) {
+      if (upErr && /check constraint|ar_mode|ar_category|schema cache|does not exist/i.test(upErr.message)) {
+        const { ar_category: _omitCat, ...legacyUpdate } = updatePayload;
         await supabase
           .from("ar_products")
           .update({
-            ...updatePayload,
+            ...legacyUpdate,
             ar_mode: data.category === "furniture" ? "furniture" : "fashion",
           } as any)
           .eq("id", data.productId)

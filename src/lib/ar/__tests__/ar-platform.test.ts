@@ -9,6 +9,7 @@ import {
   alignObjectToSurface,
   computeFurnitureScaleFromDimensions,
   getDefaultPlacementProfile,
+  transitionPlacementState,
 } from "../furniture-alignment";
 import { canTransitionJob, type DeviceCapabilities } from "../types";
 import { isValidShopDomain, signState, verifyState } from "@/lib/shopify-helpers.server";
@@ -768,5 +769,103 @@ describe("Furniture Ground-Level Alignment & Placement Profiles", () => {
     expect(scale).toBeCloseTo(2, 3);
     expect(getDefaultPlacementProfile("lamp")).toBe("surface");
     expect(getDefaultPlacementProfile("chair")).toBe("floor");
+  });
+
+  it("keeps bottom-origin furniture GLBs at offsetY = 0 without sinking or floating", () => {
+    const geo = new THREE.BoxGeometry(0.8, 0.9, 0.8);
+    geo.translate(0, 0.45, 0); // bottom-origin: y in [0, 0.9]
+    const mesh = new THREE.Mesh(geo);
+    const aligned = alignObjectToSurface(mesh);
+    expect(aligned.minY).toBeCloseTo(0, 4);
+    expect(aligned.offsetY).toBeCloseTo(0, 4);
+    const afterBox = new THREE.Box3().setFromObject(mesh);
+    expect(afterBox.min.y).toBeCloseTo(0, 4);
+  });
+
+  it("enforces deterministic WebXR tap-to-place and lock state transitions", () => {
+    let s = transitionPlacementState("idle", "START_SCAN");
+    expect(s).toBe("scanning");
+    // Cannot lock before placing
+    expect(transitionPlacementState(s, "CONFIRM_LOCK")).toBe("scanning");
+    s = transitionPlacementState(s, "PLACE");
+    expect(s).toBe("placed_unlocked");
+    s = transitionPlacementState(s, "CONFIRM_LOCK");
+    expect(s).toBe("locked");
+    // Cannot place while locked; must reposition/reset first
+    expect(transitionPlacementState(s, "PLACE")).toBe("locked");
+    s = transitionPlacementState(s, "REPOSITION");
+    expect(s).toBe("scanning");
+    expect(transitionPlacementState(s, "END")).toBe("idle");
+  });
+});
+
+describe("Jewellery Subtypes & Category Mapping Regression", () => {
+  it("builds subtype-specific manifests for ring, watch, earrings, and 2D necklace", () => {
+    const ring = buildTryOnItManifest({
+      id: "55555555-5555-4555-8555-555555555555",
+      name: "Gold Ring",
+      category: "jewellery",
+      subtype: "ring",
+      glbUrl: "https://example.com/ring.glb",
+      calibration: {
+        productId: "55555555-5555-4555-8555-555555555555",
+        category: "jewellery",
+        anchorType: "ringFinger",
+        transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        jewellery: { finger: "middle", ringSizeMm: 19 },
+        unitScaleFactor: 1000,
+        status: "published",
+        versionNumber: 1,
+      },
+    }) as any;
+    expect(ring.type).toBe("ring");
+    expect(ring.finger).toBe("middle");
+    expect(ring.transform.scale).toEqual([1000, 1000, 1000]);
+
+    const watch = buildTryOnItManifest({
+      id: "66666666-6666-4666-8666-666666666666",
+      name: "Chronograph",
+      category: "jewellery",
+      subtype: "watch",
+      glbUrl: "https://example.com/watch.glb",
+    }) as any;
+    expect(watch.type).toBe("watch");
+
+    const earrings = buildTryOnItManifest({
+      id: "77777777-7777-4777-8777-777777777777",
+      name: "Pearl Drop",
+      category: "jewellery",
+      subtype: "earrings",
+      glbUrl: "https://example.com/earring.glb",
+      calibration: {
+        productId: "77777777-7777-4777-8777-777777777777",
+        category: "jewellery",
+        anchorType: "earLobe",
+        transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        jewellery: { earringSide: "left" },
+        status: "published",
+        versionNumber: 1,
+      },
+    }) as any;
+    expect(earrings.type).toBe("earrings");
+    expect(earrings.side).toBe("left");
+
+    const necklace2d = buildTryOnItManifest({
+      id: "88888888-8888-4888-8888-888888888888",
+      name: "Pendant",
+      category: "jewellery",
+      subtype: "necklace",
+      imageUrl: "https://example.com/necklace.png",
+    }) as any;
+    expect(necklace2d.type).toBe("face.overlay2d");
+    expect(necklace2d.anchor).toBe("chin");
+  });
+
+  it("maps canonical categories without corrupting unrelated fashion clothing", () => {
+    expect(resolveCategory("eyewear", "sunglasses")).toEqual({ category: "eyewear", subtype: "sunglasses" });
+    expect(resolveCategory("jewellery", "ring")).toEqual({ category: "jewellery", subtype: "ring" });
+    expect(resolveCategory("furniture", "chair")).toEqual({ category: "furniture", subtype: "chair" });
+    expect(resolveCategory("fashion", "top")).toEqual({ category: "clothing", subtype: "top" });
+    expect(resolveCategory("fashion", null)).toEqual({ category: "clothing", subtype: "top" });
   });
 });

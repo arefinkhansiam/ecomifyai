@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/public/widget-config")({
           const { data, error } = await (supabaseAdmin as any)
             .from("ar_products")
             .select(
-              "id, product_name, status, is_public, ar_mode, ar_category, ar_subtype, button_label, button_bg_color, button_text_color, button_border_radius, button_size, use_gradient, gradient_from, gradient_to, show_branding, ar_customization, glb_url, usdz_url, processed_image_url, original_image_url",
+              "id, product_name, status, is_public, ar_mode, ar_subtype, button_label, button_bg_color, button_text_color, button_border_radius, button_size, use_gradient, gradient_from, gradient_to, show_branding, ar_customization, glb_url, usdz_url, processed_image_url, original_image_url",
             )
             .eq("id", productId)
             .maybeSingle();
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/api/public/widget-config")({
 
           const custObj = (data.ar_customization || {}) as Record<string, any>;
           const meta = (custObj.ar_meta || {}) as Record<string, any>;
-          const resolved = resolveCategory(data.ar_category || meta.category || data.ar_mode, data.ar_subtype);
+          const resolved = resolveCategory(meta.category || data.ar_mode, data.ar_subtype);
           const clothingAnchors = meta.category_params?.clothingAnchors || meta.clothingAnchors || null;
           const hasValidClothingAnchors = validateClothingAnchors(clothingAnchors);
           const hasRiggedGlb = Boolean(data.glb_url && meta.clothingRigStatus === "RIGGED_COMPATIBLE");
