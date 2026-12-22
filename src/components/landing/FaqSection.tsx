@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 
 const FAQS = [
@@ -76,14 +77,17 @@ export function FaqSection() {
                   />
                 </button>
                 {isOpen && (
-                  <div
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
                     id={panelId}
                     role="region"
                     aria-labelledby={buttonId}
                     className="pb-5 pr-8 text-[15px] leading-[1.6] text-[#595959]"
                   >
                     {item.a}
-                  </div>
+                  </motion.div>
                 )}
               </div>
             );

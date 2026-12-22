@@ -33,12 +33,16 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
+  --color-demo-blue: var(--demo-blue);
+  --color-demo-wash: var(--demo-wash);
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 28px;
 }
 
 :root {
+  --demo-blue: oklch(0.55 0.23 263);
+  --demo-wash: oklch(0.978 0.004 260);
   --bg: #EDEAFB;               /* soft lavender canvas */
   --surface: #FFFFFF;
   --card: #FFFFFF;
@@ -224,4 +228,18 @@
   .landing-root p {
     color: #595959;
   }
+}
+
+/* Lightweight landing interactions: no timers, expensive filters or layout loops. */
+@keyframes demo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.landing-root .demo-float { animation: demo-float 6s ease-in-out infinite; }
+.landing-root article { transition: box-shadow 200ms ease, border-color 200ms ease; }
+.landing-root article:hover { border-color: var(--demo-blue); box-shadow: 0 12px 28px -20px var(--demo-blue); }
+.landing-root button, .landing-root a { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+.landing-root.demo-paused *, .landing-root.demo-paused *::before, .landing-root.demo-paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-root *, .landing-root *::before, .landing-root *::after { animation: none !important; transition: none !important; }
 }

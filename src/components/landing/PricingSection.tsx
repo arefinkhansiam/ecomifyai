@@ -97,6 +97,7 @@ export function PricingSection() {
               return (
                 <motion.div
                   key={tier.id}
+                  whileHover={{ y: -4 }}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}

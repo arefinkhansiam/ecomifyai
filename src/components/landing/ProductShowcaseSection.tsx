@@ -1,377 +1,86 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Camera,
-  Box,
-  Code2,
-  BarChart3,
-  CheckCircle2,
-  QrCode,
-  Upload,
-  Sliders,
-  Download,
-  Share2,
-} from "lucide-react";
-import demoBefore from "@/assets/demo-before.jpg";
-import demoAfter from "@/assets/demo-after.jpg";
+import { Camera, Box, Code2, BarChart3, Download, Share2 } from "lucide-react";
 import { EasibieLogo } from "@/components/EasibieLogo";
+import { DemoComparison, DemoChart, DemoButtonDesigner, DemoCopy } from "./DemoWidgets";
+import demoAfter from "@/assets/demo-after.jpg";
 
 type TabId = "tryon" | "products" | "integration" | "analytics";
-
 const TABS: Array<{ id: TabId; label: string; icon: typeof Camera }> = [
   { id: "tryon", label: "Virtual Try-On", icon: Camera },
   { id: "products", label: "Product Management", icon: Box },
   { id: "integration", label: "Storefront Integration", icon: Code2 },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
 ];
+const PRODUCTS = [
+  { name: "Tailored Linen Overshirt", category: "Clothing (Top)" },
+  { name: "Classic Acetate Frames", category: "Accessories" },
+  { name: "Boucle Lounge Chair", category: "Furniture" },
+];
 
 export function ProductShowcaseSection() {
   const [activeTab, setActiveTab] = useState<TabId>("tryon");
-
+  const [product, setProduct] = useState(PRODUCTS[0]);
+  const [shareStatus, setShareStatus] = useState("");
+  async function share() {
+    try {
+      const url = `${window.location.origin}/try-ar`;
+      const nativeShare = typeof navigator.share === "function";
+      if (nativeShare) await navigator.share({ title: "Explore Easibie", url });
+      else await navigator.clipboard.writeText(url);
+      setShareStatus(nativeShare ? "Share completed" : "Demo link copied");
+    } catch (error) {
+      setShareStatus(error instanceof DOMException && error.name === "AbortError" ? "Sharing cancelled" : "Sharing unavailable — open Explore Easibie to share the link.");
+    }
+  }
   return (
-    <section id="showcase" className="bg-[#F6F7F9] py-20 lg:py-24">
+    <section id="showcase" className="bg-demo-wash py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] text-[#111111]">
-            Everything you need to make products more interactive.
-          </h2>
-          <p className="mt-4 text-[16px] text-[#595959]">
-            From product uploads to shopper experiences, manage your virtual product experience in
-            one place.
-          </p>
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] text-foreground">Everything you need to make products more interactive.</h2>
+          <p className="mt-4 text-[16px] text-muted-foreground">From product uploads to shopper experiences, manage your virtual product experience in one place.</p>
         </div>
-
-        {/* Horizontal feature tab bar */}
-        <div
-          role="tablist"
-          aria-label="Easibie platform capabilities"
-          className="mt-10 flex flex-wrap items-center justify-center gap-2.5"
-        >
-          {TABS.map((tab) => {
-            const active = activeTab === tab.id;
+        <div role="tablist" aria-label="Easibie platform capabilities" className="mt-10 flex flex-wrap justify-center gap-2.5">
+          {TABS.map((tab, index) => {
             const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-controls={`panel-${tab.id}`}
-                id={`tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[44px] inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] font-medium transition-colors ${
-                  active
-                    ? "bg-[#155EEF] text-white shadow-sm"
-                    : "bg-white text-[#111111] border border-[#E8EBF0] hover:border-[#155EEF]"
-                }`}
-              >
-                <Icon size={16} aria-hidden="true" />
-                <span>{tab.label}</span>
-              </button>
-            );
+            return <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={`panel-${tab.id}`} id={`tab-${tab.id}`} onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => {
+              if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+              event.preventDefault();
+              const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
+              const next = TABS[nextIndex];
+              if (next) { setActiveTab(next.id); document.getElementById(`tab-${next.id}`)?.focus(); }
+            }} className={`min-h-11 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${activeTab === tab.id ? "bg-demo-blue text-primary-foreground shadow-sm" : "bg-surface text-foreground border border-border"}`}><Icon size={16} aria-hidden="true" />{tab.label}</button>;
           })}
         </div>
-
-        {/* Large SaaS application preview frame */}
-        <div className="mt-8 rounded-2xl bg-white border border-[#E8EBF0] shadow-[0_24px_60px_-28px_rgba(17,17,17,0.12)] overflow-hidden">
-          {/* App top bar */}
-          <div className="px-5 py-3.5 border-b border-[#E8EBF0] flex items-center justify-between gap-4 bg-white">
-            <div className="flex items-center gap-3">
-              <EasibieLogo size="xs" linkTo={null} textColor="text-[#111111]" />
-              <span className="text-[12px] text-[#595959] hidden sm:inline">
-                / Studio Preview
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium text-[#595959] bg-[#F6F7F9] border border-[#E8EBF0] rounded-md px-2.5 py-1">
-                Sample workspace
-              </span>
-            </div>
+        <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+            <EasibieLogo size="xs" linkTo={null} textColor="text-foreground" />
+            <span className="rounded-md bg-demo-wash px-2.5 py-1 text-[11px] text-muted-foreground">Interactive sample workspace</span>
           </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr]">
-            {/* App sidebar */}
-            <aside className="hidden lg:flex flex-col border-r border-[#E8EBF0] bg-[#FAFBFD] p-4 gap-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#595959] px-2.5 py-1.5">
-                Workspace
-              </div>
-              {TABS.map((tab) => {
-                const active = activeTab === tab.id;
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-left transition-colors ${
-                      active
-                        ? "bg-[#EEF4FF] text-[#155EEF]"
-                        : "text-[#595959] hover:bg-white hover:text-[#111111]"
-                    }`}
-                  >
-                    <Icon size={15} aria-hidden="true" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
+            <aside className="hidden flex-col gap-1 border-r border-border bg-demo-wash p-4 lg:flex" aria-label="Sample workspace navigation">
+              <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Workspace</div>
+              {TABS.map((tab) => { const Icon = tab.icon; return <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium ${activeTab === tab.id ? "bg-surface text-demo-blue" : "text-muted-foreground"}`}><Icon size={15} />{tab.label}</button>; })}
             </aside>
-
-            {/* Tab panel content */}
-            <div className="p-5 sm:p-8 min-h-[380px]">
+            <div className="min-h-[420px] min-w-0 p-5 sm:p-8">
               <AnimatePresence mode="wait">
-                {activeTab === "tryon" && (
-                  <motion.div
-                    key="tryon"
-                    id="panel-tryon"
-                    role="tabpanel"
-                    aria-labelledby="tab-tryon"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                    className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch"
-                  >
-                    <div className="rounded-xl border border-[#E8EBF0] bg-[#F6F7F9] p-4 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[12px] font-semibold text-[#111111]">
-                            1. Product Reference
-                          </span>
-                          <span className="text-[11px] font-medium text-[#155EEF] bg-[#EEF4FF] px-2 py-0.5 rounded">
-                            Fashion · Top
-                          </span>
-                        </div>
-                        <img
-                          src={demoBefore}
-                          alt="Merchant product reference photo"
-                          width={320}
-                          height={280}
-                          className="mt-3 w-full h-44 object-cover rounded-lg border border-[#E8EBF0] bg-white"
-                        />
-                      </div>
-                      <div className="mt-3 text-[12px] text-[#595959]">
-                        Up to 5 angles supported per SKU
-                      </div>
+                <motion.div key={activeTab} id={`panel-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
+                  {activeTab === "tryon" && <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
+                    <div className="rounded-xl border border-border bg-demo-wash p-4"><h3 className="mb-3 text-sm font-semibold text-foreground">Photo Try-On Comparison</h3><DemoComparison /></div>
+                    <div className="flex flex-col justify-between rounded-xl border border-border p-5">
+                      <div><span className="rounded bg-demo-wash px-2 py-1 text-xs text-demo-blue">Fashion · Top</span><h3 className="mt-4 text-lg text-foreground">Linen Overshirt</h3><p className="mt-2 text-sm text-muted-foreground">Move the slider to compare the sample shopper photo with the sample generated result. This demo does not run AI or upload your photos.</p></div>
+                      <div className="mt-5 space-y-3"><div className="flex flex-wrap gap-2"><a href={demoAfter} download="easibie-sample-tryon.jpg" className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs text-foreground"><Download size={14} />Save sample</a><button type="button" onClick={share} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs text-foreground"><Share2 size={14} />Share demo</button></div><p role="status" className="m-0 text-xs text-muted-foreground">{shareStatus}</p><Link to="/try-ar" className="inline-flex rounded-lg bg-demo-blue px-4 py-2 text-sm text-primary-foreground">Explore Easibie</Link></div>
                     </div>
-
-                    <div className="rounded-xl border border-[#E8EBF0] bg-[#F6F7F9] p-4 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[12px] font-semibold text-[#111111]">
-                            2. Shopper Photo
-                          </span>
-                          <span className="text-[11px] font-medium text-[#595959] bg-white border border-[#E8EBF0] px-2 py-0.5 rounded">
-                            Camera or Upload
-                          </span>
-                        </div>
-                        <div className="mt-3 h-44 rounded-lg border border-dashed border-[#CBD5E1] bg-white flex flex-col items-center justify-center p-4 text-center">
-                          <Upload size={22} className="text-[#155EEF]" aria-hidden="true" />
-                          <div className="mt-2 text-[13px] font-medium text-[#111111]">
-                            JPG, PNG, or WebP
-                          </div>
-                          <div className="mt-1 text-[11px] text-[#595959]">
-                            Captured in browser without an app
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-3 flex items-center gap-1.5 text-[12px] text-[#155EEF] font-medium">
-                        <CheckCircle2 size={14} aria-hidden="true" />
-                        <span>AI compositing status: Ready</span>
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-[#E8EBF0] bg-white p-4 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[12px] font-semibold text-[#111111]">
-                            3. Generated Result
-                          </span>
-                          <span className="text-[11px] font-semibold text-[#155EEF]">
-                            Preview
-                          </span>
-                        </div>
-                        <img
-                          src={demoAfter}
-                          alt="Generated AI try-on result"
-                          width={320}
-                          height={280}
-                          className="mt-3 w-full h-44 object-cover rounded-lg border border-[#E8EBF0]"
-                        />
-                      </div>
-                      <div className="mt-3 flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[#E8EBF0] px-2.5 py-1.5 text-[11px] font-medium text-[#111111]">
-                          <Download size={12} aria-hidden="true" /> Save
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[#E8EBF0] px-2.5 py-1.5 text-[11px] font-medium text-[#111111]">
-                          <Share2 size={12} aria-hidden="true" /> Share
-                        </span>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === "products" && (
-                  <motion.div
-                    key="products"
-                    id="panel-products"
-                    role="tabpanel"
-                    aria-labelledby="tab-products"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                    className="space-y-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-[16px] font-semibold text-[#111111]">
-                          Catalog & Button Customisation
-                        </h3>
-                        <p className="text-[13px] text-[#595959] mt-0.5">
-                          Upload product photos, set category modes, and match storefront branding.
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] text-white px-3 py-1.5 text-[12px] font-medium">
-                        <Sliders size={13} aria-hidden="true" /> Customise Button
-                      </span>
-                    </div>
-
-                    <div className="overflow-x-auto rounded-xl border border-[#E8EBF0]">
-                      <table className="w-full text-left text-[13px]">
-                        <thead className="bg-[#F6F7F9] text-[#595959] text-[12px]">
-                          <tr>
-                            <th className="py-2.5 px-4 font-medium">Product</th>
-                            <th className="py-2.5 px-4 font-medium">Category</th>
-                            <th className="py-2.5 px-4 font-medium">Status</th>
-                            <th className="py-2.5 px-4 font-medium">Output</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#E8EBF0]">
-                          {[
-                            { name: "Tailored Linen Overshirt", cat: "Clothing (Top)", status: "Ready", out: "Link + QR + Widget" },
-                            { name: "Classic Acetate Frames", cat: "Accessories", status: "Ready", out: "Link + QR + Widget" },
-                            { name: "Boucle Lounge Chair", cat: "Furniture", status: "Ready", out: "Link + QR + Widget" },
-                          ].map((row) => (
-                            <tr key={row.name} className="bg-white">
-                              <td className="py-3 px-4 font-medium text-[#111111]">{row.name}</td>
-                              <td className="py-3 px-4 text-[#595959]">{row.cat}</td>
-                              <td className="py-3 px-4">
-                                <span className="inline-flex items-center rounded bg-[#EEF4FF] px-2 py-0.5 text-[11px] font-semibold text-[#155EEF]">
-                                  {row.status}
-                                </span>
-                              </td>
-                              <td className="py-3 px-4 text-[#595959]">{row.out}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === "integration" && (
-                  <motion.div
-                    key="integration"
-                    id="panel-integration"
-                    role="tabpanel"
-                    aria-labelledby="tab-integration"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                    className="grid grid-cols-1 md:grid-cols-[1.3fr_0.7fr] gap-5"
-                  >
-                    <div className="rounded-xl border border-[#E8EBF0] bg-[#F6F7F9] p-5">
-                      <h3 className="text-[15px] font-semibold text-[#111111]">
-                        Universal Storefront Script & Iframe
-                      </h3>
-                      <p className="text-[13px] text-[#595959] mt-1">
-                        Paste a single script tag on any product page to render your branded Try-On
-                        button.
-                      </p>
-                      <pre className="mt-4 rounded-lg bg-[#111111] text-[#E8EBF0] p-4 text-[12px] overflow-x-auto leading-relaxed">
-{`<script
-  src="https://your-domain/widget.js"
-  data-product-id="PRODUCT_ID"
-  async
-></script>`}
-                      </pre>
-                    </div>
-                    <div className="rounded-xl border border-[#E8EBF0] bg-white p-5 flex flex-col items-center justify-center text-center">
-                      <div className="w-16 h-16 rounded-xl bg-[#EEF4FF] text-[#155EEF] grid place-items-center">
-                        <QrCode size={30} aria-hidden="true" />
-                      </div>
-                      <div className="mt-3 text-[14px] font-semibold text-[#111111]">
-                        Direct Link & QR Code
-                      </div>
-                      <p className="mt-1 text-[12px] text-[#595959]">
-                        Share scannable PNG QR codes for packaging inserts, lookbooks, or in-store
-                        displays.
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === "analytics" && (
-                  <motion.div
-                    key="analytics"
-                    id="panel-analytics"
-                    role="tabpanel"
-                    aria-labelledby="tab-analytics"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                    className="space-y-5"
-                  >
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      {[
-                        { label: "Session Views", val: "Tracked" },
-                        { label: "Try-Ons Completed", val: "Logged" },
-                        { label: "Likes & Feedback", val: "Collected" },
-                        { label: "Device & Country", val: "Segmented" },
-                      ].map((kpi) => (
-                        <div
-                          key={kpi.label}
-                          className="rounded-xl border border-[#E8EBF0] bg-[#F6F7F9] p-4"
-                        >
-                          <div className="text-[11px] font-medium text-[#595959]">{kpi.label}</div>
-                          <div className="mt-1 text-[18px] font-bold text-[#111111]">{kpi.val}</div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="rounded-xl border border-[#E8EBF0] bg-white p-5">
-                      <div className="flex items-center justify-between text-[13px] font-semibold text-[#111111]">
-                        <span>Try-On Funnel Overview</span>
-                        <span className="text-[12px] font-normal text-[#595959]">
-                          Views → Started → Completed → Liked / Shared
-                        </span>
-                      </div>
-                      <div className="mt-4 space-y-2.5">
-                        {[
-                          { stage: "Widget Views", width: "100%" },
-                          { stage: "Try-On Started", width: "74%" },
-                          { stage: "Try-On Completed", width: "58%" },
-                          { stage: "Saved or Shared", width: "34%" },
-                        ].map((bar) => (
-                          <div key={bar.stage} className="grid grid-cols-[140px_1fr] items-center gap-3">
-                            <span className="text-[12px] text-[#595959]">{bar.stage}</span>
-                            <div className="h-2.5 rounded-full bg-[#F6F7F9] overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-[#155EEF]"
-                                style={{ width: bar.width }}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
+                  </div>}
+                  {activeTab === "products" && <div className="space-y-5"><h3 className="text-base text-foreground">Catalog & Button Customisation</h3><p className="text-sm text-muted-foreground">Upload product photos, set category modes, and match storefront branding.</p><div className="grid gap-5 md:grid-cols-2"><div className="space-y-2">{PRODUCTS.map((item) => <button key={item.name} type="button" aria-pressed={product?.name === item.name} onClick={() => setProduct(item)} className={`w-full rounded-xl border p-4 text-left ${product?.name === item.name ? "border-demo-blue bg-demo-wash" : "border-border bg-surface"}`}><span className="block text-sm font-semibold text-foreground">{item.name}</span><span className="text-xs text-muted-foreground">{item.category} · Ready · Sample</span></button>)}<p role="status" className="text-xs text-muted-foreground">Selected: {product?.name}</p></div><DemoButtonDesigner /></div></div>}
+                  {activeTab === "integration" && <div className="space-y-4"><h3 className="text-base text-foreground">Universal Storefront Script & Iframe</h3><p className="text-sm text-muted-foreground">Paste a single script tag on any product page to render your branded Try-On button.</p><DemoCopy /><Link to="/how-it-works" className="inline-flex text-sm font-medium text-demo-blue">See how integration works →</Link></div>}
+                  {activeTab === "analytics" && <div className="space-y-5"><h3 className="text-base text-foreground">Try-On Funnel Overview</h3><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{["Session Views", "Try-Ons Completed", "Likes & Feedback", "Device & Country"].map((label) => <div key={label} className="rounded-xl border border-border bg-demo-wash p-3 text-xs text-muted-foreground">{label}<span className="mt-1 block font-medium text-demo-blue">Sample preview</span></div>)}</div><DemoChart /><p className="text-xs text-muted-foreground">Illustrative data only. Your real analytics appear in your merchant dashboard.</p></div>}
+                </motion.div>
               </AnimatePresence>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

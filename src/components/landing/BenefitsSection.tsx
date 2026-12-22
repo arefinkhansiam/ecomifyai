@@ -63,7 +63,7 @@ export function BenefitsSection() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-[#E8EBF0] p-6 sm:p-8 shadow-[0_2px_12px_-4px_rgba(17,17,17,0.05)]">
+                <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.2 }} className="rounded-xl bg-white border border-[#E8EBF0] p-6 sm:p-8 shadow-[0_2px_12px_-4px_rgba(17,17,17,0.05)]">
                   <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#111111] font-medium m-0">
                     “{row.description}”
                   </p>
@@ -76,7 +76,7 @@ export function BenefitsSection() {
                       <div className="text-[12px] text-[#595959]">Easibie Platform Capability</div>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </motion.div>
             );
           })}

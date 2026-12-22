@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { SkyBackdrop } from "./SkyBackdrop";
+import { DemoComparison, DemoChart } from "./DemoWidgets";
 import demoBefore from "@/assets/demo-before.jpg";
-import demoAfter from "@/assets/demo-after.jpg";
 import { Sparkles, Eye, Activity, CheckCircle2 } from "lucide-react";
 
 const CAPABILITIES = [
@@ -12,7 +12,7 @@ const CAPABILITIES = [
   "Smart Analytics",
 ];
 
-const SAMPLE_BARS = [28, 36, 32, 46, 52, 64, 72, 86];
+
 
 export function HeroSection() {
   return (
@@ -66,7 +66,7 @@ export function HeroSection() {
             <SkyBackdrop className="rounded-2xl p-4 sm:p-6 lg:p-7">
               <div className="grid grid-cols-1 sm:grid-cols-[0.82fr_1.18fr] gap-4 items-end">
                 {/* Floating left card: Try-On Activity & Gauge */}
-                <div className="rounded-xl bg-white border border-[#E8EBF0] p-4 shadow-[0_20px_40px_-20px_rgba(17,17,17,0.28)]">
+                <div className="demo-float rounded-xl bg-white border border-[#E8EBF0] p-4 shadow-[0_20px_40px_-20px_rgba(17,17,17,0.28)]">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold text-[#111111]">
                       Try-On Activity
@@ -88,7 +88,10 @@ export function HeroSection() {
                         strokeWidth="12"
                         strokeLinecap="round"
                       />
-                      <path
+                      <motion.path
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 1, delay: 0.3 }}
                         d="M 16 78 A 64 64 0 0 1 118 30"
                         fill="none"
                         stroke="#155EEF"
@@ -130,7 +133,7 @@ export function HeroSection() {
                 </div>
 
                 {/* Main right SaaS studio card */}
-                <div className="rounded-xl bg-white border border-[#E8EBF0] p-4 sm:p-5 shadow-[0_24px_50px_-24px_rgba(17,17,17,0.32)]">
+                <div className="demo-float rounded-xl bg-white border border-[#E8EBF0] p-4 sm:p-5 shadow-[0_24px_50px_-24px_rgba(17,17,17,0.32)]">
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E8EBF0]">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
@@ -155,34 +158,7 @@ export function HeroSection() {
                   </div>
 
                   {/* Product -> Result visual preview */}
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-[#F6F7F9] border border-[#E8EBF0] p-2">
-                      <div className="text-[10px] font-medium text-[#595959] mb-1.5">
-                        Uploaded Photo
-                      </div>
-                      <img
-                        src={demoBefore}
-                        alt="Shopper photo before virtual try-on"
-                        width={240}
-                        height={240}
-                        fetchPriority="high"
-                        className="w-full h-28 object-cover rounded-md"
-                      />
-                    </div>
-                    <div className="rounded-lg bg-[#F6F7F9] border border-[#E8EBF0] p-2">
-                      <div className="text-[10px] font-medium text-[#155EEF] mb-1.5">
-                        Try-On Preview
-                      </div>
-                      <img
-                        src={demoAfter}
-                        alt="AI-composited virtual try-on preview"
-                        width={240}
-                        height={240}
-                        fetchPriority="high"
-                        className="w-full h-28 object-cover rounded-md"
-                      />
-                    </div>
-                  </div>
+                  <div className="mt-4"><DemoComparison compact /></div>
 
                   {/* Engagement mini chart */}
                   <div className="mt-4 pt-3 border-t border-[#E8EBF0]">
@@ -192,18 +168,7 @@ export function HeroSection() {
                       </span>
                       <span className="text-[#595959]">Sessions</span>
                     </div>
-                    <div className="flex items-end gap-1.5 h-12" aria-hidden="true">
-                      {SAMPLE_BARS.map((height, idx) => (
-                        <div
-                          key={idx}
-                          className="flex-1 rounded-t-sm"
-                          style={{
-                            height: `${height}%`,
-                            background: idx >= 6 ? "#155EEF" : "#DBE6FE",
-                          }}
-                        />
-                      ))}
-                    </div>
+                    <DemoChart compact />
                   </div>
                 </div>
               </div>
