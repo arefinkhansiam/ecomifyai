@@ -124,10 +124,16 @@ function Dashboard() {
         actions={
           <>
             <Link
-              to="/dashboard/products"
+              to="/dashboard/studio"
               className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
             >
-              View products
+              Open Try-On Studio
+            </Link>
+            <Link
+              to="/dashboard/health"
+              className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
+            >
+              Store Health
             </Link>
             <Link
               to="/dashboard/upload"

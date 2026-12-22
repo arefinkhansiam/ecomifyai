@@ -20,6 +20,8 @@ import {
   Menu,
   X,
   LogOut,
+  Wand2,
+  HeartPulse,
 } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -43,6 +45,7 @@ const dashboardTheme = {
 
 const NAV_MAIN = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/dashboard/studio", label: "Try-On Studio", icon: Wand2 },
   { to: "/dashboard/products", label: "Products", icon: Box },
   { to: "/dashboard/behaviour", label: "Try-On Sessions", icon: Activity },
   { to: "/dashboard/analytics", label: "Analytics", icon: BarChart2 },
@@ -52,6 +55,7 @@ const NAV_MANAGEMENT = [
   { to: "/dashboard/ar-lab", label: "Asset & Try-On Lab", icon: FlaskConical },
   { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
   { to: "/dashboard/shopify", label: "Store Integration", icon: ShoppingBag },
+  { to: "/dashboard/health", label: "Store Health", icon: HeartPulse },
   { to: "/dashboard/embed", label: "Embed & Share", icon: LinkIcon },
 ] as const;
 

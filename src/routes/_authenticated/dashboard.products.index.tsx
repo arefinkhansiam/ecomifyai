@@ -27,6 +27,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/dashboard/SaasPrimitives";
+import { computeProductReadiness } from "@/lib/ar/readiness";
 
 type Product = {
   id: string;
@@ -298,13 +299,14 @@ function slugify(s: string) {
 }
 
 function getProductBadges(p: Product) {
-  const meta = p.ar_customization?.ar_meta || {};
-  const rawCat = meta.category || p.ar_mode || "clothing";
-  const category = rawCat === "fashion" ? "clothing" : rawCat === "makeup" ? "eyewear" : rawCat;
-  const aiActive = meta.ai_enabled !== false;
-  const liveActive = category !== "furniture" && meta.live_enabled !== false;
-  const calibrated = Boolean(meta.calibration_id || meta.clothingAnchors || meta.category_params);
-  return { category, aiActive, liveActive, calibrated };
+  const readiness = computeProductReadiness(p);
+  return {
+    category: readiness.category,
+    aiActive: readiness.aiStatus === "ready",
+    liveActive: readiness.liveStatus === "ready",
+    calibrated: readiness.checks.find((c) => c.key === "calibration")?.status === "complete",
+    readiness,
+  };
 }
 
 function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () => void }) {
@@ -316,7 +318,7 @@ function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () =
   }, [user]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const viewerUrl = `${origin}/ar/${storeSlug}/${slugify(p.product_name)}-${p.id}`;
-  const { category, aiActive, liveActive, calibrated } = getProductBadges(p);
+  const { category, aiActive, liveActive, calibrated, readiness } = getProductBadges(p);
 
   const togglePublic = async () => {
     const nextPub = !p.is_public;
@@ -346,10 +348,23 @@ function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () =
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#71717A]">
           <span>{(p.view_count ?? p.views_count ?? 0).toLocaleString()} views</span>
           <span>·</span>
-          <span>{aiActive ? "AI Photo" : "No AI"}</span>
+          <span className={readiness.status === "ready" ? "text-emerald-700 font-medium" : "text-amber-700 font-medium"}>
+            {readiness.score}/100 ready
+          </span>
+          {aiActive && <span>· AI Photo</span>}
           {liveActive && <span>· Live 2D</span>}
           {calibrated && <span>· Calibrated</span>}
         </div>
+
+        {readiness.recommendedAction && (
+          <Link
+            to={readiness.recommendedAction.to}
+            className="mt-2 inline-flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10.5px] font-medium text-amber-800 hover:bg-amber-100"
+          >
+            <span>{readiness.recommendedAction.label}</span>
+            <span>→</span>
+          </Link>
+        )}
 
         <div className="mt-3 pt-3 border-t border-[#F4F4F5] space-y-1.5">
           {p.status === "ready" && (
@@ -412,7 +427,7 @@ function ProductRow({ p, onRequestDelete }: { p: Product; onRequestDelete: () =>
   }, [user]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const viewerUrl = `${origin}/ar/${storeSlug}/${slugify(p.product_name)}-${p.id}`;
-  const { category, aiActive, liveActive, calibrated } = getProductBadges(p);
+  const { category, aiActive, liveActive, calibrated, readiness } = getProductBadges(p);
 
   return (
     <tr className="hover:bg-[#FAFAFA]">

@@ -2,19 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 
-const SYSTEM = `You are Easibie Assistant — a friendly, concise support agent inside the Easibie Try-On dashboard.
-Easibie lets store owners turn product photos into AR/virtual try-ons for Shopify, WooCommerce, Wix, Squarespace, Webflow, or any custom website.
+const SYSTEM = `You are Easibie AI Assistant — a concise, expert virtual try-on specialist inside the Easibie Studio dashboard.
+Easibie is a 2D Live Camera Try-On and AI Photo Try-On SaaS for Clothing, Eyewear, Jewellery, and Furniture (AI Room Placement).
 
 Core capabilities you help with:
-- Uploading product photos and creating new try-ons (Dashboard → New Try-On).
-- Customizing the Try-On button (colors, gradient, glow) under each product → Edit.
-- Sharing try-ons via direct link, QR code, Universal website script, Shopify Liquid snippet, or iframe (each product card → Share).
-- Reading analytics: views, try-ons completed, like rate, share rate, funnel, geo, devices, leaderboard.
-- Billing & plans: Free (1 product), Starter $10 (10), Growth $39 (50, brand colors, recommendations), Pro $79 (unlimited).
-- Profile, integrations, and notification preferences.
+- Diagnosing product readiness (missing transparent PNG/WebP overlay, uncalibrated 4-point clothing anchors, eyewear/jewellery landmark calibration).
+- Explaining why Live 2D Camera Try-On vs AI Photo Try-On is active for a product.
+- Guiding merchants to Calibration Studio, Product Edit, Store Integration (Shopify), and Embed & Share.
+- Explaining analytics: views, try-on sessions, AI vs Live 2D usage.
 
-Style: short answers (2-4 sentences max), step-by-step when needed, use plain language. If unsure, say so and suggest Contact support.
-Never invent features or prices. Never expose internal IDs.`;
+Style: concise (2-4 sentences), actionable, plain language. Only cite facts present in the provided Product Context or general Easibie workflow. Never invent analytics or pretend 3D AR exists.`;
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 20;
@@ -48,15 +45,22 @@ export const Route = createFileRoute("/api/chat")({
           }
         }
 
-        const { messages } = (await request.json()) as { messages?: UIMessage[] };
+        const { messages, productContext } = (await request.json()) as {
+          messages?: UIMessage[];
+          productContext?: Record<string, unknown>;
+        };
         if (!Array.isArray(messages)) return new Response("Messages required", { status: 400 });
         const key = process.env.LOVABLE_API_KEY;
         if (!key) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
 
+        const contextBlock = productContext
+          ? `\n\nActive Merchant Workspace Context (real data — do not invent missing fields):\n${JSON.stringify(productContext)}`
+          : "";
+
         const gateway = createLovableAiGatewayProvider(key);
         const result = streamText({
           model: gateway("google/gemini-3-flash-preview"),
-          system: SYSTEM,
+          system: `${SYSTEM}${contextBlock}`,
           messages: await convertToModelMessages(messages),
         });
 

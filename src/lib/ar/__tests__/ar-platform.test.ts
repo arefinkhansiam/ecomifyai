@@ -5,6 +5,7 @@ import { applyClothingAdjustmentsToAnchors, buildTryOnItManifest, resolveCategor
 import { canTransitionJob, type DeviceCapabilities } from "../types";
 import { isValidShopDomain, signState, verifyState } from "@/lib/shopify-helpers.server";
 import { signWorkerPayload, verifyWorkerCallbackSignature } from "@/lib/worker-crypto.server";
+import { computeProductReadiness } from "../readiness";
 import {
   analyzeRgbaBuffer,
   inferCategoryFromFilename,
@@ -253,5 +254,63 @@ describe("Job State Machine & Security Helpers", () => {
     const sig = signWorkerPayload(payload, "secret-key");
     expect(verifyWorkerCallbackSignature(payload, sig, "secret-key")).toBe(true);
     expect(verifyWorkerCallbackSignature(payload, sig, "wrong-key")).toBe(false);
+  });
+});
+
+describe("Smart Product Readiness System", () => {
+  it("scores calibrated transparent eyewear as 100/100 ready", () => {
+    const rep = computeProductReadiness({
+      id: "11111111-1111-4111-8111-111111111111",
+      product_name: "Aviator",
+      status: "ready",
+      is_public: true,
+      ar_mode: "eyewear",
+      ar_subtype: "sunglasses",
+      original_image_url: "user/raw.jpg",
+      processed_image_url: "user/raw-overlay.png",
+      ar_customization: {
+        ar_meta: {
+          category: "eyewear",
+          calibration_id: "cal-1",
+        },
+      },
+    });
+    expect(rep.score).toBe(100);
+    expect(rep.status).toBe("ready");
+    expect(rep.aiStatus).toBe("ready");
+    expect(rep.liveStatus).toBe("ready");
+    expect(rep.missingRequirements).toHaveLength(0);
+  });
+
+  it("flags uncalibrated clothing as needs_attention with Calibrate in Studio action", () => {
+    const rep = computeProductReadiness({
+      id: "22222222-2222-4222-8222-222222222222",
+      product_name: "Tee",
+      status: "ready",
+      is_public: true,
+      ar_mode: "clothing",
+      ar_subtype: "top",
+      original_image_url: "user/tee.png",
+      processed_image_url: "user/tee.png",
+      ar_customization: { ar_meta: { category: "clothing" } },
+    });
+    expect(rep.status).toBe("needs_attention");
+    expect(rep.liveStatus).toBe("needs_calibration");
+    expect(rep.recommendedAction?.to).toBe("/dashboard/products/22222222-2222-4222-8222-222222222222/calibrate");
+  });
+
+  it("marks furniture as AI Photo Try-On ready and Live Camera not_applicable", () => {
+    const rep = computeProductReadiness({
+      id: "33333333-3333-4333-8333-333333333333",
+      product_name: "Sofa",
+      status: "ready",
+      is_public: true,
+      ar_mode: "furniture",
+      ar_subtype: "sofa",
+      original_image_url: "user/sofa.jpg",
+    });
+    expect(rep.score).toBe(100);
+    expect(rep.aiStatus).toBe("ready");
+    expect(rep.liveStatus).toBe("not_applicable");
   });
 });

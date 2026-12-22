@@ -28,9 +28,11 @@ import { Route as AuthenticatedDashboardArLabRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardBehaviourRouteImport } from './routes/_authenticated/dashboard.behaviour'
 import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard.billing'
 import { Route as AuthenticatedDashboardEmbedRouteImport } from './routes/_authenticated/dashboard.embed'
+import { Route as AuthenticatedDashboardHealthRouteImport } from './routes/_authenticated/dashboard.health'
 import { Route as AuthenticatedDashboardProductsRouteImport } from './routes/_authenticated/dashboard.products'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardShopifyRouteImport } from './routes/_authenticated/dashboard.shopify'
+import { Route as AuthenticatedDashboardStudioRouteImport } from './routes/_authenticated/dashboard.studio'
 import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_authenticated/dashboard.upload'
 import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
 import { Route as ApiPublicArEventsRouteImport } from './routes/api/public/ar-events'
@@ -151,6 +153,12 @@ const AuthenticatedDashboardEmbedRoute =
     path: '/dashboard/embed',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardHealthRoute =
+  AuthenticatedDashboardHealthRouteImport.update({
+    id: '/dashboard/health',
+    path: '/dashboard/health',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardProductsRoute =
   AuthenticatedDashboardProductsRouteImport.update({
     id: '/dashboard/products',
@@ -167,6 +175,12 @@ const AuthenticatedDashboardShopifyRoute =
   AuthenticatedDashboardShopifyRouteImport.update({
     id: '/dashboard/shopify',
     path: '/dashboard/shopify',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardStudioRoute =
+  AuthenticatedDashboardStudioRouteImport.update({
+    id: '/dashboard/studio',
+    path: '/dashboard/studio',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardUploadRoute =
@@ -284,9 +298,11 @@ export interface FileRoutesByFullPath {
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
+  '/dashboard/health': typeof AuthenticatedDashboardHealthRoute
   '/dashboard/products': typeof AuthenticatedDashboardProductsRouteWithChildren
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
+  '/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
@@ -325,8 +341,10 @@ export interface FileRoutesByTo {
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
+  '/dashboard/health': typeof AuthenticatedDashboardHealthRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
+  '/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
@@ -367,9 +385,11 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
   '/_authenticated/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
+  '/_authenticated/dashboard/health': typeof AuthenticatedDashboardHealthRoute
   '/_authenticated/dashboard/products': typeof AuthenticatedDashboardProductsRouteWithChildren
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
+  '/_authenticated/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
   '/_authenticated/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
@@ -410,9 +430,11 @@ export interface FileRouteTypes {
     | '/dashboard/behaviour'
     | '/dashboard/billing'
     | '/dashboard/embed'
+    | '/dashboard/health'
     | '/dashboard/products'
     | '/dashboard/settings'
     | '/dashboard/shopify'
+    | '/dashboard/studio'
     | '/dashboard/upload'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
@@ -451,8 +473,10 @@ export interface FileRouteTypes {
     | '/dashboard/behaviour'
     | '/dashboard/billing'
     | '/dashboard/embed'
+    | '/dashboard/health'
     | '/dashboard/settings'
     | '/dashboard/shopify'
+    | '/dashboard/studio'
     | '/dashboard/upload'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
@@ -492,9 +516,11 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/behaviour'
     | '/_authenticated/dashboard/billing'
     | '/_authenticated/dashboard/embed'
+    | '/_authenticated/dashboard/health'
     | '/_authenticated/dashboard/products'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/shopify'
+    | '/_authenticated/dashboard/studio'
     | '/_authenticated/dashboard/upload'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
@@ -680,6 +706,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardEmbedRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/health': {
+      id: '/_authenticated/dashboard/health'
+      path: '/dashboard/health'
+      fullPath: '/dashboard/health'
+      preLoaderRoute: typeof AuthenticatedDashboardHealthRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/products': {
       id: '/_authenticated/dashboard/products'
       path: '/dashboard/products'
@@ -699,6 +732,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard/shopify'
       fullPath: '/dashboard/shopify'
       preLoaderRoute: typeof AuthenticatedDashboardShopifyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/studio': {
+      id: '/_authenticated/dashboard/studio'
+      path: '/dashboard/studio'
+      fullPath: '/dashboard/studio'
+      preLoaderRoute: typeof AuthenticatedDashboardStudioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/upload': {
@@ -858,9 +898,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardBehaviourRoute: typeof AuthenticatedDashboardBehaviourRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
   AuthenticatedDashboardEmbedRoute: typeof AuthenticatedDashboardEmbedRoute
+  AuthenticatedDashboardHealthRoute: typeof AuthenticatedDashboardHealthRoute
   AuthenticatedDashboardProductsRoute: typeof AuthenticatedDashboardProductsRouteWithChildren
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardShopifyRoute: typeof AuthenticatedDashboardShopifyRoute
+  AuthenticatedDashboardStudioRoute: typeof AuthenticatedDashboardStudioRoute
   AuthenticatedDashboardUploadRoute: typeof AuthenticatedDashboardUploadRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
 }
@@ -872,10 +914,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardBehaviourRoute: AuthenticatedDashboardBehaviourRoute,
   AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
   AuthenticatedDashboardEmbedRoute: AuthenticatedDashboardEmbedRoute,
+  AuthenticatedDashboardHealthRoute: AuthenticatedDashboardHealthRoute,
   AuthenticatedDashboardProductsRoute:
     AuthenticatedDashboardProductsRouteWithChildren,
   AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
   AuthenticatedDashboardShopifyRoute: AuthenticatedDashboardShopifyRoute,
+  AuthenticatedDashboardStudioRoute: AuthenticatedDashboardStudioRoute,
   AuthenticatedDashboardUploadRoute: AuthenticatedDashboardUploadRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
 }
