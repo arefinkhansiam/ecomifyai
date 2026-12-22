@@ -10,16 +10,19 @@ export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   component: ProfilePage,
 });
 
-const GRAD = "linear-gradient(135deg, #0B1220 0%, #0369A1 50%, #38BDF8 100%)";
+const GRAD = "#155EEF";
 
 const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Bangladesh", "India", "Germany", "France", "Spain", "Brazil", "Japan", "Other"];
 const TIMEZONES = ["UTC", "America/New_York", "America/Los_Angeles", "Europe/London", "Europe/Berlin", "Asia/Dhaka", "Asia/Kolkata", "Asia/Tokyo", "Australia/Sydney"];
 
 function Card({ title, icon: Icon, children, accent }: { title: string; icon: any; children: React.ReactNode; accent?: string }) {
   return (
-    <div className="rounded-xl p-4" style={{ background: "rgba(255,255,255,0.96)", backdropFilter: "blur(14px)", border: "1px solid rgba(2,132,199,0.15)", boxShadow: "0 8px 24px -18px rgba(2,132,199,0.3)" }}>
-      <div className="flex items-center gap-2"><Icon size={15} style={{ color: accent || "var(--primary)" }} /><h5 className="text-ink m-0 text-sm font-bold">{title}</h5></div>
-      <div className="mt-3">{children}</div>
+    <div className="rounded-xl border border-[#E4E4E7] bg-white p-5">
+      <div className="flex items-center gap-2 border-b border-[#F4F4F5] pb-3">
+        <Icon size={15} style={{ color: accent || "#155EEF" }} />
+        <h5 className="text-[#09090B] m-0 text-[14px] font-semibold">{title}</h5>
+      </div>
+      <div className="mt-3.5">{children}</div>
     </div>
   );
 }

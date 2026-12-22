@@ -5,16 +5,45 @@ import QRCode from "qrcode";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
-import { Box, ExternalLink, Trash2, Upload, Copy, Check, Settings2, Share2, Download, Link2, QrCode, Code2, ShoppingBag, Globe, Search } from "lucide-react";
+import {
+  Box,
+  ExternalLink,
+  Trash2,
+  Upload,
+  Copy,
+  Check,
+  Settings2,
+  Share2,
+  Download,
+  QrCode,
+  Code2,
+  ShoppingBag,
+  Globe,
+  Search,
+  LayoutGrid,
+  List,
+  Sliders,
+} from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHeader, StatusBadge, EmptyState } from "@/components/dashboard/SaasPrimitives";
 
 type Product = {
-  id: string; product_name: string; status: string; dominant_color: string;
-  views_count: number; processing_progress: number; processed_image_url: string | null;
-  original_image_url: string | null; created_at: string;
-  embed_token: string | null; view_count?: number; is_public?: boolean;
-  ar_mode?: string; ar_subtype?: string | null; ar_customization?: any;
+  id: string;
+  product_name: string;
+  status: string;
+  dominant_color: string;
+  views_count: number;
+  processing_progress: number;
+  processed_image_url: string | null;
+  original_image_url: string | null;
+  created_at: string;
+  embed_token: string | null;
+  view_count?: number;
+  is_public?: boolean;
+  ar_mode?: string;
+  ar_subtype?: string | null;
+  ar_customization?: any;
 };
 
 export const Route = createFileRoute("/_authenticated/dashboard/products/")({
@@ -28,10 +57,17 @@ function ProductsPage() {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"all" | "eyewear" | "jewellery" | "clothing" | "furniture">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "live" | "hidden">("all");
+  const [sortBy, setSortBy] = useState<"newest" | "views" | "name">("newest");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [confirmDelete, setConfirmDelete] = useState<Product | null>(null);
 
   const load = async () => {
     if (!user) return;
-    const { data } = await supabase.from("ar_products").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+    const { data } = await supabase
+      .from("ar_products")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
     setItems((data ?? []) as Product[]);
     setLoading(false);
   };
@@ -43,19 +79,21 @@ function ProductsPage() {
       .channel(`ar_products:${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "ar_products", filter: `user_id=eq.${user.id}` }, () => load())
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const del = async (id: string) => {
-    if (!confirm("Delete this try-on product?")) return;
-    await supabase.from("ar_products").delete().eq("id", id);
-    toast.success("Deleted");
+  const handleDelete = async (p: Product) => {
+    await supabase.from("ar_products").delete().eq("id", p.id);
+    setConfirmDelete(null);
+    toast.success(`Deleted "${p.product_name}"`);
   };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((p) => {
+    const list = items.filter((p) => {
       if (q && !p.product_name.toLowerCase().includes(q)) return false;
       const cat = p.ar_customization?.ar_meta?.category || p.ar_mode || "clothing";
       const normalizedCat = cat === "fashion" ? "clothing" : cat === "makeup" ? "eyewear" : cat;
@@ -64,154 +102,358 @@ function ProductsPage() {
       if (statusFilter === "hidden" && p.is_public) return false;
       return true;
     });
-  }, [items, query, categoryFilter, statusFilter]);
+
+    if (sortBy === "views") {
+      return [...list].sort((a, b) => (b.views_count ?? 0) - (a.views_count ?? 0));
+    }
+    if (sortBy === "name") {
+      return [...list].sort((a, b) => a.product_name.localeCompare(b.product_name));
+    }
+    return list;
+  }, [items, query, categoryFilter, statusFilter, sortBy]);
 
   return (
-    <DashboardShell title="My Try-Ons">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <p className="text-xs uppercase tracking-wider text-muted">Catalog</p>
-          <h3 className="text-ink m-0 text-lg">{filtered.length} of {items.length} products</h3>
-        </div>
-        <Link to="/dashboard/upload" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-semibold text-white" style={{ background: "linear-gradient(135deg,#0369A1,#0EA5E9 60%,#38BDF8)" }}><Upload size={14} /> New Product</Link>
-      </div>
+    <DashboardShell title="Products">
+      <PageHeader
+        title="Products"
+        description={`${filtered.length} of ${items.length} products in your virtual try-on catalog.`}
+        actions={
+          <Link
+            to="/dashboard/upload"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7] transition-colors"
+          >
+            <Upload size={14} /> New Product
+          </Link>
+        }
+      />
 
+      {/* Filter Toolbar */}
       {items.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2.5 mb-5">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products…"
-              className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-ink outline-none focus:border-[#155EEF]"
-            />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4E4E7] bg-white p-3">
+          <div className="flex flex-wrap items-center gap-2 flex-1">
+            <div className="relative flex-1 min-w-[200px] max-w-xs">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717A]" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search products…"
+                className="w-full rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] pl-8 pr-3 py-1.5 text-[12.5px] text-[#09090B] outline-none focus:border-[#155EEF] focus:bg-white"
+              />
+            </div>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value as any)}
+              className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[12.5px] text-[#09090B]"
+            >
+              <option value="all">All categories</option>
+              <option value="eyewear">Eyewear</option>
+              <option value="jewellery">Jewellery</option>
+              <option value="clothing">Clothing</option>
+              <option value="furniture">Furniture</option>
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as any)}
+              className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[12.5px] text-[#09090B]"
+            >
+              <option value="all">All status</option>
+              <option value="live">Live</option>
+              <option value="hidden">Hidden</option>
+            </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[12.5px] text-[#09090B]"
+            >
+              <option value="newest">Newest first</option>
+              <option value="views">Most views</option>
+              <option value="name">Name A–Z</option>
+            </select>
           </div>
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value as any)}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-ink"
-          >
-            <option value="all">All categories</option>
-            <option value="eyewear">Eyewear</option>
-            <option value="jewellery">Jewellery</option>
-            <option value="clothing">Clothing</option>
-            <option value="furniture">Furniture</option>
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-ink"
-          >
-            <option value="all">All status</option>
-            <option value="live">Live</option>
-            <option value="hidden">Hidden</option>
-          </select>
+
+          <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              aria-label="Grid view"
+              className={`rounded-md p-1.5 ${viewMode === "grid" ? "bg-white text-[#09090B] shadow-xs" : "text-[#71717A]"}`}
+            >
+              <LayoutGrid size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              aria-label="List view"
+              className={`rounded-md p-1.5 ${viewMode === "list" ? "bg-white text-[#09090B] shadow-xs" : "text-[#71717A]"}`}
+            >
+              <List size={14} />
+            </button>
+          </div>
         </div>
       )}
 
       {loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {[0,1,2,3].map(i => <div key={i} className="bg-card rounded-xl h-48 animate-pulse" />)}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-64 rounded-xl border border-[#E4E4E7] bg-white animate-pulse" />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-card rounded-2xl p-10 text-center">
-          <Box size={40} className="mx-auto text-[var(--lavender)]" />
-          <h4 className="text-ink mt-3">{items.length === 0 ? "No try-on products yet" : "No matching products"}</h4>
-          <p className="mt-1 text-sm">{items.length === 0 ? "Upload your first product photo to get started." : "Try clearing your search or category filter."}</p>
-          {items.length === 0 && <Link to="/dashboard/upload" className="btn-primary mt-5 inline-flex"><Upload size={14} /> Upload Now</Link>}
+        <EmptyState
+          icon={<Box size={20} />}
+          title={items.length === 0 ? "No try-on products yet" : "No matching products"}
+          description={
+            items.length === 0
+              ? "Upload a product photo to generate a live 2D and AI Photo Try-On experience."
+              : "Try clearing your search or category filters."
+          }
+          action={
+            items.length === 0 ? (
+              <Link
+                to="/dashboard/upload"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7]"
+              >
+                <Upload size={14} /> Upload Product
+              </Link>
+            ) : undefined
+          }
+        />
+      ) : viewMode === "grid" ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {filtered.map((p) => (
+            <ProductCard key={p.id} p={p} onRequestDelete={() => setConfirmDelete(p)} />
+          ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {filtered.map((p) => (
-            <ProductCard key={p.id} p={p} onDelete={() => del(p.id)} />
-          ))}
+        <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden overflow-x-auto">
+          <table className="w-full text-left text-[12.5px]">
+            <thead className="border-b border-[#E4E4E7] bg-[#FAFAFA] text-[#71717A]">
+              <tr>
+                <th className="px-4 py-3 font-medium">Product</th>
+                <th className="px-4 py-3 font-medium">Category</th>
+                <th className="px-4 py-3 font-medium">Try-On Modes</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Views</th>
+                <th className="px-4 py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4E4E7]">
+              {filtered.map((p) => (
+                <ProductRow key={p.id} p={p} onRequestDelete={() => setConfirmDelete(p)} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {confirmDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-sm rounded-xl border border-[#E4E4E7] bg-white p-5 shadow-xl">
+            <h3 className="text-[15px] font-semibold text-[#09090B] m-0">Delete "{confirmDelete.product_name}"?</h3>
+            <p className="mt-1.5 text-[12.5px] text-[#71717A] m-0">
+              This removes the product and its widget embed from your store. This action cannot be undone.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(confirmDelete)}
+                className="rounded-lg bg-red-600 px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-red-700"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </DashboardShell>
   );
 }
 
-function slugify(s: string) {
-  return (s || "item").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "item";
+function useSignedThumb(p: Product) {
+  const [thumb, setThumb] = useState<string | null>(null);
+  useEffect(() => {
+    const path = p.processed_image_url || p.original_image_url;
+    if (!path) return;
+    if (/^https?:\/\//i.test(path)) {
+      setThumb(path);
+      return;
+    }
+    supabase.storage.from("product-images").createSignedUrl(path, 3600).then(({ data }) => {
+      if (data?.signedUrl) setThumb(data.signedUrl);
+    });
+  }, [p.processed_image_url, p.original_image_url]);
+  return thumb;
 }
 
-function ProductCard({ p, onDelete }: { p: Product; onDelete: () => void }) {
+function slugify(s: string) {
+  return (s || "product").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "product";
+}
+
+function getProductBadges(p: Product) {
+  const meta = p.ar_customization?.ar_meta || {};
+  const rawCat = meta.category || p.ar_mode || "clothing";
+  const category = rawCat === "fashion" ? "clothing" : rawCat === "makeup" ? "eyewear" : rawCat;
+  const aiActive = meta.ai_enabled !== false;
+  const liveActive = category !== "furniture" && meta.live_enabled !== false;
+  const calibrated = Boolean(meta.calibration_id || meta.clothingAnchors || meta.category_params);
+  return { category, aiActive, liveActive, calibrated };
+}
+
+function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () => void }) {
+  const thumb = useSignedThumb(p);
   const { user } = useAuth();
-  const [thumb, setThumb] = useState<string | null>(null);
-  const [storeSlug, setStoreSlug] = useState<string>("store");
-
-  useEffect(() => {
-    const path = p.processed_image_url ?? p.original_image_url;
-    if (path) {
-      supabase.storage.from("product-images").createSignedUrl(path, 3600).then(({ data }) => {
-        if (data?.signedUrl) setThumb(data.signedUrl);
-      });
-    }
-    if (user) {
-      supabase.from("profiles").select("business_name, store_name, full_name").eq("id", user.id).maybeSingle().then(({ data }: any) => {
-        const name = data?.business_name || data?.store_name || data?.full_name;
-        if (name) setStoreSlug(slugify(name));
-      });
-    }
-  }, [p.processed_image_url, p.original_image_url, user]);
-
+  const storeSlug = useMemo(() => {
+    const raw = (user?.user_metadata?.store_name || user?.user_metadata?.full_name || "store") as string;
+    return slugify(raw);
+  }, [user]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const productSlug = `${slugify(p.product_name)}-${p.id}`;
-  const viewerUrl = `${origin}/ar/${storeSlug}/${productSlug}`;
+  const viewerUrl = `${origin}/ar/${storeSlug}/${slugify(p.product_name)}-${p.id}`;
+  const { category, aiActive, liveActive, calibrated } = getProductBadges(p);
+
+  const togglePublic = async () => {
+    const nextPub = !p.is_public;
+    const { error } = await supabase.from("ar_products").update({ is_public: nextPub }).eq("id", p.id);
+    if (error) toast.error(error.message);
+    else toast.success(nextPub ? "Published to storefront" : "Hidden from storefront");
+  };
 
   return (
-    <div className="rounded-xl overflow-hidden group transition-transform hover:-translate-y-0.5" style={{ background: "rgba(255,255,255,0.96)", border: "1px solid rgba(2,132,199,0.14)", boxShadow: "0 8px 24px -16px rgba(2,132,199,0.4)" }}>
-      <div className="aspect-square relative grid place-items-center" style={{ background: `radial-gradient(ellipse at center, ${p.dominant_color}22, transparent 70%)` }}>
-        {thumb ? <img src={thumb} alt={p.product_name} className="max-h-full max-w-full object-contain p-3" /> : <Box size={36} className="text-[var(--lavender)]" />}
-        <span className="absolute top-2 left-2 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full font-bold"
-          style={{
-            background: p.status === "ready" ? "rgba(16,185,129,0.18)" : p.status === "failed" ? "rgba(239,68,68,0.18)" : "rgba(245,158,11,0.18)",
-            color: p.status === "ready" ? "var(--success)" : p.status === "failed" ? "var(--error)" : "var(--warning)",
-          }}>{p.status === "ready" ? "Ready" : p.status}</span>
-      </div>
-      {p.status === "processing" && (
-        <div className="h-0.5 bg-[var(--surface)]"><div className="h-full" style={{ width: `${p.processing_progress}%`, background: "linear-gradient(90deg,#0369A1,#38BDF8)" }} /></div>
-      )}
-      <div className="p-3">
-        <h5 className="text-ink truncate text-sm font-semibold m-0">{p.product_name}</h5>
-        <div className="text-[10px] text-muted mt-0.5">{(p.view_count ?? p.views_count ?? 0).toLocaleString()} views</div>
-        {p.status === "ready" && (
-          <a href={viewerUrl} target="_blank" rel="noreferrer" className="mt-2 flex items-center justify-center gap-1 w-full px-2 py-1.5 rounded-lg text-[10px] font-semibold text-white" style={{ background: "linear-gradient(135deg, #0B1220 0%, #0369A1 50%, #38BDF8 100%)" }}>
-            <ExternalLink size={11} /> Preview Try-On
-          </a>
+    <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden flex flex-col transition-colors hover:border-[#D4D4D8]">
+      <div className="aspect-square relative bg-[#FAFAFA] border-b border-[#E4E4E7] flex items-center justify-center p-4">
+        {thumb ? (
+          <img src={thumb} alt={p.product_name} className="max-h-full max-w-full object-contain" />
+        ) : (
+          <Box size={32} className="text-[#A1A1AA]" />
         )}
-        <div className="flex gap-1 mt-1.5">
-          <Link to="/dashboard/products/$id/customize" params={{ id: p.id }} className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-semibold" style={{ border: "1px solid rgba(2,132,199,0.25)", color: "var(--ink)" }}>
-            <Settings2 size={11} /> Edit
-          </Link>
-          <Link to="/dashboard/products/$id/calibrate" params={{ id: p.id }} className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-semibold" style={{ border: "1px solid rgba(2,132,199,0.25)", color: "var(--ink)" }}>
-            Calibrate
-          </Link>
-          {(p.status === "ready" || p.status === "published") && (
-            <ShareDialog product={p} viewerUrl={viewerUrl} />
+        <div className="absolute top-2.5 left-2.5">
+          <StatusBadge status={p.is_public ? p.status : "hidden"} label={p.is_public ? (p.status === "ready" ? "Live" : p.status) : "Hidden"} />
+        </div>
+        <span className="absolute top-2.5 right-2.5 rounded-md border border-[#E4E4E7] bg-white/90 px-2 py-0.5 text-[10px] font-medium capitalize text-[#52525B]">
+          {category}
+        </span>
+      </div>
+
+      <div className="p-3.5 flex-1 flex flex-col">
+        <h3 className="text-[13.5px] font-semibold text-[#09090B] truncate m-0">{p.product_name}</h3>
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#71717A]">
+          <span>{(p.view_count ?? p.views_count ?? 0).toLocaleString()} views</span>
+          <span>·</span>
+          <span>{aiActive ? "AI Photo" : "No AI"}</span>
+          {liveActive && <span>· Live 2D</span>}
+          {calibrated && <span>· Calibrated</span>}
+        </div>
+
+        <div className="mt-3 pt-3 border-t border-[#F4F4F5] space-y-1.5">
+          {p.status === "ready" && (
+            <a
+              href={viewerUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-center gap-1.5 w-full rounded-lg bg-[#09090B] px-2.5 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#27272A] transition-colors"
+            >
+              <ExternalLink size={12} /> Preview Try-On
+            </a>
           )}
-          <button
-            type="button"
-            onClick={async () => {
-              const nextPub = !p.is_public;
-              const { error } = await supabase.from("ar_products").update({ is_public: nextPub }).eq("id", p.id);
-              if (error) toast.error(error.message);
-              else toast.success(nextPub ? "Published to storefront" : "Unpublished from storefront");
-            }}
-            className="inline-flex items-center justify-center px-2 py-1.5 rounded-lg text-[10px] font-semibold"
-            style={{
-              border: `1px solid ${p.is_public ? "rgba(16,185,129,0.35)" : "rgba(100,116,139,0.3)"}`,
-              color: p.is_public ? "#059669" : "#64748B",
-            }}
-            title={p.is_public ? "Click to unpublish" : "Click to publish"}
-          >
-            {p.is_public ? "Live" : "Hidden"}
-          </button>
-          <button onClick={onDelete} className="inline-flex items-center justify-center w-8 h-8 rounded-lg" style={{ border: "1px solid rgba(239,68,68,0.35)", color: "#EF4444" }} title="Delete"><Trash2 size={12} /></button>
+          <div className="flex items-center gap-1">
+            <Link
+              to="/dashboard/products/$id/customize"
+              params={{ id: p.id }}
+              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[#E4E4E7] bg-white px-2 py-1.5 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+            >
+              <Settings2 size={11} /> Edit
+            </Link>
+            <Link
+              to="/dashboard/products/$id/calibrate"
+              params={{ id: p.id }}
+              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[#E4E4E7] bg-white px-2 py-1.5 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+            >
+              <Sliders size={11} /> Calibrate
+            </Link>
+            {(p.status === "ready" || p.status === "published") && (
+              <ShareDialog product={p} viewerUrl={viewerUrl} />
+            )}
+            <button
+              type="button"
+              onClick={togglePublic}
+              title={p.is_public ? "Disable on storefront" : "Enable on storefront"}
+              className="rounded-lg border border-[#E4E4E7] bg-white px-2 py-1.5 text-[11px] font-medium text-[#52525B] hover:bg-[#F4F4F5]"
+            >
+              {p.is_public ? "Hide" : "Show"}
+            </button>
+            <button
+              type="button"
+              onClick={onRequestDelete}
+              title="Delete product"
+              className="rounded-lg border border-[#E4E4E7] bg-white p-1.5 text-red-600 hover:bg-red-50"
+            >
+              <Trash2 size={12} />
+            </button>
+          </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function ProductRow({ p, onRequestDelete }: { p: Product; onRequestDelete: () => void }) {
+  const thumb = useSignedThumb(p);
+  const { user } = useAuth();
+  const storeSlug = useMemo(() => {
+    const raw = (user?.user_metadata?.store_name || user?.user_metadata?.full_name || "store") as string;
+    return slugify(raw);
+  }, [user]);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const viewerUrl = `${origin}/ar/${storeSlug}/${slugify(p.product_name)}-${p.id}`;
+  const { category, aiActive, liveActive, calibrated } = getProductBadges(p);
+
+  return (
+    <tr className="hover:bg-[#FAFAFA]">
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] flex items-center justify-center overflow-hidden shrink-0">
+            {thumb ? <img src={thumb} alt="" className="h-full w-full object-contain p-1" /> : <Box size={16} className="text-[#A1A1AA]" />}
+          </div>
+          <div className="min-w-0">
+            <div className="font-medium text-[#09090B] truncate max-w-[200px]">{p.product_name}</div>
+            <div className="text-[11px] text-[#71717A]">{calibrated ? "Calibrated" : "Default alignment"}</div>
+          </div>
+        </div>
+      </td>
+      <td className="px-4 py-3 capitalize text-[#52525B]">
+        {category}{p.ar_subtype ? ` · ${p.ar_subtype}` : ""}
+      </td>
+      <td className="px-4 py-3 text-[#52525B]">
+        {[aiActive ? "AI Photo" : null, liveActive ? "Live 2D" : null].filter(Boolean).join(" + ") || "None"}
+      </td>
+      <td className="px-4 py-3">
+        <StatusBadge status={p.is_public ? p.status : "hidden"} label={p.is_public ? (p.status === "ready" ? "Live" : p.status) : "Hidden"} />
+      </td>
+      <td className="px-4 py-3 tabular-nums text-[#09090B]">{(p.views_count ?? 0).toLocaleString()}</td>
+      <td className="px-4 py-3 text-right">
+        <div className="inline-flex items-center gap-1.5">
+          <a href={viewerUrl} target="_blank" rel="noreferrer" className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
+            Preview
+          </a>
+          <Link to="/dashboard/products/$id/calibrate" params={{ id: p.id }} className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
+            Calibrate
+          </Link>
+          <Link to="/dashboard/products/$id/customize" params={{ id: p.id }} className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
+            Edit
+          </Link>
+          <button type="button" onClick={onRequestDelete} className="rounded-md border border-[#E4E4E7] p-1 text-red-600 hover:bg-red-50" title="Delete">
+            <Trash2 size={12} />
+          </button>
+        </div>
+      </td>
+    </tr>
   );
 }
 
@@ -221,90 +463,64 @@ function ShareDialog({ product, viewerUrl }: { product: Product; viewerUrl: stri
 
   useEffect(() => {
     if (!open) return;
-    QRCode.toDataURL(viewerUrl, { width: 480, margin: 1, color: { dark: "#0B1220", light: "#FFFFFF" } }).then(setQr);
+    QRCode.toDataURL(viewerUrl, { width: 480, margin: 1, color: { dark: "#09090B", light: "#FFFFFF" } }).then(setQr);
   }, [open, viewerUrl]);
 
   const snippets = useMemo(() => {
-    const universal = `<!-- Easibie Try-On — works on ANY website -->
-<script src="${typeof window !== "undefined" ? window.location.origin : ""}/widget.js" data-product-id="${product.id}" async></script>`;
-    const shopify = `{% comment %} Easibie Try-On — paste in sections/main-product.liquid {% endcomment %}
-<div class="easibie-tryon" data-product-handle="{{ product.handle }}">
-  <script src="${typeof window !== "undefined" ? window.location.origin : ""}/widget.js"
-          data-product-id="${product.id}"
-          data-shopify-product="{{ product.id }}" async></script>
-</div>`;
-    const iframe = `<iframe src="${viewerUrl}" width="100%" height="640" style="border:0;border-radius:16px" allow="xr-spatial-tracking; camera; gyroscope; accelerometer" allowfullscreen></iframe>`;
-    const wordpress = `<!-- WordPress / Wix / Squarespace / Webflow — paste in a Custom HTML / Code block -->
-${universal}`;
-    return { universal, shopify, iframe, wordpress };
+    const universal = `<!-- Easibie Try-On -->\n<script src="${typeof window !== "undefined" ? window.location.origin : ""}/widget.js" data-product-id="${product.id}" async></script>`;
+    const shopify = `{% comment %} Easibie Try-On {% endcomment %}\n<div class="easibie-tryon" data-product-handle="{{ product.handle }}">\n  <script src="${typeof window !== "undefined" ? window.location.origin : ""}/widget.js"\n          data-product-id="${product.id}"\n          data-shopify-product="{{ product.id }}" async></script>\n</div>`;
+    const iframe = `<iframe src="${viewerUrl}" width="100%" height="640" style="border:0;border-radius:12px" allow="camera" allowfullscreen></iframe>`;
+    return { universal, shopify, iframe, wordpress: universal };
   }, [product.id, viewerUrl]);
-
-  const copy = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success(`${label} copied`);
-  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="inline-flex items-center justify-center w-8 h-8 rounded-lg" style={{ border: "1px solid rgba(2,132,199,0.25)", color: "var(--ink-soft)" }} title="Share & embed">
+        <button
+          type="button"
+          className="inline-flex items-center justify-center rounded-lg border border-[#E4E4E7] bg-white p-1.5 text-[#09090B] hover:bg-[#F4F4F5]"
+          title="Share & Embed"
+        >
           <Share2 size={12} />
         </button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg bg-white text-[#09090B] border border-[#E4E4E7]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Share2 size={18} style={{ color: "#0EA5E9" }} /> Share &amp; Embed — {product.product_name}
-          </DialogTitle>
+          <DialogTitle className="text-[16px] font-semibold">Share & Embed — {product.product_name}</DialogTitle>
         </DialogHeader>
         <Tabs defaultValue="link" className="mt-2">
           <TabsList className="grid grid-cols-5 w-full">
-            <TabsTrigger value="link" className="text-[11px]"><Link2 size={12} className="mr-1" /> Link</TabsTrigger>
-            <TabsTrigger value="qr" className="text-[11px]"><QrCode size={12} className="mr-1" /> QR</TabsTrigger>
-            <TabsTrigger value="website" className="text-[11px]"><Globe size={12} className="mr-1" /> Website</TabsTrigger>
-            <TabsTrigger value="shopify" className="text-[11px]"><ShoppingBag size={12} className="mr-1" /> Shopify</TabsTrigger>
-            <TabsTrigger value="iframe" className="text-[11px]"><Code2 size={12} className="mr-1" /> Iframe</TabsTrigger>
+            <TabsTrigger value="link">Link</TabsTrigger>
+            <TabsTrigger value="qr"><QrCode size={13} /></TabsTrigger>
+            <TabsTrigger value="shopify"><ShoppingBag size={13} /></TabsTrigger>
+            <TabsTrigger value="html"><Code2 size={13} /></TabsTrigger>
+            <TabsTrigger value="wp"><Globe size={13} /></TabsTrigger>
           </TabsList>
-
-          <TabsContent value="link" className="mt-4 space-y-3">
-            <p className="text-xs text-muted">Send this link via WhatsApp, email, social, anywhere. Opens your branded AR try-on.</p>
-            <SnippetBox value={viewerUrl} onCopy={() => copy(viewerUrl, "Link")} />
-            <div className="grid grid-cols-3 gap-2">
-              <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Try it on: ${viewerUrl}`)}`} className="text-[11px] text-center py-2 rounded-lg font-semibold text-white" style={{ background: "#25D366" }}>WhatsApp</a>
-              <a target="_blank" rel="noreferrer" href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(viewerUrl)}`} className="text-[11px] text-center py-2 rounded-lg font-semibold text-white" style={{ background: "#0F172A" }}>X / Twitter</a>
-              <a target="_blank" rel="noreferrer" href={`mailto:?subject=Try%20it%20on&body=${encodeURIComponent(viewerUrl)}`} className="text-[11px] text-center py-2 rounded-lg font-semibold" style={{ background: "#F1F5F9", color: "#0F172A" }}>Email</a>
-            </div>
+          <TabsContent value="link" className="space-y-3 pt-3">
+            <p className="text-[12px] text-[#71717A] m-0">Direct Try-On link for shoppers and QR campaigns.</p>
+            <CopyRow value={viewerUrl} />
           </TabsContent>
-
-          <TabsContent value="qr" className="mt-4 text-center">
-            <p className="text-xs text-muted mb-3">Print on packaging, hangtags, or in-store displays.</p>
-            {qr ? (
-              <>
-                <img src={qr} alt="QR" className="w-56 h-56 mx-auto rounded-xl border" style={{ borderColor: "rgba(2,132,199,0.2)" }} />
-                <a href={qr} download={`tryon-${slugify(product.product_name)}.png`} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md text-white" style={{ background: "linear-gradient(135deg,#0369A1,#38BDF8)" }}>
-                  <Download size={12} /> Download PNG
-                </a>
-              </>
-            ) : <div className="w-56 h-56 mx-auto rounded-xl bg-slate-100 animate-pulse" />}
+          <TabsContent value="qr" className="space-y-3 pt-3 text-center">
+            {qr && <img src={qr} alt="QR Code" className="mx-auto w-44 h-44 rounded-lg border border-[#E4E4E7] p-2" />}
+            {qr && (
+              <a
+                href={qr}
+                download={`${slugify(product.product_name)}-qr.png`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3.5 py-2 text-[12px] font-medium text-white"
+              >
+                <Download size={13} /> Download QR
+              </a>
+            )}
           </TabsContent>
-
-          <TabsContent value="website" className="mt-4 space-y-3">
-            <p className="text-xs text-muted">Works on <b>any</b> website — WordPress, Wix, Squarespace, Webflow, custom HTML. Paste in any code block.</p>
-            <SnippetBox multiline value={snippets.universal} onCopy={() => copy(snippets.universal, "Website snippet")} />
-            <div className="text-[11px] text-muted">Auto-renders a branded "Try it on" button with your colors. No setup needed.</div>
+          <TabsContent value="shopify" className="space-y-2 pt-3">
+            <CopyBlock value={snippets.shopify} />
           </TabsContent>
-
-          <TabsContent value="shopify" className="mt-4 space-y-3">
-            <p className="text-xs text-muted">Paste into <code className="text-[10px] bg-slate-100 px-1 rounded">sections/main-product.liquid</code> or any Shopify section.</p>
-            <SnippetBox multiline value={snippets.shopify} onCopy={() => copy(snippets.shopify, "Shopify Liquid")} />
-            <div className="rounded-lg p-3 text-[11px]" style={{ background: "#ECFEFF", border: "1px solid #A5F3FC", color: "#155E75" }}>
-              Tip: place inside your product form so the button appears next to "Add to cart".
-            </div>
+          <TabsContent value="html" className="space-y-2 pt-3">
+            <CopyBlock value={snippets.universal} />
+            <CopyBlock value={snippets.iframe} />
           </TabsContent>
-
-          <TabsContent value="iframe" className="mt-4 space-y-3">
-            <p className="text-xs text-muted">Embed the full try-on viewer directly inside your page.</p>
-            <SnippetBox multiline value={snippets.iframe} onCopy={() => copy(snippets.iframe, "Iframe code")} />
+          <TabsContent value="wp" className="space-y-2 pt-3">
+            <CopyBlock value={snippets.wordpress} />
           </TabsContent>
         </Tabs>
       </DialogContent>
@@ -312,14 +528,43 @@ ${universal}`;
   );
 }
 
-function SnippetBox({ value, multiline, onCopy }: { value: string; multiline?: boolean; onCopy: () => void }) {
+function CopyRow({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
-  const handle = () => { onCopy(); setCopied(true); setTimeout(() => setCopied(false), 1500); };
   return (
-    <div className="rounded-lg p-3 flex items-start gap-2" style={{ background: "#0B1220", color: "#E2E8F0" }}>
-      <code className={`text-[11px] flex-1 ${multiline ? "whitespace-pre-wrap break-all" : "truncate"}`}>{value}</code>
-      <button onClick={handle} className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded" style={{ background: "rgba(56,189,248,0.15)", color: "#7DD3FC" }}>
-        {copied ? <Check size={12} /> : <Copy size={12} />}
+    <div className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2">
+      <input readOnly value={value} className="flex-1 bg-transparent text-[12px] font-mono outline-none text-[#09090B]" />
+      <button
+        type="button"
+        onClick={() => {
+          navigator.clipboard.writeText(value);
+          setCopied(true);
+          toast.success("Copied");
+          setTimeout(() => setCopied(false), 1500);
+        }}
+        className="inline-flex items-center gap-1 rounded-md bg-[#09090B] px-2.5 py-1 text-[11px] font-medium text-white"
+      >
+        {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+function CopyBlock({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="relative rounded-lg border border-[#E4E4E7] bg-[#09090B] p-3 text-[#FAFAFA]">
+      <pre className="text-[11px] font-mono overflow-x-auto whitespace-pre-wrap m-0 pr-16">{value}</pre>
+      <button
+        type="button"
+        onClick={() => {
+          navigator.clipboard.writeText(value);
+          setCopied(true);
+          toast.success("Copied");
+          setTimeout(() => setCopied(false), 1500);
+        }}
+        className="absolute top-2 right-2 rounded-md bg-white/15 px-2 py-1 text-[10.5px] font-medium text-white hover:bg-white/25"
+      >
+        {copied ? "Copied" : "Copy"}
       </button>
     </div>
   );

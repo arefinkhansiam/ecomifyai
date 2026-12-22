@@ -3,7 +3,25 @@ import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { Box, Eye, Upload, ArrowRight, TrendingUp, Crown, ArrowUpRight, MoreHorizontal, Check } from "lucide-react";
+import {
+  Box,
+  Eye,
+  Upload,
+  ArrowRight,
+  TrendingUp,
+  Check,
+  Sparkles,
+  ShoppingBag,
+  BarChart2,
+  Camera,
+} from "lucide-react";
+import {
+  PageHeader,
+  MetricCard,
+  SectionCard,
+  StatusBadge,
+  EmptyState,
+} from "@/components/dashboard/SaasPrimitives";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Dashboard,
@@ -11,163 +29,293 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 
 function Dashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState<{ total_products: number; ready_products: number; total_views: number; total_embeds: number; plan: string; plan_limit: number; ar_slots_used: number; sessions_this_month: number } | null>(null);
+  const [stats, setStats] = useState<{
+    total_products: number;
+    ready_products: number;
+    total_views: number;
+    total_embeds: number;
+    plan: string;
+    plan_limit: number;
+    ar_slots_used: number;
+    sessions_this_month: number;
+  } | null>(null);
   const [customizedCount, setCustomizedCount] = useState(0);
+  const [recentProducts, setRecentProducts] = useState<any[]>([]);
+  const [sessionBreakdown, setSessionBreakdown] = useState<{ total: number; ai: number; live: number }>({
+    total: 0,
+    ai: 0,
+    live: 0,
+  });
 
   useEffect(() => {
     if (!user) return;
     supabase.rpc("get_user_dashboard_stats", { uid: user.id }).then(({ data }) => {
       if (data) setStats(data as any);
     });
-    supabase.from("tryon_branding").select("user_id", { count: "exact", head: true }).eq("user_id", user.id).then(({ count, error }) => {
-      if (error) console.warn("[dashboard] failed to count customized try-ons", error);
-      setCustomizedCount(count ?? 0);
-    });
+    supabase
+      .from("tryon_branding")
+      .select("user_id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .then(({ count }) => setCustomizedCount(count ?? 0));
+
+    supabase
+      .from("ar_products")
+      .select("id, product_name, ar_mode, ar_subtype, status, is_public, views_count, created_at, ar_customization")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(5)
+      .then(({ data }) => setRecentProducts(data ?? []));
+
+    supabase
+      .from("ar_sessions")
+      .select("ar_mode, ar_products!inner(user_id)")
+      .eq("ar_products.user_id", user.id)
+      .limit(500)
+      .then(({ data }) => {
+        const rows = (data ?? []) as any[];
+        const live = rows.filter((r) => r.ar_mode === "live_2d").length;
+        setSessionBreakdown({
+          total: rows.length,
+          live,
+          ai: Math.max(0, rows.length - live),
+        });
+      });
   }, [user]);
 
   const plan = stats?.plan ?? "free";
-  const isPaid = plan !== "free";
   const slotsUsed = stats?.ar_slots_used ?? 0;
   const slotLimit = stats?.plan_limit ?? 1;
   const pct = Math.min(100, (slotsUsed / Math.max(1, slotLimit)) * 100);
-
-  const metrics = [
-    { label: "Total try-ons", value: stats?.total_products ?? 0, delta: `${slotsUsed}/${slotLimit} slots`, icon: Box },
-    { label: "Ready", value: stats?.ready_products ?? 0, delta: "Live", icon: TrendingUp },
-    { label: "Try-on views", value: stats?.total_views ?? 0, delta: "All time", icon: Eye },
-    { label: "Sessions this month", value: stats?.sessions_this_month ?? 0, delta: "Active", icon: TrendingUp },
-  ];
-
   const firstName = user?.user_metadata?.full_name?.split(" ")[0];
 
+  const setupSteps = [
+    {
+      to: "/dashboard/upload",
+      title: "Upload your first product",
+      body: "Add a product image or transparent 2D overlay.",
+      done: (stats?.total_products ?? 0) > 0,
+    },
+    {
+      to: "/dashboard/products",
+      title: "Calibrate & customize widget",
+      body: "Fine-tune 2D alignment, branding, and try-on modes.",
+      done: customizedCount > 0,
+    },
+    {
+      to: "/dashboard/shopify",
+      title: "Connect your storefront",
+      body: "Install via Shopify OAuth or embed script.",
+      done: (stats?.total_views ?? 0) > 0,
+    },
+    {
+      to: "/dashboard/analytics",
+      title: "Monitor shopper engagement",
+      body: "Track AI generations and live camera sessions.",
+      done: (stats?.sessions_this_month ?? 0) > 0,
+    },
+  ];
+  const doneCount = setupSteps.filter((s) => s.done).length;
+
   return (
-    <DashboardShell title="Home">
-      {/* Greeting + primary CTA */}
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: "#1A1A1A" }}>
-            Good to see you{firstName ? `, ${firstName}` : ""}
-          </h1>
-          <p className="text-[13px] mt-1" style={{ color: "#6B7280" }}>Here's what's happening with your store today.</p>
-        </div>
-        <Link to="/dashboard/upload" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-semibold transition hover:opacity-90"
-          style={{ background: "#1A1A1A", color: "#fff", boxShadow: "0 1px 0 rgba(0,0,0,0.05), inset 0 -1px 0 rgba(255,255,255,0.10)" }}>
-          <Upload size={14} /> New try-on
-        </Link>
-      </div>
-
-      {/* Metric tiles */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {metrics.map((m) => (
-          <div key={m.label} className="p-4 rounded-xl"
-            style={{ background: "#FFFFFF", border: "1px solid #E1E3E5" }}>
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-medium" style={{ color: "#6B7280" }}>{m.label}</span>
-              <m.icon size={14} style={{ color: "#9CA3AF" }} />
-            </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-[24px] font-semibold tracking-tight" style={{ color: "#1A1A1A" }}>{m.value.toLocaleString()}</span>
-              <span className="text-[11px] font-medium" style={{ color: "#008060" }}>{m.delta}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Two column: tasks + plan */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mt-4">
-        <div className="lg:col-span-2 rounded-xl" style={{ background: "#FFFFFF", border: "1px solid #E1E3E5" }}>
-          <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: "1px solid #E1E3E5" }}>
-            <div>
-              <h3 className="text-[14px] font-semibold m-0" style={{ color: "#1A1A1A" }}>Setup guide</h3>
-              <p className="text-[12px] m-0 mt-0.5" style={{ color: "#6B7280" }}>Use this personalised guide to get your store up and running.</p>
-            </div>
-            <button className="w-7 h-7 rounded-md grid place-items-center hover:bg-[#F1F2F4]"><MoreHorizontal size={15} style={{ color: "#6B7280" }} /></button>
-          </div>
-          {(() => {
-            const steps = [
-              { to: "/dashboard/upload", title: "Upload your first product", body: "Add product photos from every angle.", done: (stats?.total_products ?? 0) > 0 },
-              { to: "/dashboard/products", title: "Customize your try-on", body: "Edit name, colors, and branding.", done: customizedCount > 0 },
-              { to: "/dashboard/embed", title: "Add the widget to your store", body: "Copy the Shopify or universal embed code.", done: (stats?.total_views ?? 0) > 0 },
-              { to: "/dashboard/analytics", title: "Track shopper behaviour", body: "See views, sessions, and recommendations.", done: (stats?.sessions_this_month ?? 0) > 0 },
-            ];
-            const doneCount = steps.filter((s) => s.done).length;
-            return (
-              <>
-                <div className="px-5 py-2.5 flex items-center gap-3" style={{ borderBottom: "1px solid #F1F2F4", background: "#FAFBFB" }}>
-                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "#E1E3E5" }}>
-                    <div className="h-full rounded-full transition-all" style={{ width: `${(doneCount / steps.length) * 100}%`, background: "#008060" }} />
-                  </div>
-                  <span className="text-[11px] font-semibold" style={{ color: "#6B7280" }}>{doneCount} / {steps.length} done</span>
-                </div>
-                <ul>
-                  {steps.map((s, i) => (
-                    <li key={s.to}>
-                      <Link to={s.to} className="flex items-start gap-3 px-5 py-3 hover:bg-[#FAFBFB] transition"
-                        style={{ borderBottom: i < steps.length - 1 ? "1px solid #F1F2F4" : "none" }}>
-                        <span className="mt-0.5 w-5 h-5 rounded-full grid place-items-center text-[10px] font-semibold flex-shrink-0"
-                          style={s.done
-                            ? { background: "#008060", border: "1.5px solid #008060", color: "#fff" }
-                            : { background: "#FFFFFF", border: "1.5px dashed #C9CCD1", color: "#6B7280" }}>
-                          {s.done ? <Check size={11} strokeWidth={3} /> : i + 1}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[13px] font-semibold" style={{ color: "#1A1A1A", textDecoration: s.done ? "line-through" : "none", opacity: s.done ? 0.65 : 1 }}>{s.title}</div>
-                          <div className="text-[12px]" style={{ color: "#6B7280" }}>{s.done ? "Completed" : s.body}</div>
-                        </div>
-                        <ArrowRight size={14} style={{ color: "#9CA3AF" }} className="mt-1" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            );
-          })()}
-        </div>
-
-        {/* Plan card */}
-        <div className="rounded-xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid #E1E3E5" }}>
-          <div className="px-5 py-4" style={{ borderBottom: "1px solid #E1E3E5" }}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-semibold m-0" style={{ color: "#1A1A1A" }}>Your plan</h3>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider"
-                style={{ background: isPaid ? "#E3F1DF" : "#F1F2F4", color: isPaid ? "#0C5132" : "#4A4A4A" }}>
-                {isPaid && <Crown size={9} />} {plan}
-              </span>
-            </div>
-          </div>
-          <div className="px-5 py-4">
-            <div className="text-[12px]" style={{ color: "#6B7280" }}>Try-on slots used</div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-[22px] font-semibold" style={{ color: "#1A1A1A" }}>{slotsUsed}</span>
-              <span className="text-[12px]" style={{ color: "#6B7280" }}>of {slotLimit}</span>
-            </div>
-            <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: "#F1F2F4" }}>
-              <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "#1A1A1A" }} />
-            </div>
-            <p className="text-[11px] mt-3" style={{ color: "#9CA3AF" }}>Slots are permanent — deleting a product does not give a slot back.</p>
-            <Link to="/dashboard/billing" className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold" style={{ color: "#005BD3" }}>
-              {isPaid ? "Manage plan" : "Upgrade plan"} <ArrowUpRight size={12} />
+    <DashboardShell title="Overview">
+      <PageHeader
+        title={`Welcome back${firstName ? `, ${firstName}` : ""}`}
+        description="Real-time overview of your 2D and AI Virtual Try-On catalog."
+        actions={
+          <>
+            <Link
+              to="/dashboard/products"
+              className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
+            >
+              View products
             </Link>
-          </div>
-        </div>
+            <Link
+              to="/dashboard/upload"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7] transition-colors"
+            >
+              <Upload size={14} /> New Try-On
+            </Link>
+          </>
+        }
+      />
+
+      {/* Key Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <MetricCard
+          label="Total products"
+          value={(stats?.total_products ?? 0).toLocaleString()}
+          sublabel={`${stats?.ready_products ?? 0} ready · ${slotsUsed}/${slotLimit} plan slots`}
+          icon={<Box size={15} />}
+        />
+        <MetricCard
+          label="Try-on views"
+          value={(stats?.total_views ?? 0).toLocaleString()}
+          sublabel="Total storefront impressions"
+          icon={<Eye size={15} />}
+        />
+        <MetricCard
+          label="Sessions this month"
+          value={(stats?.sessions_this_month ?? 0).toLocaleString()}
+          sublabel={`${sessionBreakdown.ai} AI · ${sessionBreakdown.live} Live 2D`}
+          icon={<TrendingUp size={15} />}
+        />
+        <MetricCard
+          label="Storefront embeds"
+          value={(stats?.total_embeds ?? 0).toLocaleString()}
+          sublabel="Active widget installations"
+          icon={<Sparkles size={15} />}
+        />
       </div>
 
-      {/* Bottom row: quick links */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
-        {[
-          { to: "/dashboard/products", title: "Try-on products", body: "Manage and edit your try-on catalog." },
-          { to: "/dashboard/analytics", title: "Analytics", body: "Sessions, views, conversions, recommendations." },
-          { to: "/dashboard/embed", title: "Embed & share", body: "Shopify Liquid, universal script, iframe." },
-        ].map((q) => (
-          <Link key={q.to} to={q.to} className="p-4 rounded-xl transition hover:border-[#1A1A1A]"
-            style={{ background: "#FFFFFF", border: "1px solid #E1E3E5" }}>
-            <h4 className="text-[13px] font-semibold m-0" style={{ color: "#1A1A1A" }}>{q.title}</h4>
-            <p className="text-[12px] m-0 mt-1" style={{ color: "#6B7280" }}>{q.body}</p>
-            <div className="mt-3 text-[12px] font-semibold inline-flex items-center gap-1" style={{ color: "#005BD3" }}>
-              Open <ArrowRight size={12} />
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Recent Products */}
+        <SectionCard
+          title="Recent products"
+          description="Latest items in your virtual try-on catalog."
+          className="lg:col-span-2"
+          actions={
+            <Link
+              to="/dashboard/products"
+              className="text-[12px] font-medium text-[#155EEF] hover:underline"
+            >
+              View all →
+            </Link>
+          }
+        >
+          {recentProducts.length === 0 ? (
+            <EmptyState
+              icon={<Box size={18} />}
+              title="No products yet"
+              description="Upload your first product image to enable AI Photo Try-On and Live 2D Camera tracking."
+              action={
+                <Link
+                  to="/dashboard/upload"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7]"
+                >
+                  <Upload size={14} /> Upload product
+                </Link>
+              }
+            />
+          ) : (
+            <div className="divide-y divide-[#E4E4E7] -mx-5 -my-5">
+              {recentProducts.map((p) => {
+                const cat = p.ar_customization?.ar_meta?.category || p.ar_mode || "clothing";
+                return (
+                  <div key={p.id} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#FAFAFA] transition-colors">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[13.5px] font-medium text-[#09090B] truncate">
+                          {p.product_name}
+                        </span>
+                        <StatusBadge status={p.is_public ? p.status : "hidden"} />
+                      </div>
+                      <div className="mt-0.5 text-[11.5px] text-[#71717A] capitalize">
+                        {cat}
+                        {p.ar_subtype ? ` · ${p.ar_subtype}` : ""} · {(p.views_count ?? 0).toLocaleString()} views
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Link
+                        to="/dashboard/products/$id/calibrate"
+                        params={{ id: p.id }}
+                        className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+                      >
+                        Calibrate
+                      </Link>
+                      <Link
+                        to="/dashboard/products/$id/customize"
+                        params={{ id: p.id }}
+                        className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+                      >
+                        Edit
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </Link>
-        ))}
+          )}
+        </SectionCard>
+
+        {/* Right Column: Setup Guide & Plan */}
+        <div className="space-y-5">
+          <SectionCard
+            title="Setup checklist"
+            description={`${doneCount} of ${setupSteps.length} completed`}
+          >
+            <div className="mb-4 h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#155EEF] transition-all"
+                style={{ width: `${(doneCount / setupSteps.length) * 100}%` }}
+              />
+            </div>
+            <div className="space-y-2.5">
+              {setupSteps.map((s, idx) => (
+                <Link
+                  key={s.to}
+                  to={s.to}
+                  className="flex items-start gap-3 rounded-lg border border-[#E4E4E7] p-3 hover:bg-[#FAFAFA] transition-colors"
+                >
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                      s.done
+                        ? "bg-emerald-600 text-white"
+                        : "border border-dashed border-[#A1A1AA] text-[#71717A]"
+                    }`}
+                  >
+                    {s.done ? <Check size={11} strokeWidth={3} /> : idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className={`text-[12.5px] font-medium ${s.done ? "line-through text-[#71717A]" : "text-[#09090B]"}`}>
+                      {s.title}
+                    </div>
+                    <div className="text-[11.5px] text-[#71717A] mt-0.5">{s.body}</div>
+                  </div>
+                  <ArrowRight size={14} className="mt-0.5 text-[#A1A1AA] shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Quick actions">
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/dashboard/shopify"
+                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+              >
+                <ShoppingBag size={14} className="text-[#155EEF]" /> Store setup
+              </Link>
+              <Link
+                to="/dashboard/analytics"
+                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+              >
+                <BarChart2 size={14} className="text-[#155EEF]" /> Analytics
+              </Link>
+              <Link
+                to="/dashboard/ar-lab"
+                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+              >
+                <Camera size={14} className="text-[#155EEF]" /> Try-On Lab
+              </Link>
+              <Link
+                to="/dashboard/billing"
+                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+              >
+                <Sparkles size={14} className="text-[#155EEF]" /> Plan: {plan}
+              </Link>
+            </div>
+            <div className="mt-4 pt-3 border-t border-[#E4E4E7]">
+              <div className="flex items-center justify-between text-[11.5px] text-[#71717A] mb-1.5">
+                <span>Product slots used</span>
+                <span className="font-medium text-[#09090B]">{slotsUsed} / {slotLimit}</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
+                <div className="h-full rounded-full bg-[#09090B]" style={{ width: `${pct}%` }} />
+              </div>
+            </div>
+          </SectionCard>
+        </div>
       </div>
     </DashboardShell>
   );

@@ -1,5 +1,26 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Box, BarChart2, Link as LinkIcon, CreditCard, Settings, Bell, HelpCircle, Crown, Activity, Upload, ChevronDown, BookOpen, MessageCircleQuestion, ShoppingBag, FlaskConical, ShieldCheck } from "lucide-react";
+import {
+  LayoutDashboard,
+  Box,
+  BarChart2,
+  Link as LinkIcon,
+  CreditCard,
+  Settings,
+  HelpCircle,
+  Crown,
+  Activity,
+  Upload,
+  ChevronDown,
+  BookOpen,
+  ShoppingBag,
+  FlaskConical,
+  ShieldCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Menu,
+  X,
+  LogOut,
+} from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,47 +28,56 @@ import { useAuth } from "@/lib/use-auth";
 import { AiChatbot } from "./AiChatbot";
 
 const dashboardTheme = {
-  background: "#F5F5F5",
-  "--bg": "#F5F5F5",
+  background: "#FAFAFA",
+  "--bg": "#FAFAFA",
   "--surface": "#FFFFFF",
   "--card": "#FFFFFF",
-  "--border": "#D4D4D4",
-  "--ink": "#0A0A0A",
-  "--ink-soft": "#404040",
-  "--primary": "#0A0A0A",
-  "--primary-light": "#525252",
-  "--accent": "#171717",
-  "--muted": "#6B7280",
-  "--gradient-ocean": "linear-gradient(135deg, #000000 0%, #1F1F1F 55%, #4B5563 100%)",
-  "--gradient-soft": "linear-gradient(180deg, #FFFFFF 0%, #F4F4F5 100%)",
-  "--shadow-ocean": "0 24px 55px -28px rgba(0,0,0,0.42)",
-  "--shadow-soft": "0 16px 45px -26px rgba(0,0,0,0.28)",
+  "--border": "#E4E4E7",
+  "--ink": "#09090B",
+  "--ink-soft": "#52525B",
+  "--primary": "#155EEF",
+  "--primary-light": "#60A5FA",
+  "--accent": "#155EEF",
+  "--muted": "#71717A",
 } as CSSProperties;
 
 const NAV_MAIN = [
-  { to: "/dashboard", label: "Home", icon: LayoutDashboard, exact: true },
-  { to: "/dashboard/products", label: "Try-On Products", icon: Box },
-  { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
-  { to: "/dashboard/ar-lab", label: "Try-On Lab", icon: FlaskConical },
+  { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/dashboard/products", label: "Products", icon: Box },
+  { to: "/dashboard/behaviour", label: "Try-On Sessions", icon: Activity },
   { to: "/dashboard/analytics", label: "Analytics", icon: BarChart2 },
-  { to: "/dashboard/behaviour", label: "Customers", icon: Activity },
 ] as const;
 
-const NAV_SALES = [
-  { to: "/dashboard/shopify", label: "Shopify", icon: ShoppingBag },
+const NAV_MANAGEMENT = [
+  { to: "/dashboard/ar-lab", label: "Asset & Try-On Lab", icon: FlaskConical },
+  { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
+  { to: "/dashboard/shopify", label: "Store Integration", icon: ShoppingBag },
   { to: "/dashboard/embed", label: "Embed & Share", icon: LinkIcon },
+] as const;
+
+const NAV_ACCOUNT = [
   { to: "/dashboard/billing", label: "Billing", icon: CreditCard },
   { to: "/dashboard/admin", label: "Operations", icon: ShieldCheck },
-  { to: "/dashboard/settings", label: "Profile", icon: Settings },
+  { to: "/dashboard/settings", label: "Settings", icon: Settings },
 ] as const;
 
-const ALL_NAV = [...NAV_MAIN, ...NAV_SALES];
-
 const FAQ_ITEMS = [
-  { q: "How do I add try-on to my Shopify store?", a: "Open Embed & Share, copy the Shopify Liquid snippet, and paste it into sections/main-product.liquid." },
-  { q: "Why is my product stuck on processing?", a: "Processing usually completes in 30–90 seconds. If it stays longer, re-upload the image with a clean background." },
-  { q: "Can I customize the Try-On button look?", a: "Yes — open any product, hit Edit, and use the Store button section to change color, gradient, radius, and glow." },
-  { q: "How are analytics tracked?", a: "Every try-on session, view, interaction and dwell-time is recorded automatically from the widget." },
+  {
+    q: "How do I add Easibie to my Shopify store?",
+    a: "Open Store Integration to connect via OAuth, or copy the widget snippet from Embed & Share into your product template.",
+  },
+  {
+    q: "Which image format works best for Live 2D Camera?",
+    a: "Upload a transparent PNG or WebP for Eyewear, Jewellery, and Clothing live overlays. JPG works great for AI Photo Try-On.",
+  },
+  {
+    q: "How does Furniture Try-On work?",
+    a: "Customers upload or capture a photo of their room and AI places the furniture item realistically in the scene.",
+  },
+  {
+    q: "How are analytics tracked?",
+    a: "Every try-on view, camera session, AI generation, and dwell time is recorded automatically from the storefront widget.",
+  },
 ];
 
 export function DashboardShell({ title, children }: { title: string; children: ReactNode }) {
@@ -56,217 +86,304 @@ export function DashboardShell({ title, children }: { title: string; children: R
   const [plan, setPlan] = useState<string>("free");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [storeName, setStoreName] = useState<string>("My Store");
-  const [storeMenuOpen, setStoreMenuOpen] = useState<boolean>(false);
   const [fullName, setFullName] = useState<string>("");
-
-  const [openMenu, setOpenMenu] = useState<null | "profile" | "bell" | "help">(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [openMenu, setOpenMenu] = useState<null | "profile" | "help">(null);
   const popRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("user_plans").select("plan").eq("user_id", user.id).maybeSingle().then(({ data }) => {
-      if (data?.plan) setPlan(data.plan);
-    });
-    supabase.from("profiles").select("avatar_url, business_name, store_name, full_name").eq("id", user.id).maybeSingle().then(async ({ data }: any) => {
-      const path = data?.avatar_url;
-      const name = data?.business_name || data?.store_name || data?.full_name;
-      if (name) setStoreName(name);
-      if (data?.full_name) setFullName(data.full_name);
-      if (path) {
-        const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(path, 3600);
-        setAvatarUrl(signed?.signedUrl ?? null);
-      }
-    });
+    supabase
+      .from("user_plans")
+      .select("plan")
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.plan) setPlan(data.plan);
+      });
+    supabase
+      .from("profiles")
+      .select("avatar_url, business_name, store_name, full_name")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(async ({ data }: any) => {
+        const path = data?.avatar_url;
+        const name = data?.business_name || data?.store_name || data?.full_name;
+        if (name) setStoreName(name);
+        if (data?.full_name) setFullName(data.full_name);
+        if (path) {
+          const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(path, 3600);
+          setAvatarUrl(signed?.signedUrl ?? null);
+        }
+      });
   }, [user]);
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
-      if (popRef.current && !popRef.current.contains(e.target as Node)) setOpenMenu(null);
+      if (popRef.current && !popRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
     }
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  const signOut = async () => { await supabase.auth.signOut(); window.location.href = "/"; };
-  const isActive = (to: string, exact?: boolean) => exact ? pathname === to : pathname.startsWith(to);
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  };
+
+  const isActive = (to: string, exact?: boolean) => (exact ? pathname === to : pathname.startsWith(to));
   const isPaid = plan !== "free";
   const displayName = fullName || storeName || user?.email?.split("@")[0] || "Account";
   const initial = (displayName?.[0] ?? "?").toUpperCase();
 
+  const renderNavGroup = (
+    heading: string,
+    items: ReadonlyArray<{ to: string; label: string; icon: any; exact?: boolean }>,
+    isCollapsed: boolean,
+  ) => (
+    <div className="mb-4">
+      {!isCollapsed && (
+        <div className="px-2.5 pb-1.5 text-[11px] font-medium text-[#71717A]">
+          {heading}
+        </div>
+      )}
+      <div className="space-y-0.5">
+        {items.map((n) => {
+          const active = isActive(n.to, n.exact);
+          const Icon = n.icon;
+          return (
+            <Link
+              key={n.to}
+              to={n.to}
+              title={isCollapsed ? n.label : undefined}
+              className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                active
+                  ? "bg-[#F4F4F5] text-[#09090B]"
+                  : "text-[#52525B] hover:bg-[#F4F4F5]/70 hover:text-[#09090B]"
+              } ${isCollapsed ? "justify-center px-0" : ""}`}
+            >
+              <Icon
+                size={16}
+                strokeWidth={active ? 2 : 1.75}
+                className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
+              />
+              {!isCollapsed && <span className="truncate">{n.label}</span>}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen flex dashboard-mono" style={dashboardTheme}>
-      {/* Sidebar */}
-      <aside className="hidden md:flex w-60 flex-col fixed left-0 top-0 bottom-0 z-30"
-        style={{ background: "linear-gradient(180deg,#000000 0%,#111111 52%,#242424 100%)", borderRight: "1px solid rgba(255,255,255,0.10)" }}>
-        {/* Store switcher */}
-        <div className="px-3 pt-4 pb-3 relative">
-          <button
-            onClick={() => setStoreMenuOpen((v) => !v)}
-            className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-white/5 transition"
-            style={{ color: "#E3E3E3" }}
-          >
-            <img
-              src="/easibie-icon.svg"
-              alt="Easibie"
-              className="w-7 h-7 rounded-md shrink-0"
-            />
-            <div className="min-w-0 flex-1 text-left">
-              <div className="text-[13px] font-semibold truncate">{displayName}</div>
-              <div className="text-[10px] truncate" style={{ color: "rgba(255,255,255,0.5)" }}>Easibie Studio</div>
-            </div>
-            <ChevronDown size={14} className="opacity-60" style={{ transform: storeMenuOpen ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
-          </button>
-          {storeMenuOpen && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setStoreMenuOpen(false)} />
-              <div className="absolute left-3 right-3 top-[68px] z-50 rounded-lg overflow-hidden shadow-2xl"
-                style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.18)" }}>
-                <div className="px-3 py-2.5 border-b" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-                  <div className="text-[12px] font-semibold" style={{ color: "#E0F2FE" }}>{displayName}</div>
-                  <div className="text-[10px] truncate" style={{ color: "rgba(255,255,255,0.5)" }}>{user?.email}</div>
-                </div>
-                <div className="py-1">
-                  <Link to="/dashboard/settings" onClick={() => setStoreMenuOpen(false)} className="block px-3 py-2 text-[12px] hover:bg-white/5" style={{ color: "#E0F2FE" }}>Profile settings</Link>
-                  <Link to="/dashboard/billing" onClick={() => setStoreMenuOpen(false)} className="block px-3 py-2 text-[12px] hover:bg-white/5" style={{ color: "#E0F2FE" }}>Plan & billing</Link>
-                  <Link to="/dashboard/embed" search={{ product: undefined }} onClick={() => setStoreMenuOpen(false)} className="block px-3 py-2 text-[12px] hover:bg-white/5" style={{ color: "#E0F2FE" }}>Embed & share</Link>
-                  
-                </div>
-                <div className="border-t py-1" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-                  <button
-                    onClick={async () => { setStoreMenuOpen(false); await supabase.auth.signOut(); window.location.href = "/"; }}
-                    className="w-full text-left px-3 py-2 text-[12px] hover:bg-white/5"
-                    style={{ color: "#FCA5A5" }}
-                  >
-                    Log out
-                  </button>
-                </div>
+    <div className="min-h-screen flex bg-[#FAFAFA] text-[#09090B]" style={dashboardTheme}>
+      {/* Desktop Collapsible Sidebar */}
+      <aside
+        className={`hidden md:flex flex-col fixed left-0 top-0 bottom-0 z-30 border-r border-[#E4E4E7] bg-white transition-[width] duration-200 ${
+          collapsed ? "w-16" : "w-60"
+        }`}
+      >
+        {/* Brand + Collapse Toggle */}
+        <div className={`h-14 flex items-center border-b border-[#E4E4E7] px-3 ${collapsed ? "justify-center" : "justify-between"}`}>
+          {!collapsed && (
+            <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
+              <img src="/easibie-icon.svg" alt="Easibie" className="w-7 h-7 rounded-md shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-semibold tracking-tight text-[#09090B] truncate">Easibie</div>
+                <div className="text-[10px] text-[#71717A] truncate">{storeName}</div>
               </div>
-            </>
+            </Link>
           )}
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#71717A] hover:bg-[#F4F4F5] hover:text-[#09090B] transition-colors"
+          >
+            {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+          </button>
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto px-2 pb-3">
-          <div className="space-y-0.5">
-            {NAV_MAIN.map((n) => {
-              const active = isActive(n.to, "exact" in n ? (n as any).exact : false);
-              return (
-                <Link key={n.to} to={n.to}
-                  className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] font-medium transition"
-                  style={{ background: active ? "rgba(255,255,255,0.10)" : "transparent", color: active ? "#FFFFFF" : "#C9CCD1" }}>
-                  <n.icon size={15} strokeWidth={2} /> {n.label}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="mt-4 px-2 pb-1 text-[10px] uppercase tracking-wider font-semibold" style={{ color: "#6B7280" }}>Sales channels</div>
-          <div className="space-y-0.5">
-            {NAV_SALES.map((n) => {
-              const active = isActive(n.to);
-              return (
-                <Link key={n.to} to={n.to}
-                  className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] font-medium transition"
-                  style={{ background: active ? "rgba(255,255,255,0.10)" : "transparent", color: active ? "#FFFFFF" : "#C9CCD1" }}>
-                  <n.icon size={15} strokeWidth={2} /> {n.label}
-                </Link>
-              );
-            })}
-          </div>
+        {/* Navigation */}
+        <nav className="flex-1 overflow-y-auto px-2.5 py-4">
+          {renderNavGroup("Main", NAV_MAIN, collapsed)}
+          {renderNavGroup("Management", NAV_MANAGEMENT, collapsed)}
+          {renderNavGroup("Account", NAV_ACCOUNT, collapsed)}
         </nav>
 
-        {/* Footer / plan */}
-        <div className="px-3 py-3 border-t" style={{ borderColor: "rgba(255,255,255,0.12)" }}>
-          {!isPaid && (
-            <Link to="/dashboard/billing" className="flex items-center justify-between px-2.5 py-2 rounded-md mb-2 text-[12px] font-medium transition" style={{ color: "#000", background: "#FFFFFF", border: "1px solid rgba(255,255,255,0.55)" }}>
-              <span className="flex items-center gap-2"><Crown size={13} style={{ color: "#111111" }} /> Upgrade plan</span>
-              <span style={{ color: "#000000" }}>→</span>
+        {/* Plan Footer */}
+        <div className="border-t border-[#E4E4E7] p-2.5">
+          {!isPaid && !collapsed && (
+            <Link
+              to="/dashboard/billing"
+              className="flex items-center justify-between rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 text-[12px] font-medium text-[#09090B] hover:border-[#D4D4D8] transition-colors"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Crown size={13} className="text-[#155EEF]" /> Upgrade plan
+              </span>
+              <span className="text-[#71717A]">→</span>
+            </Link>
+          )}
+          {!isPaid && collapsed && (
+            <Link
+              to="/dashboard/billing"
+              title="Upgrade plan"
+              className="flex h-9 w-full items-center justify-center rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] text-[#155EEF] hover:bg-[#F4F4F5]"
+            >
+              <Crown size={15} />
             </Link>
           )}
         </div>
       </aside>
 
-      {/* Main */}
-      <div className="flex-1 md:ml-60 flex flex-col min-h-screen">
-        {/* Top bar */}
-        <header className="px-4 sm:px-6 md:px-8 h-14 flex items-center justify-between sticky top-0 z-20"
-          style={{ background: "#FFFFFF", borderBottom: "1px solid #E1E3E5" }}>
-          <div className="flex items-center gap-2">
-            <Link to="/" className="md:hidden flex items-center gap-1.5" title="Back to home">
-              <img src="/easibie-icon.svg" alt="Easibie" className="w-6 h-6 rounded-md" />
-            </Link>
-            <h2 className="text-[15px] font-semibold" style={{ color: "#1A1A1A", letterSpacing: "-0.01em" }}>{title}</h2>
-          </div>
-          <div className="flex items-center gap-1.5 relative" ref={popRef}>
-            {/* Notifications */}
-            <button onClick={() => setOpenMenu(openMenu === "bell" ? null : "bell")} className="w-9 h-9 rounded-md grid place-items-center hover:bg-[#F1F2F4] transition relative" title="Notifications">
-              <Bell size={16} style={{ color: "#4A4A4A" }} />
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style={{ background: "#111111" }} />
-            </button>
-            {/* FAQ / Help */}
-            <button onClick={() => setOpenMenu(openMenu === "help" ? null : "help")} className="w-9 h-9 rounded-md grid place-items-center hover:bg-[#F1F2F4] transition" title="FAQ & Help">
-              <HelpCircle size={16} style={{ color: "#4A4A4A" }} />
-            </button>
-
-            {/* Profile chip with name (desktop) */}
-            <button onClick={() => setOpenMenu(openMenu === "profile" ? null : "profile")} className="ml-1 flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-[#F1F2F4] transition">
-              <span className="w-7 h-7 rounded-full overflow-hidden grid place-items-center text-[11px] font-semibold" style={{ background: "#111111", color: "#fff" }}>
-                {avatarUrl ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" /> : initial}
-              </span>
-              <span className="hidden sm:inline text-[13px] font-semibold max-w-[140px] truncate" style={{ color: "#1A1A1A" }}>{displayName}</span>
-              <ChevronDown size={13} className="hidden sm:inline" style={{ color: "#6B7280" }} />
-            </button>
-
-            {/* Popovers */}
-            {openMenu === "bell" && (
-              <div className="absolute right-0 top-12 w-80 rounded-xl overflow-hidden z-50" style={{ background: "#fff", border: "1px solid #E1E3E5", boxShadow: "0 20px 50px -20px rgba(2,132,199,0.35)" }}>
-                <div className="px-4 py-3 text-[13px] font-semibold" style={{ background: "linear-gradient(135deg,#0B1220,#0369A1)", color: "#fff" }}>Notifications</div>
-                <div className="divide-y" style={{ borderColor: "#F1F2F4" }}>
-                  <NotifItem title="Welcome to Easibie" body="Upload your first product to start tracking try-ons." />
-                  <NotifItem title="Tip: Glowing button" body="Turn on the glowing CTA in product customize for higher CTR." />
-                  <NotifItem title="Analytics live" body="Customer engagement is now being tracked in real time." />
-                </div>
-                <div className="px-4 py-2 text-center text-[11px]" style={{ color: "#6B7280", background: "#F8FAFC" }}>You're all caught up.</div>
+      {/* Mobile Navigation Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+          <div className="relative z-10 flex w-72 max-w-[82vw] flex-col bg-white border-r border-[#E4E4E7] h-full">
+            <div className="h-14 flex items-center justify-between px-4 border-b border-[#E4E4E7]">
+              <div className="flex items-center gap-2.5">
+                <img src="/easibie-icon.svg" alt="Easibie" className="w-7 h-7 rounded-md" />
+                <span className="text-[14px] font-semibold text-[#09090B]">Easibie</span>
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[#71717A] hover:bg-[#F4F4F5]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-4">
+              {renderNavGroup("Main", NAV_MAIN, false)}
+              {renderNavGroup("Management", NAV_MANAGEMENT, false)}
+              {renderNavGroup("Account", NAV_ACCOUNT, false)}
+            </nav>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-[margin] duration-200 ${collapsed ? "md:ml-16" : "md:ml-60"}`}>
+        {/* Top Navigation Bar */}
+        <header className="sticky top-0 z-20 h-14 border-b border-[#E4E4E7] bg-white/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation"
+              className="md:hidden flex h-8 w-8 items-center justify-center rounded-md border border-[#E4E4E7] text-[#52525B] hover:bg-[#F4F4F5]"
+            >
+              <Menu size={16} />
+            </button>
+            <div className="flex items-center gap-2 text-[13px] min-w-0">
+              <span className="hidden sm:inline text-[#71717A]">Dashboard</span>
+              <span className="hidden sm:inline text-[#D4D4D8]">/</span>
+              <span className="font-semibold text-[#09090B] truncate">{title}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 relative" ref={popRef}>
+            <Link
+              to="/dashboard/upload"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#1149C7] transition-colors"
+            >
+              <Upload size={13} /> New Try-On
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === "help" ? null : "help")}
+              aria-label="Help & FAQ"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#09090B] transition-colors"
+            >
+              <HelpCircle size={16} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === "profile" ? null : "profile")}
+              className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] bg-white pl-1.5 pr-2.5 py-1 hover:bg-[#FAFAFA] transition-colors"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#09090B] text-[11px] font-semibold text-white overflow-hidden">
+                {avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" /> : initial}
+              </span>
+              <span className="hidden sm:inline text-[12.5px] font-medium text-[#09090B] max-w-[130px] truncate">
+                {displayName}
+              </span>
+              <ChevronDown size={13} className="text-[#71717A]" />
+            </button>
+
+            {/* Help Popover */}
             {openMenu === "help" && (
-              <div className="absolute right-0 top-12 w-96 max-w-[92vw] rounded-xl overflow-hidden z-50" style={{ background: "#fff", border: "1px solid #E1E3E5", boxShadow: "0 20px 50px -20px rgba(2,132,199,0.35)" }}>
-                <div className="px-4 py-3 flex items-center gap-2 text-[13px] font-semibold" style={{ background: "linear-gradient(135deg,#0B1220,#0369A1)", color: "#fff" }}>
-                  <MessageCircleQuestion size={14} /> FAQ &amp; Help
+              <div className="absolute right-0 top-11 w-96 max-w-[92vw] rounded-xl border border-[#E4E4E7] bg-white shadow-lg z-50 overflow-hidden">
+                <div className="border-b border-[#E4E4E7] px-4 py-3 flex items-center justify-between">
+                  <span className="text-[13px] font-semibold text-[#09090B]">Help & Documentation</span>
+                  <span className="text-[11px] text-[#71717A]">2D & AI Try-On</span>
                 </div>
-                <div className="max-h-80 overflow-y-auto p-2">
+                <div className="max-h-72 overflow-y-auto p-2 space-y-1">
                   {FAQ_ITEMS.map((f) => (
-                    <details key={f.q} className="rounded-lg p-2 hover:bg-[#F8FAFC]">
-                      <summary className="cursor-pointer text-[12.5px] font-semibold list-none flex items-start gap-2" style={{ color: "#0B1220" }}>
-                        <BookOpen size={13} className="mt-0.5 flex-shrink-0" style={{ color: "#0EA5E9" }} /> {f.q}
+                    <details key={f.q} className="rounded-lg p-2 hover:bg-[#FAFAFA]">
+                      <summary className="cursor-pointer text-[12.5px] font-medium text-[#09090B] list-none flex items-start gap-2">
+                        <BookOpen size={13} className="mt-0.5 shrink-0 text-[#155EEF]" />
+                        {f.q}
                       </summary>
-                      <p className="mt-1.5 pl-5 text-[12px] leading-relaxed" style={{ color: "#475569" }}>{f.a}</p>
+                      <p className="mt-1.5 pl-5 text-[12px] leading-relaxed text-[#52525B] m-0">{f.a}</p>
                     </details>
                   ))}
                 </div>
-                <a href="mailto:support@easibie.app" className="block px-4 py-2.5 text-center text-[12px] font-semibold" style={{ background: "linear-gradient(135deg,#0369A1,#38BDF8)", color: "#fff" }}>Contact support</a>
+                <a
+                  href="mailto:support@easibie.app"
+                  className="block border-t border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2.5 text-center text-[12px] font-medium text-[#155EEF] hover:bg-[#F4F4F5]"
+                >
+                  Contact support →
+                </a>
               </div>
             )}
+
+            {/* Profile Popover */}
             {openMenu === "profile" && (
-              <div className="absolute right-0 top-12 w-64 rounded-xl overflow-hidden z-50" style={{ background: "#fff", border: "1px solid #E1E3E5", boxShadow: "0 20px 50px -20px rgba(2,132,199,0.35)" }}>
-                <div className="px-4 py-3 flex items-center gap-3" style={{ background: "linear-gradient(135deg,#0B1220,#0369A1)", color: "#fff" }}>
-                  <span className="w-10 h-10 rounded-full overflow-hidden grid place-items-center text-[14px] font-bold" style={{ background: "linear-gradient(135deg,#38BDF8,#0EA5E9)" }}>
-                    {avatarUrl ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" /> : initial}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-semibold truncate">{displayName}</div>
-                    <div className="text-[11px] truncate" style={{ color: "rgba(255,255,255,0.65)" }}>{user?.email}</div>
+              <div className="absolute right-0 top-11 w-64 rounded-xl border border-[#E4E4E7] bg-white shadow-lg z-50 overflow-hidden">
+                <div className="border-b border-[#E4E4E7] px-4 py-3">
+                  <div className="text-[13px] font-semibold text-[#09090B] truncate">{displayName}</div>
+                  <div className="text-[11.5px] text-[#71717A] truncate">{user?.email}</div>
+                  <div className="mt-1.5 inline-flex items-center rounded-md border border-[#E4E4E7] bg-[#FAFAFA] px-2 py-0.5 text-[10px] font-medium uppercase text-[#52525B]">
+                    {plan} plan
                   </div>
                 </div>
                 <div className="py-1">
-                  <Link to="/dashboard/billing" onClick={() => setOpenMenu(null)} className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium hover:bg-[#F8FAFC]" style={{ color: "#0B1220" }}>
-                    <span>Plan upgrade</span>
-                    {!isPaid && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: "linear-gradient(135deg,#0369A1,#38BDF8)", color: "#fff" }}>FREE</span>}
+                  <Link
+                    to="/dashboard/settings"
+                    onClick={() => setOpenMenu(null)}
+                    className="block px-4 py-2 text-[12.5px] text-[#09090B] hover:bg-[#F4F4F5]"
+                  >
+                    Account settings
                   </Link>
-                  <Link to="/dashboard/settings" onClick={() => setOpenMenu(null)} className="block px-4 py-2.5 text-[13px] font-medium hover:bg-[#F8FAFC]" style={{ color: "#0B1220" }}>
-                    Profile update
+                  <Link
+                    to="/dashboard/billing"
+                    onClick={() => setOpenMenu(null)}
+                    className="block px-4 py-2 text-[12.5px] text-[#09090B] hover:bg-[#F4F4F5]"
+                  >
+                    Billing & plans
                   </Link>
-                  <button onClick={signOut} className="w-full text-left px-4 py-2.5 text-[13px] font-medium hover:bg-[#FEF2F2]" style={{ color: "#DC2626" }}>
-                    Log out
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      setLogoutConfirm(true);
+                    }}
+                    className="flex w-full items-center gap-2 px-4 py-2 text-left text-[12.5px] text-red-600 hover:bg-red-50"
+                  >
+                    <LogOut size={13} /> Sign out
                   </button>
                 </div>
               </div>
@@ -274,35 +391,40 @@ export function DashboardShell({ title, children }: { title: string; children: R
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 md:p-8 pb-24 md:pb-8" style={{ background: "#F5F5F5" }}>
-          <div className="max-w-[1100px] mx-auto">{children}</div>
+        <main className="flex-1 p-4 sm:p-6 md:p-8">
+          <div className="max-w-[1200px] mx-auto">{children}</div>
         </main>
-
-        {/* Mobile bottom tab */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 flex justify-around z-20"
-          style={{ background: "#FFFFFF", borderTop: "1px solid #E1E3E5", paddingBottom: "calc(env(safe-area-inset-bottom) + 6px)", paddingTop: "6px" }}>
-          {ALL_NAV.slice(0, 5).map((n) => {
-            const active = isActive(n.to, "exact" in n ? (n as any).exact : false);
-            return (
-              <Link key={n.to} to={n.to} className="flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium"
-                style={{ color: active ? "#1A1A1A" : "#6B7280" }}>
-                <n.icon size={18} strokeWidth={active ? 2.4 : 2} />
-                {n.label.split(" ")[0]}
-              </Link>
-            );
-          })}
-        </nav>
       </div>
-      <AiChatbot />
-    </div>
-  );
-}
 
-function NotifItem({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="px-4 py-2.5 hover:bg-[#F8FAFC]">
-      <div className="text-[12.5px] font-semibold" style={{ color: "#0B1220" }}>{title}</div>
-      <div className="text-[11.5px] mt-0.5" style={{ color: "#64748B" }}>{body}</div>
+      {/* Logout Confirmation Dialog */}
+      {logoutConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-sm rounded-xl border border-[#E4E4E7] bg-white p-5 shadow-xl">
+            <h3 className="text-[15px] font-semibold text-[#09090B] m-0">Sign out of Easibie?</h3>
+            <p className="mt-1.5 text-[13px] text-[#71717A] m-0">
+              You will need to sign back in to manage products and view analytics.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setLogoutConfirm(false)}
+                className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={signOut}
+                className="rounded-lg bg-red-600 px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-red-700"
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <AiChatbot />
     </div>
   );
 }
