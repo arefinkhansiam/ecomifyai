@@ -190,7 +190,7 @@ function ARRouter() {
   const cust = useCustomization(product, branding);
   const custObj = (product.ar_customization || {}) as Record<string, any>;
   const meta = (custObj.ar_meta || {}) as Record<string, any>;
-  const rawCategory = meta.category || product.ar_mode;
+  const rawCategory = (product as any).ar_category || meta.category || product.ar_mode;
   const resolved = resolveCategory(rawCategory, product.ar_subtype);
   const photoMode: "fashion" | "furniture" | "makeup" =
     resolved.category === "furniture"
@@ -212,6 +212,10 @@ function ARRouter() {
         eyewear: meta.category_params,
         jewellery: meta.category_params,
         clothingAnchors: resolvedClothingAnchors,
+        assetUnit: meta.asset_unit,
+        unitScaleFactor: meta.unit_scale_factor,
+        alreadyNormalized: meta.already_normalized,
+        placementProfile: meta.placement_profile,
         status: "published" as const,
         versionNumber: meta.calibration_version || 1,
       }

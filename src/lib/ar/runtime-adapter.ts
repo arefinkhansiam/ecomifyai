@@ -1,5 +1,6 @@
 import type { AssetManifest } from "@tryonit/core";
 import { validateClothingAnchors } from "./capabilities";
+import { normalizeAssetUnits } from "./unit-normalization";
 import type {
   ArCalibrationProfile,
   ArCategory,
@@ -119,11 +120,30 @@ export function buildTryOnItManifest(product: EasibieRuntimeProduct): AssetManif
   const cal = product.calibration;
   const t = cal?.transform;
 
-  const transform = t
+  const baseScale = t?.scale ?? [1, 1, 1];
+  const explicitUnitScale =
+    cal?.unitScaleFactor && Number.isFinite(cal.unitScaleFactor) && cal.unitScaleFactor > 0
+      ? cal.unitScaleFactor
+      : cal?.assetUnit && cal.assetUnit !== "unknown" && !cal.alreadyNormalized
+        ? normalizeAssetUnits({
+            category: product.category,
+            subtype: product.subtype,
+            explicitUnit: cal.assetUnit,
+            eyewear: cal.eyewear,
+            jewellery: cal.jewellery,
+            dimensionsCm: cal.dimensionsCm,
+          }).unitScaleFactor
+        : 1;
+
+  const transform = t || explicitUnitScale !== 1
     ? {
-        position: t.position,
-        rotation: t.rotation,
-        scale: t.scale,
+        position: t?.position ?? ([0, 0, 0] as [number, number, number]),
+        rotation: t?.rotation ?? ([0, 0, 0] as [number, number, number]),
+        scale: [
+          baseScale[0] * explicitUnitScale,
+          baseScale[1] * explicitUnitScale,
+          baseScale[2] * explicitUnitScale,
+        ] as [number, number, number],
       }
     : undefined;
 

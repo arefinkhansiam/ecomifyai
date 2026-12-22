@@ -99,6 +99,8 @@ export interface ArCalibrationTransform {
   scale2d?: number;
 }
 
+export type PlacementProfile = "floor" | "surface" | "wall";
+
 export interface ArCalibrationProfile {
   id?: string;
   productId: string;
@@ -111,6 +113,10 @@ export interface ArCalibrationProfile {
   eyewear?: EyewearMeasurements;
   jewellery?: JewelleryMeasurements;
   clothingAnchors?: ClothingAnchorsNorm;
+  assetUnit?: "m" | "cm" | "mm" | "unknown";
+  unitScaleFactor?: number;
+  alreadyNormalized?: boolean;
+  placementProfile?: PlacementProfile;
   status: "draft" | "approved" | "published";
   versionNumber: number;
   updatedAt?: string;

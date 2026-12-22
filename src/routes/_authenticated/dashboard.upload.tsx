@@ -11,6 +11,8 @@ import { validateGlbBuffer } from "@/lib/ar/validation";
 import { validateClothingGlbBuffer, type ClothingRigReport } from "@/lib/ar/clothing-rig";
 import type { ProcessedImagePipelineOutput } from "@/lib/ar/image-processor";
 import { suggestInitialCalibration } from "@/lib/ar/auto-pipeline";
+import { normalizeAssetUnits } from "@/lib/ar/unit-normalization";
+import { getDefaultPlacementProfile } from "@/lib/ar/furniture-alignment";
 import type { ArCategory, ArSubtype, AssetValidationResult, ClothingAnchorsNorm } from "@/lib/ar/types";
 import { ArLivePreview } from "@/components/ArLivePreview";
 import { ColorControl } from "@/components/ColorControl";
@@ -466,16 +468,29 @@ function UploadPage() {
         !!processedPath &&
         (autoPipeline?.backgroundRemoved || autoPipeline?.analysis.hasExistingTransparency);
 
-      const dbArMode = arMode === "furniture" ? "furniture" : "fashion";
+      const unitNorm =
+        hasGlb && effectiveGlbValidation?.boundingBox?.size
+          ? normalizeAssetUnits({
+              category: arMode,
+              subtype,
+              boundingBoxSize: effectiveGlbValidation.boundingBox.size,
+              eyewear: arMode === "eyewear" ? (dimensionsPayload as any) : undefined,
+              jewellery: arMode === "jewellery" ? (dimensionsPayload as any) : undefined,
+              dimensionsCm: arMode === "furniture" ? (dimensionsPayload as any) : undefined,
+            })
+          : null;
+      const placementProfile = arMode === "furniture" ? getDefaultPlacementProfile(subtype) : undefined;
+
       setStep("Saving product...");
       markStep("Scanning", hasGlb || hasTransparent2dReady ? "done" : "active");
-      const { data: created, error: insErr } = await supabase.from("ar_products").insert({
+      const insertPayload = {
         user_id: user.id,
         product_name: name || "Untitled Product",
         original_image_url: path,
         processed_image_url: processedPath ?? path,
         glb_url: glbPath,
-        ar_mode: dbArMode,
+        ar_mode: arMode,
+        ar_category: arMode,
         ar_subtype: subtype ?? null,
         status: hasGlb || hasTransparent2dReady || !path ? "ready" : "processing",
         processing_step: hasGlb || hasTransparent2dReady ? "complete" : "image_uploaded",
@@ -514,10 +529,30 @@ function UploadPage() {
             dimensionsCm: Object.keys(dimensionsPayload).length ? dimensionsPayload : undefined,
             glbValidation: effectiveGlbValidation ?? undefined,
             clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,
+            asset_unit: unitNorm?.detectedUnit,
+            unit_scale_factor: unitNorm?.unitScaleFactor,
+            placement_profile: placementProfile,
           },
         },
-      } as any).select().single();
-      if (insErr) throw insErr;
+      };
+      let { data: created, error: insErr } = await supabase
+        .from("ar_products")
+        .insert(insertPayload as any)
+        .select()
+        .single();
+      if (insErr && /check constraint|ar_mode/i.test(insErr.message)) {
+        const retry = await supabase
+          .from("ar_products")
+          .insert({
+            ...insertPayload,
+            ar_mode: arMode === "furniture" ? "furniture" : "fashion",
+          } as any)
+          .select()
+          .single();
+        created = retry.data;
+        insErr = retry.error;
+      }
+      if (insErr || !created) throw insErr ?? new Error("Failed to create product");
       log("Product", `Created ${created.id}`);
 
       // Record initial asset version & calibration in our normalized pipeline tables

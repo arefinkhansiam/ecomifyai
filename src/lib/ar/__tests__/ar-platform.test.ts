@@ -4,6 +4,12 @@ import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { validateGlbBuffer, validateImageMetadata } from "../validation";
 import { decideCategoryExperience, validateClothingAnchors } from "../capabilities";
 import { applyClothingAdjustmentsToAnchors, buildTryOnItManifest, resolveCategory } from "../runtime-adapter";
+import { normalizeAssetUnits } from "../unit-normalization";
+import {
+  alignObjectToSurface,
+  computeFurnitureScaleFromDimensions,
+  getDefaultPlacementProfile,
+} from "../furniture-alignment";
 import { canTransitionJob, type DeviceCapabilities } from "../types";
 import { isValidShopDomain, signState, verifyState } from "@/lib/shopify-helpers.server";
 import { signWorkerPayload, verifyWorkerCallbackSignature } from "@/lib/worker-crypto.server";
@@ -665,5 +671,102 @@ describe("Clothing Mode A Live 2D Priority & Anchor Calibration", () => {
       expect(pt[1]).toBeGreaterThanOrEqual(0);
       expect(pt[1]).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe("Unit Normalization for Eyewear & Jewellery", () => {
+  it("converts meter-authored eyewear GLB (0.14 m) to millimeters (1000x) without warning", () => {
+    const res = normalizeAssetUnits({
+      category: "eyewear",
+      subtype: "sunglasses",
+      boundingBoxSize: [0.14, 0.05, 0.14],
+      eyewear: { frameWidthMm: 140 },
+    });
+    expect(res.detectedUnit).toBe("m");
+    expect(res.targetUnit).toBe("mm");
+    expect(res.unitScaleFactor).toBe(1000);
+    expect(res.normalizedExtent?.[0]).toBeCloseTo(140, 1);
+    expect(res.warnings).toHaveLength(0);
+  });
+
+  it("keeps millimeter-authored eyewear GLB (140 mm) at 1x and prevents duplicate conversion", () => {
+    const res = normalizeAssetUnits({
+      category: "eyewear",
+      boundingBoxSize: [140, 50, 145],
+    });
+    expect(res.detectedUnit).toBe("mm");
+    expect(res.unitScaleFactor).toBe(1);
+
+    const dup = normalizeAssetUnits({
+      category: "eyewear",
+      boundingBoxSize: [140, 50, 145],
+      alreadyNormalized: true,
+    });
+    expect(dup.unitScaleFactor).toBe(1);
+    expect(dup.alreadyNormalized).toBe(true);
+  });
+
+  it("normalizes meter-authored ring (0.02 m) and cm-authored watch (4.5 cm) to mm", () => {
+    const ring = normalizeAssetUnits({
+      category: "jewellery",
+      subtype: "ring",
+      boundingBoxSize: [0.02, 0.02, 0.008],
+      jewellery: { ringSizeMm: 19 },
+    });
+    expect(ring.detectedUnit).toBe("m");
+    expect(ring.unitScaleFactor).toBe(1000);
+
+    const watch = normalizeAssetUnits({
+      category: "jewellery",
+      subtype: "watch",
+      boundingBoxSize: [4.5, 4.5, 1.2],
+      jewellery: { wristWidthMm: 55 },
+    });
+    expect(watch.detectedUnit).toBe("cm");
+    expect(watch.unitScaleFactor).toBe(10);
+  });
+
+  it("applies unitScaleFactor to TryOnIt 3D manifests for glasses and rings", () => {
+    const glassesManifest = buildTryOnItManifest({
+      id: "44444444-4444-4444-8444-444444444444",
+      name: "Aviator Shades",
+      category: "eyewear",
+      subtype: "sunglasses",
+      glbUrl: "https://example.com/aviator.glb",
+      calibration: {
+        productId: "44444444-4444-4444-8444-444444444444",
+        category: "eyewear",
+        anchorType: "noseBridge",
+        transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        unitScaleFactor: 1000,
+        status: "published",
+        versionNumber: 1,
+      },
+    }) as any;
+    expect(glassesManifest.type).toBe("glasses");
+    expect(glassesManifest.transform.scale).toEqual([1000, 1000, 1000]);
+  });
+});
+
+describe("Furniture Ground-Level Alignment & Placement Profiles", () => {
+  it("shifts center-origin furniture upward so bounding-box min.y touches y = 0", () => {
+    const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, 0.8));
+    // BoxGeometry is centered at origin: y in [-0.45, +0.45]
+    const aligned = alignObjectToSurface(boxMesh);
+    expect(aligned.minY).toBeCloseTo(-0.45, 4);
+    expect(aligned.offsetY).toBeCloseTo(0.45, 4);
+    const afterBox = new THREE.Box3().setFromObject(boxMesh);
+    expect(afterBox.min.y).toBeCloseTo(0, 4);
+  });
+
+  it("computes furniture scale from merchant dimensionsCm and selects surface profile for lamps", () => {
+    const scale = computeFurnitureScaleFromDimensions([0.4, 0.45, 0.4], {
+      width: 80,
+      height: 90,
+      depth: 80,
+    });
+    expect(scale).toBeCloseTo(2, 3);
+    expect(getDefaultPlacementProfile("lamp")).toBe("surface");
+    expect(getDefaultPlacementProfile("chair")).toBe("floor");
   });
 });

@@ -14,6 +14,9 @@ import {
   validateClothingAnchors,
 } from "@/lib/ar/capabilities";
 import { buildTryOnItManifest, resolveCategory } from "@/lib/ar/runtime-adapter";
+import { getDefaultPlacementProfile } from "@/lib/ar/furniture-alignment";
+import { normalizeAssetUnits, type UnitNormalizationResult } from "@/lib/ar/unit-normalization";
+import { validateGlbBuffer } from "@/lib/ar/validation";
 import { LiveTrackingEngine } from "./LiveTrackingEngine";
 import { FurnitureModelViewer } from "./FurnitureModelViewer";
 import { ClothingLiveAREngine } from "./ClothingLiveAREngine";
@@ -71,6 +74,7 @@ export function CustomerTryOnRuntime({
   const [decision, setDecision] = useState<CategoryExperienceDecision | null>(null);
   const [forcedMode, setForcedMode] = useState<"live" | "photo" | null>(null);
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
+  const [runtimeUnitNorm, setRuntimeUnitNorm] = useState<UnitNormalizationResult | null>(null);
 
   const resolved = useMemo(
     () => resolveCategory(arMode, arSubtype),
@@ -129,6 +133,74 @@ export function CustomerTryOnRuntime({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId, resolved.category, glbUrl, usdzUrl, imageUrl, hasValidAnchors, hasRiggedGlb]);
 
+  // Inspect eyewear/jewellery GLB bounds once if unitScaleFactor was not already persisted
+  useEffect(() => {
+    if (
+      (resolved.category !== "eyewear" && resolved.category !== "jewellery") ||
+      !glbUrl ||
+      calibration?.unitScaleFactor != null
+    ) {
+      setRuntimeUnitNorm(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(glbUrl)
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((buf) => {
+        if (cancelled) return;
+        const val = validateGlbBuffer(buf, resolved.category);
+        const norm = normalizeAssetUnits({
+          category: resolved.category,
+          subtype: resolved.subtype,
+          boundingBoxSize: val.boundingBox?.size,
+          explicitUnit: calibration?.assetUnit,
+          alreadyNormalized: calibration?.alreadyNormalized,
+          eyewear: calibration?.eyewear,
+          jewellery: calibration?.jewellery,
+          dimensionsCm: dimensionsCm ?? calibration?.dimensionsCm,
+        });
+        setRuntimeUnitNorm(norm);
+      })
+      .catch(() => {
+        if (!cancelled) setRuntimeUnitNorm(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    glbUrl,
+    resolved.category,
+    resolved.subtype,
+    calibration?.unitScaleFactor,
+    calibration?.assetUnit,
+    calibration?.alreadyNormalized,
+    calibration?.eyewear,
+    calibration?.jewellery,
+    calibration?.dimensionsCm,
+    dimensionsCm,
+  ]);
+
+  const effectiveCalibration = useMemo<ArCalibrationProfile | null>(() => {
+    if (!calibration && !runtimeUnitNorm) return null;
+    if (calibration?.unitScaleFactor != null) return calibration;
+    if (!runtimeUnitNorm) return calibration ?? null;
+    return {
+      productId,
+      category: resolved.category,
+      subtype: resolved.subtype as ArSubtype | undefined,
+      anchorType: calibration?.anchorType ?? "default",
+      transform: calibration?.transform ?? { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      dimensionsCm: calibration?.dimensionsCm ?? dimensionsCm,
+      eyewear: calibration?.eyewear,
+      jewellery: calibration?.jewellery,
+      clothingAnchors: calibration?.clothingAnchors,
+      assetUnit: runtimeUnitNorm.detectedUnit,
+      unitScaleFactor: runtimeUnitNorm.unitScaleFactor,
+      status: calibration?.status ?? "published",
+      versionNumber: calibration?.versionNumber ?? 1,
+    };
+  }, [calibration, runtimeUnitNorm, productId, resolved.category, resolved.subtype, dimensionsCm]);
+
   const manifest = useMemo(
     () =>
       buildTryOnItManifest({
@@ -139,9 +211,9 @@ export function CustomerTryOnRuntime({
         imageUrl,
         glbUrl,
         usdzUrl,
-        calibration,
+        calibration: effectiveCalibration,
       }),
-    [productId, productName, resolved.category, resolved.subtype, imageUrl, glbUrl, usdzUrl, calibration],
+    [productId, productName, resolved.category, resolved.subtype, imageUrl, glbUrl, usdzUrl, effectiveCalibration],
   );
 
   if (!caps || !decision) {
@@ -196,6 +268,10 @@ export function CustomerTryOnRuntime({
           posterUrl={imageUrl}
           productName={productName}
           dimensionsCm={dimensionsCm}
+          placementProfile={
+            calibration?.placementProfile ?? getDefaultPlacementProfile(resolved.subtype)
+          }
+          scaleMultiplier={calibration?.transform?.scale?.[0] ?? 1}
           arSupported={decision.mode === "model_viewer_ar"}
           onEvent={emitEvent}
         />
@@ -248,6 +324,16 @@ export function CustomerTryOnRuntime({
             fontColor={fontColor}
             showBranding={showBranding}
             debugOverlay={debugOverlay}
+            diagnostics={
+              runtimeUnitNorm || effectiveCalibration?.unitScaleFactor
+                ? {
+                    detectedUnit: runtimeUnitNorm?.detectedUnit ?? effectiveCalibration?.assetUnit,
+                    unitScaleFactor: runtimeUnitNorm?.unitScaleFactor ?? effectiveCalibration?.unitScaleFactor,
+                    normalizedExtent: runtimeUnitNorm?.normalizedExtent,
+                    warnings: runtimeUnitNorm?.warnings,
+                  }
+                : undefined
+            }
             onEvent={emitEvent}
             onSnapshot={(url) => setSnapshotUrl(url)}
             onFallbackToPhoto={onRenderPhotoFallback ? () => setForcedMode("photo") : undefined}

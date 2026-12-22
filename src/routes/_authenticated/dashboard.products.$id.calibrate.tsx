@@ -14,7 +14,9 @@ import {
 import { resolveCategory } from "@/lib/ar/runtime-adapter";
 import { ModelEditor3D } from "@/components/ar/ModelEditor3D";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
-import type { ArCategory, ClothingAnchorsNorm } from "@/lib/ar/types";
+import type { ArCategory, ClothingAnchorsNorm, PlacementProfile } from "@/lib/ar/types";
+import { normalizeAssetUnits, type AssetUnit } from "@/lib/ar/unit-normalization";
+import { getDefaultPlacementProfile } from "@/lib/ar/furniture-alignment";
 
 const DEFAULT_CLOTHING_ANCHORS: ClothingAnchorsNorm = {
   leftShoulder: [0.28, 0.22],
@@ -75,7 +77,11 @@ function CalibrationStudioPage() {
   const [dimD, setDimD] = useState("");
   const [frameWidthMm, setFrameWidthMm] = useState("138");
   const [ringSizeMm, setRingSizeMm] = useState("18");
+  const [wristWidthMm, setWristWidthMm] = useState("60");
+  const [earringSide, setEarringSide] = useState<"both" | "left" | "right">("both");
   const [finger, setFinger] = useState<"index" | "middle" | "ring" | "pinky">("ring");
+  const [assetUnit, setAssetUnit] = useState<AssetUnit>("unknown");
+  const [placementProfile, setPlacementProfile] = useState<PlacementProfile>("floor");
   const [clothingAnchors, setClothingAnchors] = useState<ClothingAnchorsNorm>(DEFAULT_CLOTHING_ANCHORS);
   const [activeAnchorPin, setActiveAnchorPin] = useState<AnchorPinKey>("leftShoulder");
   const [modelStats, setModelStats] = useState<{
@@ -151,7 +157,19 @@ function CalibrationStudioPage() {
       if (latestCal?.category_params) {
         if (latestCal.category_params.frameWidthMm) setFrameWidthMm(String(latestCal.category_params.frameWidthMm));
         if (latestCal.category_params.ringSizeMm) setRingSizeMm(String(latestCal.category_params.ringSizeMm));
+        if (latestCal.category_params.wristWidthMm) setWristWidthMm(String(latestCal.category_params.wristWidthMm));
+        if (latestCal.category_params.earringSide) setEarringSide(latestCal.category_params.earringSide);
         if (latestCal.category_params.finger) setFinger(latestCal.category_params.finger);
+      }
+      if (metaFallback?.asset_unit) {
+        setAssetUnit(metaFallback.asset_unit);
+      } else {
+        setAssetUnit("unknown");
+      }
+      if (metaFallback?.placement_profile) {
+        setPlacementProfile(metaFallback.placement_profile);
+      } else {
+        setPlacementProfile(getDefaultPlacementProfile(p.ar_subtype));
       }
       const savedAnchors = latestCal?.category_params?.clothingAnchors ?? metaFallback?.clothingAnchors;
       if (savedAnchors && savedAnchors.leftShoulder && savedAnchors.rightShoulder && savedAnchors.leftHip && savedAnchors.rightHip) {
@@ -173,6 +191,31 @@ function CalibrationStudioPage() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, id]);
+
+  const computedUnitNorm = normalizeAssetUnits({
+    category,
+    subtype: product?.ar_subtype,
+    boundingBoxSize: modelStats?.bounds,
+    explicitUnit: assetUnit !== "unknown" ? assetUnit : undefined,
+    eyewear: category === "eyewear" && frameWidthMm ? { frameWidthMm: Number(frameWidthMm) } : undefined,
+    jewellery:
+      category === "jewellery"
+        ? {
+            ringSizeMm: ringSizeMm ? Number(ringSizeMm) : undefined,
+            wristWidthMm: wristWidthMm ? Number(wristWidthMm) : undefined,
+            earringSide,
+            finger,
+          }
+        : undefined,
+    dimensionsCm:
+      category === "furniture"
+        ? {
+            width: dimW ? Number(dimW) : undefined,
+            height: dimH ? Number(dimH) : undefined,
+            depth: dimD ? Number(dimD) : undefined,
+          }
+        : undefined,
+  });
 
   const handleSave = async (publish: boolean) => {
     setSaving(true);
@@ -198,10 +241,18 @@ function CalibrationStudioPage() {
             category === "eyewear"
               ? { frameWidthMm: Number(frameWidthMm) || 138 }
               : category === "jewellery"
-                ? { ringSizeMm: Number(ringSizeMm) || 18, finger }
+                ? {
+                    ringSizeMm: Number(ringSizeMm) || 18,
+                    wristWidthMm: Number(wristWidthMm) || 60,
+                    earringSide,
+                    finger,
+                  }
                 : category === "clothing"
                   ? { clothingAnchors }
                   : {},
+          assetUnit: computedUnitNorm.detectedUnit,
+          unitScaleFactor: computedUnitNorm.unitScaleFactor,
+          placementProfile: category === "furniture" ? placementProfile : undefined,
           publish,
         },
       });
@@ -347,9 +398,17 @@ function CalibrationStudioPage() {
                       eyewear: category === "eyewear" && frameWidthMm ? { frameWidthMm: Number(frameWidthMm) } : undefined,
                       jewellery:
                         category === "jewellery"
-                          ? { ringSizeMm: ringSizeMm ? Number(ringSizeMm) : undefined, finger }
+                          ? {
+                              ringSizeMm: ringSizeMm ? Number(ringSizeMm) : undefined,
+                              wristWidthMm: wristWidthMm ? Number(wristWidthMm) : undefined,
+                              earringSide,
+                              finger,
+                            }
                           : undefined,
                       clothingAnchors: category === "clothing" ? clothingAnchors : undefined,
+                      assetUnit: computedUnitNorm.detectedUnit,
+                      unitScaleFactor: computedUnitNorm.unitScaleFactor,
+                      placementProfile: category === "furniture" ? placementProfile : undefined,
                       status: "draft",
                       versionNumber: 1,
                     }}
@@ -598,6 +657,35 @@ function CalibrationStudioPage() {
                 </label>
               )}
 
+              {(category === "eyewear" || category === "jewellery") && glbSignedUrl && (
+                <div className="space-y-2 border-t border-[#E8EBF0] pt-3">
+                  <label className="block text-[12px] text-[#595959]">
+                    3D Model Source Unit (normalized to mm for Live AR)
+                    <select
+                      value={assetUnit}
+                      onChange={(e) => setAssetUnit(e.target.value as AssetUnit)}
+                      className="mt-1 w-full rounded-lg border border-[#E8EBF0] px-3 py-2 text-[13px] text-[#111111]"
+                    >
+                      <option value="unknown">Auto-detect ({computedUnitNorm.detectedUnit})</option>
+                      <option value="m">Meters (m → ×1000 mm)</option>
+                      <option value="cm">Centimeters (cm → ×10 mm)</option>
+                      <option value="mm">Millimeters (mm → ×1)</option>
+                    </select>
+                  </label>
+                  <p className="text-[11px] text-[#595959]">
+                    Applied unit scale: <strong className="text-[#111111]">{computedUnitNorm.unitScaleFactor}×</strong>
+                    {computedUnitNorm.normalizedExtent
+                      ? ` · Normalized extent: ${computedUnitNorm.normalizedExtent.map((n) => n.toFixed(1)).join(" × ")} mm`
+                      : ""}
+                  </p>
+                  {computedUnitNorm.warnings.map((w, i) => (
+                    <p key={i} className="text-[11px] text-amber-700 bg-amber-50 rounded-md px-2.5 py-1.5">
+                      {w}
+                    </p>
+                  ))}
+                </div>
+              )}
+
               {category === "jewellery" && (
                 <div className="grid grid-cols-2 gap-3">
                   <label className="text-[12px] text-[#595959]">
@@ -621,6 +709,27 @@ function CalibrationStudioPage() {
                       onChange={(e) => setRingSizeMm(e.target.value)}
                       className="mt-1 w-full rounded-lg border border-[#E8EBF0] px-3 py-2 text-[13px] text-[#111111]"
                     />
+                  </label>
+                  <label className="text-[12px] text-[#595959]">
+                    Wrist Width (mm)
+                    <input
+                      type="number"
+                      value={wristWidthMm}
+                      onChange={(e) => setWristWidthMm(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#E8EBF0] px-3 py-2 text-[13px] text-[#111111]"
+                    />
+                  </label>
+                  <label className="text-[12px] text-[#595959]">
+                    Earring Side
+                    <select
+                      value={earringSide}
+                      onChange={(e) => setEarringSide(e.target.value as any)}
+                      className="mt-1 w-full rounded-lg border border-[#E8EBF0] px-3 py-2 text-[13px] text-[#111111]"
+                    >
+                      <option value="both">Both Ears</option>
+                      <option value="left">Left Only</option>
+                      <option value="right">Right Only</option>
+                    </select>
                   </label>
                 </div>
               )}
@@ -703,7 +812,20 @@ function CalibrationStudioPage() {
               )}
 
               {category === "furniture" && (
-                <div className="grid grid-cols-3 gap-2">
+                <div className="space-y-3 border-t border-[#E8EBF0] pt-3">
+                  <label className="block text-[12px] text-[#595959]">
+                    Placement Profile
+                    <select
+                      value={placementProfile}
+                      onChange={(e) => setPlacementProfile(e.target.value as PlacementProfile)}
+                      className="mt-1 w-full rounded-lg border border-[#E8EBF0] px-3 py-2 text-[13px] text-[#111111]"
+                    >
+                      <option value="floor">Floor (chairs, sofas, tables, beds)</option>
+                      <option value="surface">Tabletop / Surface (lamps, decor)</option>
+                      <option value="wall">Wall (shelves, frames)</option>
+                    </select>
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
                   <label className="text-[11px] text-[#595959]">
                     Width (cm)
                     <input
@@ -731,6 +853,7 @@ function CalibrationStudioPage() {
                       className="mt-1 w-full rounded-lg border border-[#E8EBF0] px-2.5 py-1.5 text-[12px] text-[#111111]"
                     />
                   </label>
+                  </div>
                 </div>
               )}
             </div>

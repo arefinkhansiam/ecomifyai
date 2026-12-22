@@ -12,6 +12,12 @@ interface LiveTrackingEngineProps {
   fontColor?: string;
   showBranding?: boolean;
   debugOverlay?: boolean;
+  diagnostics?: {
+    detectedUnit?: string;
+    unitScaleFactor?: number;
+    normalizedExtent?: number[];
+    warnings?: string[];
+  };
   performanceMode?: "auto" | "quality" | "balanced" | "battery";
   onEvent?: (eventType: string, metadata?: Record<string, unknown>) => void;
   onSnapshot?: (dataUrl: string) => void;
@@ -27,6 +33,7 @@ export function LiveTrackingEngine({
   fontColor = "#FFFFFF",
   showBranding = true,
   debugOverlay = false,
+  diagnostics,
   performanceMode = "auto",
   onEvent,
   onSnapshot,
@@ -264,6 +271,20 @@ export function LiveTrackingEngine({
           </span>
           {debugOverlay && fps !== null && <span className="opacity-75">· {fps} FPS</span>}
         </div>
+
+        {debugOverlay && diagnostics && (
+          <div className="pointer-events-none hidden sm:flex flex-col rounded-lg bg-black/75 px-2.5 py-1.5 text-[10px] text-slate-200 backdrop-blur-md">
+            <span>
+              Type: {manifest.type} · Unit: {diagnostics.detectedUnit ?? "mm"} · Scale:{" "}
+              {diagnostics.unitScaleFactor ?? 1}×
+            </span>
+            {diagnostics.normalizedExtent && (
+              <span>
+                Extent: {diagnostics.normalizedExtent.map((n) => n.toFixed(1)).join("×")} mm
+              </span>
+            )}
+          </div>
+        )}
 
         {onClose && (
           <button

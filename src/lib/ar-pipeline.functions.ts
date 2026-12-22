@@ -34,6 +34,9 @@ const SaveCalibrationInput = z.object({
     })
     .optional(),
   categoryParams: z.record(z.string(), z.unknown()).optional(),
+  assetUnit: z.enum(["m", "cm", "mm", "unknown"]).optional(),
+  unitScaleFactor: z.number().positive().optional(),
+  placementProfile: z.enum(["floor", "surface", "wall"]).optional(),
   publish: z.boolean().optional(),
 });
 
@@ -338,29 +341,47 @@ export const saveCalibration = createServerFn({ method: "POST" })
         .eq("user_id", userId)
         .maybeSingle();
       const prevCust = ((cur as any)?.ar_customization || {}) as Record<string, unknown>;
-      await supabase
+      const prevMeta = ((prevCust as any)?.ar_meta || {}) as Record<string, unknown>;
+      const nextMeta = {
+        ...prevMeta,
+        category: data.category,
+        subtype: data.subtype,
+        calibration_id: calibration.id,
+        calibration_version: nextVer,
+        anchor_type: data.anchorType,
+        transform: data.transform,
+        dimensionsCm: data.dimensionsCm ?? {},
+        category_params: data.categoryParams ?? {},
+        ...(data.assetUnit ? { asset_unit: data.assetUnit } : {}),
+        ...(data.unitScaleFactor ? { unit_scale_factor: data.unitScaleFactor } : {}),
+        ...(data.placementProfile ? { placement_profile: data.placementProfile } : {}),
+        ...((data.categoryParams as any)?.clothingAnchors
+          ? { clothingAnchors: (data.categoryParams as any).clothingAnchors }
+          : {}),
+      };
+      const updatePayload = {
+        ar_mode: data.category,
+        ar_category: data.category,
+        ar_customization: {
+          ...prevCust,
+          ar_meta: nextMeta,
+        },
+      };
+      const { error: upErr } = await supabase
         .from("ar_products")
-        .update({
-          ar_mode: data.category === "furniture" ? "furniture" : "fashion",
-          ar_customization: {
-            ...prevCust,
-            ar_meta: {
-              category: data.category,
-              subtype: data.subtype,
-              calibration_id: calibration.id,
-              calibration_version: nextVer,
-              anchor_type: data.anchorType,
-              transform: data.transform,
-              dimensionsCm: data.dimensionsCm ?? {},
-              category_params: data.categoryParams ?? {},
-              ...((data.categoryParams as any)?.clothingAnchors
-                ? { clothingAnchors: (data.categoryParams as any).clothingAnchors }
-                : {}),
-            },
-          },
-        } as any)
+        .update(updatePayload as any)
         .eq("id", data.productId)
         .eq("user_id", userId);
+      if (upErr && /check constraint|ar_mode/i.test(upErr.message)) {
+        await supabase
+          .from("ar_products")
+          .update({
+            ...updatePayload,
+            ar_mode: data.category === "furniture" ? "furniture" : "fashion",
+          } as any)
+          .eq("id", data.productId)
+          .eq("user_id", userId);
+      }
     }
 
     return { calibration };
