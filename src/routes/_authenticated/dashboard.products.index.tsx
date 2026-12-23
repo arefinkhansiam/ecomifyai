@@ -61,7 +61,7 @@ function ProductsPage() {
   const [categoryFilter, setCategoryFilter] = useState<"all" | "eyewear" | "jewellery" | "clothing" | "furniture">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "live" | "hidden">("all");
   const [sortBy, setSortBy] = useState<"newest" | "views" | "name">("newest");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [confirmDelete, setConfirmDelete] = useState<Product | null>(null);
 
   const load = async () => {
@@ -247,10 +247,24 @@ function ProductsPage() {
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-[#E4E4E7] bg-white divide-y divide-[#E4E4E7] overflow-hidden">
-          {filtered.map((p) => (
-            <ProductRow key={p.id} p={p} onRequestDelete={() => setConfirmDelete(p)} />
-          ))}
+        <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden overflow-x-auto">
+          <table className="w-full text-left text-[12.5px]">
+            <thead className="border-b border-[#E4E4E7] bg-[#FAFAFA] text-[#71717A]">
+              <tr>
+                <th className="px-4 py-3 font-medium">Product</th>
+                <th className="px-4 py-3 font-medium">Category</th>
+                <th className="px-4 py-3 font-medium">Try-On Modes</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Views</th>
+                <th className="px-4 py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4E4E7]">
+              {filtered.map((p) => (
+                <ProductRow key={p.id} p={p} onRequestDelete={() => setConfirmDelete(p)} />
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
@@ -466,98 +480,45 @@ function ProductRow({ p, onRequestDelete }: { p: Product; onRequestDelete: () =>
   }, [user]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const viewerUrl = `${origin}/ar/${storeSlug}/${slugify(p.product_name)}-${p.id}`;
-  const { category, aiActive, liveActive, readiness } = getProductBadges(p);
-
-  const togglePublic = async () => {
-    const nextPub = !p.is_public;
-    const { error } = await supabase.from("ar_products").update({ is_public: nextPub }).eq("id", p.id);
-    if (error) toast.error(error.message);
-    else toast.success(nextPub ? "Published to storefront" : "Hidden from storefront");
-  };
-
-  const modes = aiActive ? "AI Photo Try-On" : "";
-  const views = (p.view_count ?? p.views_count ?? 0).toLocaleString();
+  const { category, aiActive, liveActive, calibrated, readiness } = getProductBadges(p);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#FAFAFA] transition-colors">
-      <div className="flex items-center gap-3.5 min-w-0">
-        <div className="w-11 h-11 rounded-full border border-[#E4E4E7] bg-[#FAFAFA] flex items-center justify-center overflow-hidden shrink-0">
-          {thumb ? (
-            <img src={thumb} alt={p.product_name} className="h-full w-full object-cover" />
-          ) : (
-            <Box size={16} className="text-[#A1A1AA]" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-[13.5px] font-semibold text-[#09090B] truncate">
-              {p.product_name}
-            </span>
-            <StatusBadge
-              status={p.is_public ? p.status : "hidden"}
-              label={p.is_public ? (p.status === "ready" ? "Live" : p.status) : "Hidden"}
-            />
+    <tr className="hover:bg-[#FAFAFA]">
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] flex items-center justify-center overflow-hidden shrink-0">
+            {thumb ? <img src={thumb} alt="" className="h-full w-full object-contain p-1" /> : <Box size={16} className="text-[#A1A1AA]" />}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#71717A]">
-            <span className="capitalize">{category}{p.ar_subtype ? ` · ${p.ar_subtype}` : ""}</span>
-            {modes && <span>· {modes}</span>}
-            <span>· {views} views</span>
-            <span className={readiness.status === "ready" ? "text-emerald-700 font-medium" : "text-amber-700 font-medium"}>
-              · {readiness.score}% ready
-            </span>
+          <div className="min-w-0">
+            <div className="font-medium text-[#09090B] truncate max-w-[200px]">{p.product_name}</div>
+            <div className="text-[11px] text-[#71717A]">{calibrated ? "Calibrated" : "Default alignment"}</div>
           </div>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-        {p.status === "ready" || p.status === "published" ? (
-          <a
-            href={viewerUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#09090B] px-3 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#27272A] transition-colors"
-          >
-            <ExternalLink size={12} /> Preview
+      </td>
+      <td className="px-4 py-3 capitalize text-[#52525B]">
+        {category}{p.ar_subtype ? ` · ${p.ar_subtype}` : ""}
+      </td>
+      <td className="px-4 py-3 text-[#52525B]">
+        {aiActive ? "AI Photo Try-On" : "None"}
+      </td>
+      <td className="px-4 py-3">
+        <StatusBadge status={p.is_public ? p.status : "hidden"} label={p.is_public ? (p.status === "ready" ? "Live" : p.status) : "Hidden"} />
+      </td>
+      <td className="px-4 py-3 tabular-nums text-[#09090B]">{(p.views_count ?? 0).toLocaleString()}</td>
+      <td className="px-4 py-3 text-right">
+        <div className="inline-flex items-center gap-1.5">
+          <a href={viewerUrl} target="_blank" rel="noreferrer" className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
+            Preview
           </a>
-        ) : (
-          <Link
-            to="/dashboard/products/$id/customize"
-            params={{ id: p.id }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#1149C7] transition-colors"
-          >
-            <Settings2 size={12} /> Configure
+          <Link to="/dashboard/products/$id/customize" params={{ id: p.id }} className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
+            Edit
           </Link>
-        )}
-        <Link
-          to="/dashboard/products/$id/customize"
-          params={{ id: p.id }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
-        >
-          <Settings2 size={12} /> Edit
-        </Link>
-        {(p.status === "ready" || p.status === "published") && (
-          <ShareDialog product={p} viewerUrl={viewerUrl} />
-        )}
-        <button
-          type="button"
-          onClick={togglePublic}
-          title={p.is_public ? "Hide from storefront" : "Show on storefront"}
-          aria-label={p.is_public ? "Hide from storefront" : "Show on storefront"}
-          className="rounded-lg border border-[#E4E4E7] bg-white p-1.5 text-[#52525B] hover:bg-[#F4F4F5] transition-colors"
-        >
-          {p.is_public ? <Eye size={13} /> : <EyeOff size={13} />}
-        </button>
-        <button
-          type="button"
-          onClick={onRequestDelete}
-          title="Delete product"
-          aria-label="Delete product"
-          className="rounded-lg border border-[#E4E4E7] bg-white p-1.5 text-red-600 hover:bg-red-50 transition-colors"
-        >
-          <Trash2 size={13} />
-        </button>
-      </div>
-    </div>
+          <button type="button" onClick={onRequestDelete} className="rounded-md border border-[#E4E4E7] p-1 text-red-600 hover:bg-red-50" title="Delete">
+            <Trash2 size={12} />
+          </button>
+        </div>
+      </td>
+    </tr>
   );
 }
 
