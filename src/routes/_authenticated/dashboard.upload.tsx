@@ -19,6 +19,12 @@ import {
   type RichSizeChart,
 } from "@/lib/commerce/clothing-sizing";
 import { SizeChartBuilder, createEmptyRichChart } from "@/components/dashboard/SizeChartBuilder";
+import { SizeChartWizardModal } from "@/components/dashboard/SizeChartWizardModal";
+import {
+  loadMerchantSizeCharts,
+  saveMerchantSizeCharts,
+  type SavedSizeChart,
+} from "@/lib/commerce/size-chart-parser";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
 import type { ArCategory, ArSubtype, ClothingAnchorsNorm } from "@/lib/ar/types";
 import { ArLivePreview } from "@/components/ArLivePreview";
@@ -170,6 +176,8 @@ function UploadPage() {
   const [isDraftStatus, setIsDraftStatus] = useState(false);
   const [enableSizeGuard, setEnableSizeGuard] = useState(true);
   const [richChart, setRichChart] = useState<RichSizeChart>(() => createEmptyRichChart("tshirt"));
+  const [sizeWizardOpen, setSizeWizardOpen] = useState(false);
+  const [savedCharts, setSavedCharts] = useState<SavedSizeChart[]>([]);
   const [aiTypeSuggestion, setAiTypeSuggestion] = useState<{
     productType: ClothingProductType;
     label: string;
@@ -269,6 +277,7 @@ function UploadPage() {
         const list = data ?? [];
         setExistingProducts(list);
         if (list.length > 0 && !testProductId) setTestProductId(list[0].id);
+        setSavedCharts(loadMerchantSizeCharts(user.id, list));
       });
   }, [user]);
 
@@ -1227,7 +1236,16 @@ function UploadPage() {
 
           {/* Category-Based Size Chart Builder */}
           <div className="mt-6 pt-6 border-t border-[#E4E4E7]">
-            <h4 className="text-ink mb-3">Size Chart &amp; Fit Configuration</h4>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 className="text-ink m-0">Size Chart &amp; Fit Configuration</h4>
+              <button
+                type="button"
+                onClick={() => setSizeWizardOpen(true)}
+                className="rounded-lg bg-[#EEF4FF] px-3 py-1.5 text-[12px] font-semibold text-[#155EEF] hover:bg-[#DBEAFE]"
+              >
+                Paste / Upload Image / Saved Library
+              </button>
+            </div>
             <SizeChartBuilder value={richChart} onChange={setRichChart} showFitConfig />
           </div>
 
@@ -1454,6 +1472,22 @@ function UploadPage() {
       )}
       </>
       )}
+      <SizeChartWizardModal
+        open={sizeWizardOpen}
+        onClose={() => setSizeWizardOpen(false)}
+        initialChart={richChart}
+        initialName={name ? `${name} Size Chart` : "Clothing Size Chart"}
+        savedCharts={savedCharts}
+        onSaveChart={(saved) => {
+          if (user) {
+            const next = [saved, ...savedCharts.filter((c) => c.id !== saved.id)];
+            setSavedCharts(next);
+            saveMerchantSizeCharts(user.id, next);
+          }
+          setRichChart(saved.chart);
+          toast.success(`Applied "${saved.name}"`);
+        }}
+      />
     </DashboardShell>
   );
 }

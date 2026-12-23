@@ -44,6 +44,7 @@ import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_auth
 import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
 import { Route as ApiPublicArEventsRouteImport } from './routes/api/public/ar-events'
 import { Route as ApiPublicArWorkerCallbackRouteImport } from './routes/api/public/ar-worker-callback'
+import { Route as ApiPublicParseSizeChartRouteImport } from './routes/api/public/parse-size-chart'
 import { Route as ApiPublicProductRecommendationsRouteImport } from './routes/api/public/product-recommendations'
 import { Route as ApiPublicReviewsRouteImport } from './routes/api/public/reviews'
 import { Route as ApiPublicTrackArSessionRouteImport } from './routes/api/public/track-ar-session'
@@ -256,6 +257,11 @@ const ApiPublicArWorkerCallbackRoute =
     path: '/api/public/ar-worker-callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicParseSizeChartRoute = ApiPublicParseSizeChartRouteImport.update({
+  id: '/api/public/parse-size-chart',
+  path: '/api/public/parse-size-chart',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicProductRecommendationsRoute =
   ApiPublicProductRecommendationsRouteImport.update({
     id: '/api/public/product-recommendations',
@@ -376,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
+  '/api/public/parse-size-chart': typeof ApiPublicParseSizeChartRoute
   '/api/public/product-recommendations': typeof ApiPublicProductRecommendationsRoute
   '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
@@ -427,6 +434,7 @@ export interface FileRoutesByTo {
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
+  '/api/public/parse-size-chart': typeof ApiPublicParseSizeChartRoute
   '/api/public/product-recommendations': typeof ApiPublicProductRecommendationsRoute
   '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
@@ -481,6 +489,7 @@ export interface FileRoutesById {
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
+  '/api/public/parse-size-chart': typeof ApiPublicParseSizeChartRoute
   '/api/public/product-recommendations': typeof ApiPublicProductRecommendationsRoute
   '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
@@ -535,6 +544,7 @@ export interface FileRouteTypes {
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
+    | '/api/public/parse-size-chart'
     | '/api/public/product-recommendations'
     | '/api/public/reviews'
     | '/api/public/track-ar-session'
@@ -586,6 +596,7 @@ export interface FileRouteTypes {
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
+    | '/api/public/parse-size-chart'
     | '/api/public/product-recommendations'
     | '/api/public/reviews'
     | '/api/public/track-ar-session'
@@ -639,6 +650,7 @@ export interface FileRouteTypes {
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
+    | '/api/public/parse-size-chart'
     | '/api/public/product-recommendations'
     | '/api/public/reviews'
     | '/api/public/track-ar-session'
@@ -674,6 +686,7 @@ export interface RootRouteChildren {
   ApiPublicArComposeRoute: typeof ApiPublicArComposeRoute
   ApiPublicArEventsRoute: typeof ApiPublicArEventsRoute
   ApiPublicArWorkerCallbackRoute: typeof ApiPublicArWorkerCallbackRoute
+  ApiPublicParseSizeChartRoute: typeof ApiPublicParseSizeChartRoute
   ApiPublicProductRecommendationsRoute: typeof ApiPublicProductRecommendationsRoute
   ApiPublicReviewsRoute: typeof ApiPublicReviewsRoute
   ApiPublicTrackArSessionRoute: typeof ApiPublicTrackArSessionRoute
@@ -936,6 +949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicArWorkerCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/parse-size-chart': {
+      id: '/api/public/parse-size-chart'
+      path: '/api/public/parse-size-chart'
+      fullPath: '/api/public/parse-size-chart'
+      preLoaderRoute: typeof ApiPublicParseSizeChartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/product-recommendations': {
       id: '/api/public/product-recommendations'
       path: '/api/public/product-recommendations'
@@ -1140,6 +1160,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicArComposeRoute: ApiPublicArComposeRoute,
   ApiPublicArEventsRoute: ApiPublicArEventsRoute,
   ApiPublicArWorkerCallbackRoute: ApiPublicArWorkerCallbackRoute,
+  ApiPublicParseSizeChartRoute: ApiPublicParseSizeChartRoute,
   ApiPublicProductRecommendationsRoute: ApiPublicProductRecommendationsRoute,
   ApiPublicReviewsRoute: ApiPublicReviewsRoute,
   ApiPublicTrackArSessionRoute: ApiPublicTrackArSessionRoute,

@@ -410,3 +410,34 @@ describe("Category-Based Clothing Sizing & Validation", () => {
     expect(validateSizeChart(chart).status).toBe("needs_attention");
   });
 });
+
+import { parseSizeChartText, createTemplateChart, STARTER_TEMPLATES } from "@/lib/commerce/size-chart-parser";
+
+describe("Size Chart Text Parser & Starter Templates", () => {
+  it("parses pipe-delimited supplier size chart text accurately", () => {
+    const raw = `Size | Chest | Shoulder | Length | Sleeve\nS | 92 | 42 | 66 | 19\nM | 98 | 44 | 69 | 20`;
+    const parsed = parseSizeChartText(raw);
+    expect(parsed.rows).toHaveLength(2);
+    expect(parsed.rows[0].size).toBe("S");
+    expect(parsed.rows[0].values.chest).toBe(92);
+    expect(parsed.rows[1].values.bodyLength).toBe(69);
+    expect(parsed.unitConfident).toBe(false);
+    expect(parsed.measurementTypeConfident).toBe(false);
+  });
+
+  it("detects explicit cm unit and garment measurement type", () => {
+    const raw = `Garment measurements (cm)\nSize\tChest\tWaist\nM\t98\t82`;
+    const parsed = parseSizeChartText(raw);
+    expect(parsed.unitConfident).toBe(true);
+    expect(parsed.detectedUnit).toBe("cm");
+    expect(parsed.measurementTypeConfident).toBe(true);
+    expect(parsed.detectedMeasurementType).toBe("garment");
+  });
+
+  it("creates empty starter templates without inventing measurements", () => {
+    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(12);
+    const tpl = createTemplateChart("jeans");
+    expect(tpl.productType).toBe("jeans");
+    expect(Object.keys(tpl.rows[0].values)).toHaveLength(0);
+  });
+});

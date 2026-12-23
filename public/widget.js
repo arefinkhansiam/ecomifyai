@@ -68,13 +68,21 @@
   window.__easibieEndSession = endSession;
 
   function render(cfg) {
-    var label = overrideLabel || cfg.button_label || "View Try-On";
-    var bg = overrideBg || cfg.button_bg_color || "#0284C7";
+    var btnCfg = (cfg.ar_customization && cfg.ar_customization.buttonConfig) || {};
+    if (btnCfg.tryonEnabled === false || btnCfg.linkEnabled === false) return;
+    var isMobile = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
+    if (isMobile && btnCfg.mobileVisible === false) return;
+    if (!isMobile && btnCfg.desktopVisible === false) return;
+
+    var label = overrideLabel || cfg.button_label || "Try On";
+    var bg = overrideBg || cfg.button_bg_color || "#155EEF";
     var fg = overrideText || cfg.button_text_color || "#FFFFFF";
-    var radius = (cfg.button_border_radius != null ? cfg.button_border_radius : 14) + "px";
+    var radius = (cfg.button_border_radius != null ? cfg.button_border_radius : 10) + "px";
     var size = cfg.button_size || "medium";
     var pad = size === "small" ? "10px 22px" : size === "large" ? "18px 40px" : "14px 32px";
     var fs = size === "small" ? "13px" : size === "large" ? "17px" : "15px";
+    var fullW = btnCfg.buttonWidth === "full";
+    var showIcon = btnCfg.iconVisible !== false;
     var glow = !!(cfg.ar_customization && cfg.ar_customization.button_glow);
     var accent = (cfg.ar_customization && cfg.ar_customization.accent_color) || bg;
     var useGradient = !!cfg.use_gradient;
@@ -84,11 +92,13 @@
 
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + fg + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>' +
-      escapeHtml(label) + '</span>';
+    var iconSvg = showIcon
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + fg + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>'
+      : "";
+    btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;">' + iconSvg + escapeHtml(label) + '</span>';
     btn.style.cssText = [
       "display:inline-flex", "align-items:center", "justify-content:center",
+      fullW ? "width:100%" : "",
       "background:" + bgCss, "color:" + fg, "padding:" + pad, "font-size:" + fs,
       "border:0", "border-radius:" + radius, "font-weight:700", "cursor:pointer",
       "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif",
