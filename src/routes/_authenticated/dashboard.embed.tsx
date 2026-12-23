@@ -360,65 +360,6 @@ function EmbedPage() {
               </pre>
             </div>
           </SectionCard>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <SectionCard title="Campaign UTM Builder">
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-[11.5px] font-medium text-[#52525B] mb-1">
-                    UTM Source (optional)
-                  </label>
-                  <input
-                    value={utmSource}
-                    onChange={(e) => setUtmSource(e.target.value)}
-                    placeholder="instagram, hangtag, newsletter"
-                    className="w-full rounded-lg border border-[#E4E4E7] px-3 py-1.5 text-[12.5px] text-[#09090B]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11.5px] font-medium text-[#52525B] mb-1">
-                    UTM Campaign (optional)
-                  </label>
-                  <input
-                    value={utmCampaign}
-                    onChange={(e) => setUtmCampaign(e.target.value)}
-                    placeholder="spring_collection"
-                    className="w-full rounded-lg border border-[#E4E4E7] px-3 py-1.5 text-[12.5px] text-[#09090B]"
-                  />
-                </div>
-                <p className="text-[11px] text-[#71717A] m-0">
-                  Updates your Direct Link and QR code automatically for campaign tracking.
-                </p>
-              </div>
-            </SectionCard>
-
-            <SectionCard title="Storefront Button Preview">
-              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 flex flex-col items-start justify-between min-h-[126px]">
-                <div className="text-[12px] text-[#71717A]">
-                  {selectedProduct?.product_name}
-                </div>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    background: selectedProduct?.button_bg_color || "#155EEF",
-                    color: selectedProduct?.button_text_color || "#FFFFFF",
-                    borderRadius: `${selectedProduct?.button_border_radius ?? 8}px`,
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold"
-                >
-                  {selectedProduct?.button_label || "View Try-On"}
-                </a>
-                <Link
-                  to="/dashboard/products"
-                  className="text-[11.5px] font-medium text-[#155EEF] hover:underline"
-                >
-                  Customize product button in Products →
-                </Link>
-              </div>
-            </SectionCard>
-          </div>
         </div>
       </div>
     </DashboardShell>
