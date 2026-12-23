@@ -411,10 +411,10 @@ function EmbedPage() {
                   {selectedProduct?.button_label || "View Try-On"}
                 </a>
                 <Link
-                  to="/dashboard/builder"
+                  to="/dashboard/products"
                   className="text-[11.5px] font-medium text-[#155EEF] hover:underline"
                 >
-                  Customize button in Experience Builder →
+                  Customize product button in Products →
                 </Link>
               </div>
             </SectionCard>

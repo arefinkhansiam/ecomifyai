@@ -75,8 +75,8 @@ function ProductIntelligencePage() {
       if ((row.product.views_count ?? 0) >= 10 && row.completions === 0) {
         list.push({
           title: `${row.product.product_name}: High views (${row.product.views_count}), 0 completions`,
-          detail: "Consider improving widget button visibility in Experience Builder.",
-          to: "/dashboard/builder",
+          detail: "Consider improving widget button visibility or sharing options.",
+          to: "/dashboard/embed",
           severity: "info",
         });
       }

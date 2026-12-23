@@ -124,12 +124,6 @@ function Dashboard() {
         actions={
           <>
             <Link
-              to="/dashboard/studio"
-              className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
-            >
-              Open Try-On Studio
-            </Link>
-            <Link
               to="/dashboard/health"
               className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
             >
@@ -365,10 +359,10 @@ function Dashboard() {
                 <BarChart2 size={14} className="text-[#155EEF]" /> Analytics
               </Link>
               <Link
-                to="/dashboard/studio"
+                to="/dashboard/products"
                 className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
               >
-                <Camera size={14} className="text-[#155EEF]" /> Try-On Studio
+                <Camera size={14} className="text-[#155EEF]" /> Products
               </Link>
               <Link
                 to="/dashboard/billing"

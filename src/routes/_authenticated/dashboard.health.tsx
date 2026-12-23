@@ -221,8 +221,8 @@ function StoreHealthPage() {
             <Camera size={18} className="text-[#155EEF] shrink-0 mt-0.5" />
             <div>
               <p className="text-[13px] text-[#09090B] m-0">{browserState.detail}</p>
-              <Link to="/dashboard/studio" className="mt-2 inline-block text-[12px] font-medium text-[#155EEF] hover:underline">
-                Open Try-On Studio →
+              <Link to="/dashboard/upload" className="mt-2 inline-block text-[12px] font-medium text-[#155EEF] hover:underline">
+                Test in New Try-On →
               </Link>
             </div>
           </div>
@@ -240,8 +240,8 @@ function StoreHealthPage() {
           <p className="text-[13px] text-[#09090B] m-0">
             {catalogHealth.ready} ready, {catalogHealth.needsAttention} needing calibration/overlay, {catalogHealth.incomplete} incomplete.
           </p>
-          <Link to="/dashboard/studio" className="mt-2 inline-block text-[12px] font-medium text-[#155EEF] hover:underline">
-            Fix in Try-On Studio →
+          <Link to="/dashboard/products" className="mt-2 inline-block text-[12px] font-medium text-[#155EEF] hover:underline">
+            Manage in Products →
           </Link>
         </SectionCard>
       </div>

@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/commerce")({
   component: CommerceConfigPage,
 });
 
-type TabId = "size_studio" | "upsells" | "widget";
+type TabId = "size_studio" | "upsells";
 
 function CommerceConfigPage() {
   const { user } = useAuth();
@@ -209,7 +209,6 @@ function CommerceConfigPage() {
             [
               ["size_studio", "Size Studio", Ruler],
               ["upsells", "Mix & Match & Upsells", Sparkles],
-              ["widget", "Storefront Widget", Palette],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -426,7 +425,7 @@ function CommerceConfigPage() {
             </div>
           </SectionCard>
         </div>
-      ) : activeTab === "upsells" ? (
+      ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <SectionCard title="Product Destination & Details">
             <div className="space-y-3">
@@ -550,28 +549,6 @@ function CommerceConfigPage() {
             </div>
           </SectionCard>
         </div>
-      ) : (
-        <SectionCard title="Storefront Experience Builder">
-          <p className="text-[13px] text-[#52525B] max-w-xl">
-            Customize how your Try-On button, popup/panel layout, brand colors, and customer upload
-            instructions appear across your storefront widget.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              to="/dashboard/builder"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1149C7]"
-            >
-              Open Visual Experience Builder <ExternalLink size={14} />
-            </Link>
-            <Link
-              to="/dashboard/embed"
-              search={{ product: selected.id }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-4 py-2 text-[13px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
-            >
-              Get Embed Code &amp; QR
-            </Link>
-          </div>
-        </SectionCard>
       )}
     </DashboardShell>
   );
