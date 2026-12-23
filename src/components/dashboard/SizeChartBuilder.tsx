@@ -497,19 +497,25 @@ export function SizeChartBuilder({ value, onChange, showFitConfig = true }: Prop
         </div>
       </div>
 
-      {/* Measurement Instructions Guide */}
-      <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">
-          How to measure ({CLOTHING_TYPE_SPECS[value.productType].label})
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px] text-[#52525B]">
+      {/* Measurement Instructions Guide (collapsible to keep Size Studio clean) */}
+      <details className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5 group">
+        <summary className="cursor-pointer list-none flex items-center justify-between text-[11.5px] font-semibold uppercase tracking-wider text-[#71717A]">
+          <span>How to measure ({CLOTHING_TYPE_SPECS[value.productType].label})</span>
+          <span className="text-[11px] font-medium normal-case text-[#155EEF] group-open:hidden">
+            Show guide
+          </span>
+          <span className="text-[11px] font-medium normal-case text-[#71717A] hidden group-open:inline">
+            Hide guide
+          </span>
+        </summary>
+        <div className="mt-2.5 pt-2.5 border-t border-[#E4E4E7] grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px] text-[#52525B]">
           {fields.map((f) => (
             <div key={f.key}>
               <strong className="text-[#09090B]">{f.label}:</strong> {f.instruction}
             </div>
           ))}
         </div>
-      </div>
+      </details>
 
       {/* Fit Configuration */}
       {showFitConfig && (

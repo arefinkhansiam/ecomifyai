@@ -737,8 +737,8 @@ function CommerceSizingPage() {
 
       {/* TAB 2: SIZE STUDIO (Edit product chart, units, fields, Smart Size preview) */}
       {activeTab === "studio" && (
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.85fr] gap-5">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
+          <div className="min-w-0 space-y-4">
             <SectionCard
               title="Size Studio"
               description="Review measurements, manage units, and preview customer Smart Size & Size Guard."
@@ -746,7 +746,7 @@ function CommerceSizingPage() {
                 <select
                   value={selectedId}
                   onChange={(e) => setSelectedId(e.target.value)}
-                  className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12px] font-medium max-w-[220px]"
+                  className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12px] font-medium max-w-[240px]"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>{p.product_name}</option>
@@ -844,61 +844,67 @@ function CommerceSizingPage() {
           </div>
 
           {/* Live Smart Size & Size Guard Customer Preview */}
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4 xl:sticky xl:top-6">
             <SectionCard
               title="Customer Sizing Preview"
               description="Test how Smart Size & Size Guard behave using this chart."
             >
-              <div className="space-y-3 text-[12.5px]">
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="text-[11px] text-[#71717A]">Height (cm)</label>
+              <div className="space-y-3.5 text-[12.5px]">
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="min-w-0">
+                    <label className="block text-[11px] font-medium text-[#71717A] whitespace-nowrap">
+                      Height (cm)
+                    </label>
                     <input
                       type="number"
                       value={testHeight}
                       onChange={(e) => setTestHeight(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5"
+                      className="mt-1 w-full min-w-0 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[12.5px] tabular-nums"
                     />
                   </div>
-                  <div>
-                    <label className="text-[11px] text-[#71717A]">Chest (cm)</label>
+                  <div className="min-w-0">
+                    <label className="block text-[11px] font-medium text-[#71717A] whitespace-nowrap">
+                      Chest (cm)
+                    </label>
                     <input
                       type="number"
                       value={testChest}
                       onChange={(e) => setTestChest(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5"
+                      className="mt-1 w-full min-w-0 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[12.5px] tabular-nums"
                     />
                   </div>
-                  <div>
-                    <label className="text-[11px] text-[#71717A]">Waist (cm)</label>
+                  <div className="min-w-0">
+                    <label className="block text-[11px] font-medium text-[#71717A] whitespace-nowrap">
+                      Waist (cm)
+                    </label>
                     <input
                       type="number"
                       value={testWaist}
                       onChange={(e) => setTestWaist(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5"
+                      className="mt-1 w-full min-w-0 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[12.5px] tabular-nums"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[11px] text-[#71717A]">Preferred Fit</label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="min-w-0">
+                    <label className="block text-[11px] font-medium text-[#71717A]">Preferred Fit</label>
                     <select
                       value={testFit}
                       onChange={(e) => setTestFit(e.target.value as FitPreference)}
-                      className="mt-1 w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 bg-white"
+                      className="mt-1 w-full min-w-0 rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 bg-white text-[12.5px]"
                     >
                       <option value="slim">Slim</option>
                       <option value="regular">Regular</option>
                       <option value="oversized">Oversized</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="text-[11px] text-[#71717A]">Test Size Guard</label>
+                  <div className="min-w-0">
+                    <label className="block text-[11px] font-medium text-[#71717A]">Test Size Guard</label>
                     <select
                       value={testSelectedSize}
                       onChange={(e) => setTestSelectedSize(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 bg-white"
+                      className="mt-1 w-full min-w-0 rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 bg-white text-[12.5px]"
                     >
                       {richChart.rows.map((r) => (
                         <option key={r.id} value={r.size}>{r.size}</option>
