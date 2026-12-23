@@ -3,6 +3,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
+import { BeforeAfterCompare } from "@/components/tryon/BeforeAfterCompare";
+import { ShareCardModal } from "@/components/tryon/ShareCardModal";
+import { CustomerCommercePanel } from "@/components/tryon/CustomerCommercePanel";
+import type { ProductSizeChart } from "@/lib/commerce/smart-size";
+import { validateSafeProductUrl } from "@/lib/commerce/upsell";
 import { resolveCategory } from "@/lib/ar/runtime-adapter";
 import { z } from "zod";
 
@@ -265,6 +270,25 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
   const [feedback, setFeedback] = useState<null | "liked" | "disliked">(null);
   const [related, setRelated] = useState<Array<{ id: string; name: string; imageUrl: string | null }>>([]);
   const [savedWishlist, setSavedWishlist] = useState(false);
+  const [environmentStyle, setEnvironmentStyle] = useState<"" | "modern" | "minimalist" | "luxury" | "scandinavian" | "contemporary">("");
+  const [commerceOpen, setCommerceOpen] = useState(false);
+  const [commerceTab, setCommerceTab] = useState<"size" | "mix_match" | "reviews">("size");
+  const [shareCardOpen, setShareCardOpen] = useState(false);
+
+  const commerceCfg = ((product.ar_customization as any)?.commerce || {}) as {
+    destinationUrl?: string | null;
+    sizeGuardEnabled?: boolean;
+    sizeChart?: ProductSizeChart | null;
+  };
+  const safeDestUrl = validateSafeProductUrl(commerceCfg.destinationUrl);
+  const resolvedCategory = resolveCategory(
+    (product as any).ar_category || (product.ar_customization as any)?.ar_meta?.category || product.ar_mode,
+    product.ar_subtype
+  ).category;
+  const openCommerce = (tab: "size" | "mix_match" | "reviews") => {
+    setCommerceTab(tab);
+    setCommerceOpen(true);
+  };
 
   const logEvent = (eventType: string, metadata?: any) => {
     fetch("/api/public/tryon-event", {
@@ -365,7 +389,13 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
       const r = await fetch("/api/public/ar-compose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: product.id, captureBase64: dataUrl, mode, subtype }),
+        body: JSON.stringify({
+          productId: product.id,
+          captureBase64: dataUrl,
+          mode,
+          subtype,
+          environmentStyle: environmentStyle || undefined,
+        }),
         signal: ctrl.signal,
       });
       const j = await r.json().catch(() => ({}));
@@ -656,11 +686,13 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: cust.pageBg, color: cust.fontColor, fontFamily: `'${cust.fontFamily}', system-ui, sans-serif` }}>
       {phase === "result" && resultUrl ? (
-        <img
-          src={compareOriginal && originalPhotoUrl ? originalPhotoUrl : resultUrl}
-          alt={compareOriginal ? "Original photo" : "Try-on result"}
-          className="absolute inset-0 w-full h-full object-contain bg-black transition-opacity duration-300"
-        />
+        <div className="absolute inset-0 pb-40 bg-black">
+          <BeforeAfterCompare
+            beforeUrl={originalPhotoUrl || resultUrl}
+            afterUrl={resultUrl}
+            productName={product.product_name || "Product"}
+          />
+        </div>
       ) : (
         <video ref={videoRef} playsInline autoPlay muted className="absolute inset-0 w-full h-full object-cover" style={{ transform: facing === "user" ? "scaleX(-1)" : undefined }} />
       )}
@@ -731,7 +763,52 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
 
       {/* Bottom controls */}
       {phase === "ready" && (
-        <div className="absolute left-0 right-0 z-30 flex flex-col items-center gap-3" style={{ bottom: "calc(env(safe-area-inset-bottom) + 18px)" }}>
+        <div className="absolute left-0 right-0 z-30 flex flex-col items-center gap-2.5 px-3" style={{ bottom: "calc(env(safe-area-inset-bottom) + 18px)" }}>
+          <div className="flex items-center justify-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => openCommerce("size")}
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold"
+              style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}
+            >
+              Smart Size
+            </button>
+            <button
+              type="button"
+              onClick={() => openCommerce("mix_match")}
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold"
+              style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}
+            >
+              Mix &amp; Match
+            </button>
+            <button
+              type="button"
+              onClick={() => openCommerce("reviews")}
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold"
+              style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}
+            >
+              Reviews
+            </button>
+          </div>
+          {mode === "furniture" && (
+            <div className="flex items-center justify-center gap-1.5 flex-wrap max-w-md">
+              {(["", "modern", "minimalist", "luxury", "scandinavian", "contemporary"] as const).map((styleOpt) => (
+                <button
+                  key={styleOpt || "original"}
+                  type="button"
+                  onClick={() => setEnvironmentStyle(styleOpt)}
+                  className="px-2.5 py-1 rounded-full text-[10px] font-semibold capitalize transition"
+                  style={{
+                    background: environmentStyle === styleOpt ? cust.accent : cust.overlay,
+                    color: environmentStyle === styleOpt ? "#fff" : cust.fontColor,
+                    backdropFilter: "blur(10px)",
+                  }}
+                >
+                  {styleOpt ? `${styleOpt} room` : "Original room"}
+                </button>
+              ))}
+            </div>
+          )}
           <label className="px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
             style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
             Upload your photo (JPG, PNG, WebP · max 10 MB)
@@ -810,20 +887,71 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
           )}
 
           <div className="flex items-center justify-center gap-2 flex-wrap">
-            <button onClick={retake} className="px-4 py-2.5 rounded-full font-semibold text-sm" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
+            <button onClick={retake} className="px-3.5 py-2 rounded-full font-semibold text-xs" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
               Retake
             </button>
-            <button onClick={download} className="px-4 py-2.5 rounded-full font-semibold text-sm inline-flex items-center gap-2" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
+            <button onClick={download} className="px-3.5 py-2 rounded-full font-semibold text-xs inline-flex items-center gap-1.5" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
               Download
             </button>
+            <button onClick={() => setShareCardOpen(true)} className="px-3.5 py-2 rounded-full font-semibold text-xs inline-flex items-center gap-1.5" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
+              Share Card
+            </button>
+            <button onClick={() => openCommerce("size")} className="px-3.5 py-2 rounded-full font-semibold text-xs" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
+              Smart Size
+            </button>
+            <button onClick={() => openCommerce("mix_match")} className="px-3.5 py-2 rounded-full font-semibold text-xs" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
+              Mix &amp; Match
+            </button>
+            <button onClick={() => openCommerce("reviews")} className="px-3.5 py-2 rounded-full font-semibold text-xs" style={{ background: cust.overlay, color: cust.fontColor, backdropFilter: "blur(10px)" }}>
+              Reviews
+            </button>
+            {safeDestUrl && (
+              <a
+                href={safeDestUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => logEvent("product_link_click", { destinationUrl: safeDestUrl })}
+                className="px-4 py-2 rounded-full font-semibold text-xs inline-flex items-center gap-1.5"
+                style={{ background: cust.accent, color: "#fff", borderRadius: cust.btnRadius }}
+              >
+                Shop Product
+              </a>
+            )}
             {feedback !== "liked" && (
-              <button onClick={share} className="px-5 py-2.5 rounded-full font-semibold text-sm inline-flex items-center gap-2" style={{ background: cust.accent, color: "#fff", borderRadius: cust.btnRadius, boxShadow: `0 12px 28px -8px ${cust.accent}88` }}>
+              <button onClick={share} className="px-4 py-2 rounded-full font-semibold text-xs inline-flex items-center gap-1.5" style={{ background: cust.accent, color: "#fff", borderRadius: cust.btnRadius, boxShadow: `0 12px 28px -8px ${cust.accent}88` }}>
                 Share
               </button>
             )}
           </div>
         </div>
       )}
+
+      {resultUrl && (
+        <ShareCardModal
+          open={shareCardOpen}
+          onClose={() => setShareCardOpen(false)}
+          resultUrl={resultUrl}
+          beforeUrl={originalPhotoUrl}
+          productName={product.product_name || "Product"}
+          storeName={branding?.store_name || null}
+          shareUrl={typeof window !== "undefined" ? window.location.href : ""}
+          onCardCreated={(template) => logEvent("share_card_created", { template })}
+        />
+      )}
+
+      <CustomerCommercePanel
+        open={commerceOpen}
+        initialTab={commerceTab}
+        onClose={() => setCommerceOpen(false)}
+        productId={product.id}
+        productName={product.product_name || "Product"}
+        category={resolvedCategory}
+        sizeChart={commerceCfg.sizeChart || null}
+        sizeGuardEnabled={commerceCfg.sizeGuardEnabled !== false}
+        destinationUrl={safeDestUrl}
+        tryOnResultUrl={resultUrl}
+        onLogEvent={(eventType, metadata) => logEvent(eventType, metadata)}
+      />
 
       {(phase === "denied" || phase === "unsupported") && (
         <div className="absolute inset-0 z-40 grid place-items-center p-6 text-center" style={{ background: "rgba(11,18,32,0.95)" }}>

@@ -328,3 +328,63 @@ export const analyzeProductWithGemini = createServerFn({ method: "POST" })
     }
   });
 
+const ModelVisInput = z.object({
+  productId: z.string().uuid(),
+  style: z.enum(["studio_editorial", "lifestyle_portrait", "minimalist_room", "ecommerce_lookbook"]),
+  pose: z.string().min(2).max(120),
+});
+
+export const generateModelVisualization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => ModelVisInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: product } = await supabase
+      .from("ar_products")
+      .select("id, user_id, product_name, ar_mode, ar_subtype, processed_image_url, original_image_url")
+      .eq("id", data.productId)
+      .maybeSingle();
+
+    if (!product || product.user_id !== userId) {
+      throw new Error("Product not found");
+    }
+
+    const srcPath = (product as any).processed_image_url || (product as any).original_image_url;
+    if (!srcPath) {
+      return { ok: false as const, reason: "Upload a product image first." };
+    }
+
+    try {
+      const refDataUrl = await storagePathToDataUrl(supabase, srcPath);
+      const styleMap: Record<string, string> = {
+        studio_editorial: "high-fashion clean studio editorial portrait with soft diffused key lighting",
+        lifestyle_portrait: "natural daylight lifestyle photograph in an authentic modern setting",
+        minimalist_room: "bright architectural minimalist interior room with natural shadows",
+        ecommerce_lookbook: "clean commercial e-commerce lookbook photography on neutral backdrop",
+      };
+      const prompt = `Create a photorealistic product visualization featuring this exact product ("${product.product_name}", category ${(product as any).ar_mode || "product"}). Scene style: ${styleMap[data.style]}. Pose / framing: ${data.pose}. Preserve the product's exact color, shape, texture, and design details accurately. Do not add text or watermarks.`;
+      const { mime, bytes } = await callGeminiHero([refDataUrl], prompt);
+      const ext = mime === "image/jpeg" ? "jpg" : "png";
+      const outPath = `${userId}/${data.productId}/model-vis-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("product-images")
+        .upload(outPath, bytes, { contentType: mime });
+      if (upErr) throw upErr;
+
+      const { data: signed } = await supabase.storage
+        .from("product-images")
+        .createSignedUrl(outPath, 3600);
+
+      return {
+        ok: true as const,
+        storagePath: outPath,
+        imageUrl: signed?.signedUrl ?? null,
+      };
+    } catch (err: any) {
+      return {
+        ok: false as const,
+        reason: String(err?.message ?? err ?? "AI visualization failed"),
+      };
+    }
+  });
+

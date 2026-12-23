@@ -22,6 +22,14 @@ import {
   LogOut,
   Wand2,
   HeartPulse,
+  Sparkles,
+  Images,
+  Palette,
+  PlayCircle,
+  LineChart,
+  TestTube2,
+  Ruler,
+  Star,
 } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -43,19 +51,33 @@ const dashboardTheme = {
   "--muted": "#71717A",
 } as CSSProperties;
 
-const NAV_MAIN = [
+const NAV_WORKSPACE = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/dashboard/studio", label: "Try-On Studio", icon: Wand2 },
+  { to: "/dashboard/studio", label: "Studio", icon: Wand2 },
   { to: "/dashboard/products", label: "Products", icon: Box },
-  { to: "/dashboard/behaviour", label: "Try-On Sessions", icon: Activity },
+  { to: "/dashboard/playground", label: "Try-On Playground", icon: PlayCircle },
+] as const;
+
+const NAV_CREATE = [
+  { to: "/dashboard/assets", label: "Asset Studio", icon: Upload },
+  { to: "/dashboard/model-lab", label: "AI Model Lab", icon: Sparkles },
+  { to: "/dashboard/builder", label: "Experience Builder", icon: Palette },
+  { to: "/dashboard/ar-lab", label: "2D Camera Lab", icon: FlaskConical },
+] as const;
+
+const NAV_INSIGHTS = [
+  { to: "/dashboard/intelligence", label: "Product Intelligence", icon: LineChart },
   { to: "/dashboard/analytics", label: "Analytics", icon: BarChart2 },
+  { to: "/dashboard/behaviour", label: "Try-On Sessions", icon: Activity },
+  { to: "/dashboard/experiments", label: "Experiment Lab", icon: TestTube2 },
+  { to: "/dashboard/gallery", label: "Try-On Gallery", icon: Images },
+  { to: "/dashboard/reviews", label: "Reviews", icon: Star },
 ] as const;
 
 const NAV_MANAGEMENT = [
-  { to: "/dashboard/ar-lab", label: "Asset & Try-On Lab", icon: FlaskConical },
-  { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
-  { to: "/dashboard/shopify", label: "Store Integration", icon: ShoppingBag },
+  { to: "/dashboard/commerce", label: "Commerce & Sizing", icon: Ruler },
   { to: "/dashboard/health", label: "Store Health", icon: HeartPulse },
+  { to: "/dashboard/shopify", label: "Store Integration", icon: ShoppingBag },
   { to: "/dashboard/embed", label: "Embed & Share", icon: LinkIcon },
 ] as const;
 
@@ -218,7 +240,9 @@ export function DashboardShell({ title, children }: { title: string; children: R
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-2.5 py-4">
-          {renderNavGroup("Main", NAV_MAIN, collapsed)}
+          {renderNavGroup("Workspace", NAV_WORKSPACE, collapsed)}
+          {renderNavGroup("Create", NAV_CREATE, collapsed)}
+          {renderNavGroup("Insights", NAV_INSIGHTS, collapsed)}
           {renderNavGroup("Management", NAV_MANAGEMENT, collapsed)}
           {renderNavGroup("Account", NAV_ACCOUNT, collapsed)}
         </nav>
@@ -268,7 +292,9 @@ export function DashboardShell({ title, children }: { title: string; children: R
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-4">
-              {renderNavGroup("Main", NAV_MAIN, false)}
+              {renderNavGroup("Workspace", NAV_WORKSPACE, false)}
+              {renderNavGroup("Create", NAV_CREATE, false)}
+              {renderNavGroup("Insights", NAV_INSIGHTS, false)}
               {renderNavGroup("Management", NAV_MANAGEMENT, false)}
               {renderNavGroup("Account", NAV_ACCOUNT, false)}
             </nav>

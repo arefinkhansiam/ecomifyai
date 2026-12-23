@@ -314,3 +314,55 @@ describe("Smart Product Readiness System", () => {
     expect(rep.liveStatus).toBe("not_applicable");
   });
 });
+
+import { recommendSmartSize, evaluateSizeGuard } from "@/lib/commerce/smart-size";
+import { validateSafeProductUrl, scoreComplementaryMatch } from "@/lib/commerce/upsell";
+
+describe("Smart Size, Size Guard & Same-Vendor Upsell Helpers", () => {
+  it("recommends size from measurements and flags low confidence when only height/weight provided", () => {
+    const chart = {
+      system: "XS-XXL" as const,
+      unit: "cm" as const,
+      rows: [
+        { size: "S", chestCm: [86, 93] as [number, number], waistCm: [71, 78] as [number, number] },
+        { size: "M", chestCm: [94, 101] as [number, number], waistCm: [79, 86] as [number, number] },
+        { size: "L", chestCm: [102, 109] as [number, number], waistCm: [87, 94] as [number, number] },
+      ],
+    };
+    const exact = recommendSmartSize({ heightCm: 175, chestCm: 97, waistCm: 82, preferredFit: "regular" }, chart);
+    expect(exact?.recommendedSize).toBe("M");
+    expect(exact?.confidence).not.toBe("low");
+
+    const coarse = recommendSmartSize({ heightCm: 175, weightKg: 70, preferredFit: "regular" }, chart);
+    expect(coarse?.confidence).toBe("low");
+  });
+
+  it("warns via Size Guard when selected size differs from measurements", () => {
+    const chart = {
+      system: "XS-XXL" as const,
+      unit: "cm" as const,
+      rows: [
+        { size: "S", chestCm: [86, 93] as [number, number], waistCm: [71, 78] as [number, number] },
+        { size: "M", chestCm: [94, 101] as [number, number], waistCm: [79, 86] as [number, number] },
+        { size: "L", chestCm: [102, 109] as [number, number], waistCm: [87, 94] as [number, number] },
+      ],
+    };
+    const guard = evaluateSizeGuard("S", { chestCm: 105, waistCm: 90, preferredFit: "regular" }, chart);
+    expect(guard.status).toBe("warning");
+    expect(guard.suggestedSize).toBe("L");
+    expect(guard.warnings.length).toBeGreaterThan(0);
+  });
+
+  it("validates safe product URLs and blocks javascript:/data: schemes", () => {
+    expect(validateSafeProductUrl("https://shop.example.com/products/jacket")).toBe("https://shop.example.com/products/jacket");
+    expect(validateSafeProductUrl("javascript:alert(1)")).toBeNull();
+    expect(validateSafeProductUrl("data:text/html,<script>")).toBeNull();
+  });
+
+  it("scores complementary categories higher for Mix & Match upsells", () => {
+    const src = { ar_mode: "clothing", ar_subtype: "top" };
+    const eyewearScore = scoreComplementaryMatch(src, { id: "c1", ar_mode: "eyewear", ar_subtype: "sunglasses" });
+    const sameCategoryScore = scoreComplementaryMatch(src, { id: "c2", ar_mode: "clothing", ar_subtype: "top" });
+    expect(eyewearScore).toBeGreaterThan(sameCategoryScore);
+  });
+});

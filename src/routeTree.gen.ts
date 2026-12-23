@@ -25,11 +25,20 @@ import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
 import { Route as AuthenticatedDashboardArLabRouteImport } from './routes/_authenticated/dashboard.ar-lab'
+import { Route as AuthenticatedDashboardAssetsRouteImport } from './routes/_authenticated/dashboard.assets'
 import { Route as AuthenticatedDashboardBehaviourRouteImport } from './routes/_authenticated/dashboard.behaviour'
 import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard.billing'
+import { Route as AuthenticatedDashboardBuilderRouteImport } from './routes/_authenticated/dashboard.builder'
+import { Route as AuthenticatedDashboardCommerceRouteImport } from './routes/_authenticated/dashboard.commerce'
 import { Route as AuthenticatedDashboardEmbedRouteImport } from './routes/_authenticated/dashboard.embed'
+import { Route as AuthenticatedDashboardExperimentsRouteImport } from './routes/_authenticated/dashboard.experiments'
+import { Route as AuthenticatedDashboardGalleryRouteImport } from './routes/_authenticated/dashboard.gallery'
 import { Route as AuthenticatedDashboardHealthRouteImport } from './routes/_authenticated/dashboard.health'
+import { Route as AuthenticatedDashboardIntelligenceRouteImport } from './routes/_authenticated/dashboard.intelligence'
+import { Route as AuthenticatedDashboardModelLabRouteImport } from './routes/_authenticated/dashboard.model-lab'
+import { Route as AuthenticatedDashboardPlaygroundRouteImport } from './routes/_authenticated/dashboard.playground'
 import { Route as AuthenticatedDashboardProductsRouteImport } from './routes/_authenticated/dashboard.products'
+import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_authenticated/dashboard.reviews'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardShopifyRouteImport } from './routes/_authenticated/dashboard.shopify'
 import { Route as AuthenticatedDashboardStudioRouteImport } from './routes/_authenticated/dashboard.studio'
@@ -37,6 +46,8 @@ import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_auth
 import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
 import { Route as ApiPublicArEventsRouteImport } from './routes/api/public/ar-events'
 import { Route as ApiPublicArWorkerCallbackRouteImport } from './routes/api/public/ar-worker-callback'
+import { Route as ApiPublicProductRecommendationsRouteImport } from './routes/api/public/product-recommendations'
+import { Route as ApiPublicReviewsRouteImport } from './routes/api/public/reviews'
 import { Route as ApiPublicTrackArSessionRouteImport } from './routes/api/public/track-ar-session'
 import { Route as ApiPublicTryonDemoRouteImport } from './routes/api/public/tryon-demo'
 import { Route as ApiPublicTryonEventRouteImport } from './routes/api/public/tryon-event'
@@ -135,6 +146,12 @@ const AuthenticatedDashboardArLabRoute =
     path: '/dashboard/ar-lab',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardAssetsRoute =
+  AuthenticatedDashboardAssetsRouteImport.update({
+    id: '/dashboard/assets',
+    path: '/dashboard/assets',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardBehaviourRoute =
   AuthenticatedDashboardBehaviourRouteImport.update({
     id: '/dashboard/behaviour',
@@ -147,10 +164,34 @@ const AuthenticatedDashboardBillingRoute =
     path: '/dashboard/billing',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardBuilderRoute =
+  AuthenticatedDashboardBuilderRouteImport.update({
+    id: '/dashboard/builder',
+    path: '/dashboard/builder',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardCommerceRoute =
+  AuthenticatedDashboardCommerceRouteImport.update({
+    id: '/dashboard/commerce',
+    path: '/dashboard/commerce',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardEmbedRoute =
   AuthenticatedDashboardEmbedRouteImport.update({
     id: '/dashboard/embed',
     path: '/dashboard/embed',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardExperimentsRoute =
+  AuthenticatedDashboardExperimentsRouteImport.update({
+    id: '/dashboard/experiments',
+    path: '/dashboard/experiments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardGalleryRoute =
+  AuthenticatedDashboardGalleryRouteImport.update({
+    id: '/dashboard/gallery',
+    path: '/dashboard/gallery',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardHealthRoute =
@@ -159,10 +200,34 @@ const AuthenticatedDashboardHealthRoute =
     path: '/dashboard/health',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardIntelligenceRoute =
+  AuthenticatedDashboardIntelligenceRouteImport.update({
+    id: '/dashboard/intelligence',
+    path: '/dashboard/intelligence',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardModelLabRoute =
+  AuthenticatedDashboardModelLabRouteImport.update({
+    id: '/dashboard/model-lab',
+    path: '/dashboard/model-lab',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardPlaygroundRoute =
+  AuthenticatedDashboardPlaygroundRouteImport.update({
+    id: '/dashboard/playground',
+    path: '/dashboard/playground',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardProductsRoute =
   AuthenticatedDashboardProductsRouteImport.update({
     id: '/dashboard/products',
     path: '/dashboard/products',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardReviewsRoute =
+  AuthenticatedDashboardReviewsRouteImport.update({
+    id: '/dashboard/reviews',
+    path: '/dashboard/reviews',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardSettingsRoute =
@@ -205,6 +270,17 @@ const ApiPublicArWorkerCallbackRoute =
     path: '/api/public/ar-worker-callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicProductRecommendationsRoute =
+  ApiPublicProductRecommendationsRouteImport.update({
+    id: '/api/public/product-recommendations',
+    path: '/api/public/product-recommendations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicReviewsRoute = ApiPublicReviewsRouteImport.update({
+  id: '/api/public/reviews',
+  path: '/api/public/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrackArSessionRoute = ApiPublicTrackArSessionRouteImport.update({
   id: '/api/public/track-ar-session',
   path: '/api/public/track-ar-session',
@@ -295,11 +371,20 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
+  '/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
+  '/dashboard/builder': typeof AuthenticatedDashboardBuilderRoute
+  '/dashboard/commerce': typeof AuthenticatedDashboardCommerceRoute
   '/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
+  '/dashboard/experiments': typeof AuthenticatedDashboardExperimentsRoute
+  '/dashboard/gallery': typeof AuthenticatedDashboardGalleryRoute
   '/dashboard/health': typeof AuthenticatedDashboardHealthRoute
+  '/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
+  '/dashboard/model-lab': typeof AuthenticatedDashboardModelLabRoute
+  '/dashboard/playground': typeof AuthenticatedDashboardPlaygroundRoute
   '/dashboard/products': typeof AuthenticatedDashboardProductsRouteWithChildren
+  '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
@@ -307,6 +392,8 @@ export interface FileRoutesByFullPath {
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
+  '/api/public/product-recommendations': typeof ApiPublicProductRecommendationsRoute
+  '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
@@ -338,10 +425,19 @@ export interface FileRoutesByTo {
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
+  '/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
+  '/dashboard/builder': typeof AuthenticatedDashboardBuilderRoute
+  '/dashboard/commerce': typeof AuthenticatedDashboardCommerceRoute
   '/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
+  '/dashboard/experiments': typeof AuthenticatedDashboardExperimentsRoute
+  '/dashboard/gallery': typeof AuthenticatedDashboardGalleryRoute
   '/dashboard/health': typeof AuthenticatedDashboardHealthRoute
+  '/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
+  '/dashboard/model-lab': typeof AuthenticatedDashboardModelLabRoute
+  '/dashboard/playground': typeof AuthenticatedDashboardPlaygroundRoute
+  '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
@@ -349,6 +445,8 @@ export interface FileRoutesByTo {
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
+  '/api/public/product-recommendations': typeof ApiPublicProductRecommendationsRoute
+  '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
@@ -382,11 +480,20 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/_authenticated/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
+  '/_authenticated/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
   '/_authenticated/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
+  '/_authenticated/dashboard/builder': typeof AuthenticatedDashboardBuilderRoute
+  '/_authenticated/dashboard/commerce': typeof AuthenticatedDashboardCommerceRoute
   '/_authenticated/dashboard/embed': typeof AuthenticatedDashboardEmbedRoute
+  '/_authenticated/dashboard/experiments': typeof AuthenticatedDashboardExperimentsRoute
+  '/_authenticated/dashboard/gallery': typeof AuthenticatedDashboardGalleryRoute
   '/_authenticated/dashboard/health': typeof AuthenticatedDashboardHealthRoute
+  '/_authenticated/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
+  '/_authenticated/dashboard/model-lab': typeof AuthenticatedDashboardModelLabRoute
+  '/_authenticated/dashboard/playground': typeof AuthenticatedDashboardPlaygroundRoute
   '/_authenticated/dashboard/products': typeof AuthenticatedDashboardProductsRouteWithChildren
+  '/_authenticated/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/_authenticated/dashboard/studio': typeof AuthenticatedDashboardStudioRoute
@@ -394,6 +501,8 @@ export interface FileRoutesById {
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
+  '/api/public/product-recommendations': typeof ApiPublicProductRecommendationsRoute
+  '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/track-ar-session': typeof ApiPublicTrackArSessionRoute
   '/api/public/tryon-demo': typeof ApiPublicTryonDemoRoute
   '/api/public/tryon-event': typeof ApiPublicTryonEventRoute
@@ -427,11 +536,20 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/analytics'
     | '/dashboard/ar-lab'
+    | '/dashboard/assets'
     | '/dashboard/behaviour'
     | '/dashboard/billing'
+    | '/dashboard/builder'
+    | '/dashboard/commerce'
     | '/dashboard/embed'
+    | '/dashboard/experiments'
+    | '/dashboard/gallery'
     | '/dashboard/health'
+    | '/dashboard/intelligence'
+    | '/dashboard/model-lab'
+    | '/dashboard/playground'
     | '/dashboard/products'
+    | '/dashboard/reviews'
     | '/dashboard/settings'
     | '/dashboard/shopify'
     | '/dashboard/studio'
@@ -439,6 +557,8 @@ export interface FileRouteTypes {
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
+    | '/api/public/product-recommendations'
+    | '/api/public/reviews'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
@@ -470,10 +590,19 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/analytics'
     | '/dashboard/ar-lab'
+    | '/dashboard/assets'
     | '/dashboard/behaviour'
     | '/dashboard/billing'
+    | '/dashboard/builder'
+    | '/dashboard/commerce'
     | '/dashboard/embed'
+    | '/dashboard/experiments'
+    | '/dashboard/gallery'
     | '/dashboard/health'
+    | '/dashboard/intelligence'
+    | '/dashboard/model-lab'
+    | '/dashboard/playground'
+    | '/dashboard/reviews'
     | '/dashboard/settings'
     | '/dashboard/shopify'
     | '/dashboard/studio'
@@ -481,6 +610,8 @@ export interface FileRouteTypes {
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
+    | '/api/public/product-recommendations'
+    | '/api/public/reviews'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
@@ -513,11 +644,20 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/analytics'
     | '/_authenticated/dashboard/ar-lab'
+    | '/_authenticated/dashboard/assets'
     | '/_authenticated/dashboard/behaviour'
     | '/_authenticated/dashboard/billing'
+    | '/_authenticated/dashboard/builder'
+    | '/_authenticated/dashboard/commerce'
     | '/_authenticated/dashboard/embed'
+    | '/_authenticated/dashboard/experiments'
+    | '/_authenticated/dashboard/gallery'
     | '/_authenticated/dashboard/health'
+    | '/_authenticated/dashboard/intelligence'
+    | '/_authenticated/dashboard/model-lab'
+    | '/_authenticated/dashboard/playground'
     | '/_authenticated/dashboard/products'
+    | '/_authenticated/dashboard/reviews'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/shopify'
     | '/_authenticated/dashboard/studio'
@@ -525,6 +665,8 @@ export interface FileRouteTypes {
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
+    | '/api/public/product-recommendations'
+    | '/api/public/reviews'
     | '/api/public/track-ar-session'
     | '/api/public/tryon-demo'
     | '/api/public/tryon-event'
@@ -558,6 +700,8 @@ export interface RootRouteChildren {
   ApiPublicArComposeRoute: typeof ApiPublicArComposeRoute
   ApiPublicArEventsRoute: typeof ApiPublicArEventsRoute
   ApiPublicArWorkerCallbackRoute: typeof ApiPublicArWorkerCallbackRoute
+  ApiPublicProductRecommendationsRoute: typeof ApiPublicProductRecommendationsRoute
+  ApiPublicReviewsRoute: typeof ApiPublicReviewsRoute
   ApiPublicTrackArSessionRoute: typeof ApiPublicTrackArSessionRoute
   ApiPublicTryonDemoRoute: typeof ApiPublicTryonDemoRoute
   ApiPublicTryonEventRoute: typeof ApiPublicTryonEventRoute
@@ -685,6 +829,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardArLabRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/assets': {
+      id: '/_authenticated/dashboard/assets'
+      path: '/dashboard/assets'
+      fullPath: '/dashboard/assets'
+      preLoaderRoute: typeof AuthenticatedDashboardAssetsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/behaviour': {
       id: '/_authenticated/dashboard/behaviour'
       path: '/dashboard/behaviour'
@@ -699,11 +850,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardBillingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/builder': {
+      id: '/_authenticated/dashboard/builder'
+      path: '/dashboard/builder'
+      fullPath: '/dashboard/builder'
+      preLoaderRoute: typeof AuthenticatedDashboardBuilderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/commerce': {
+      id: '/_authenticated/dashboard/commerce'
+      path: '/dashboard/commerce'
+      fullPath: '/dashboard/commerce'
+      preLoaderRoute: typeof AuthenticatedDashboardCommerceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/embed': {
       id: '/_authenticated/dashboard/embed'
       path: '/dashboard/embed'
       fullPath: '/dashboard/embed'
       preLoaderRoute: typeof AuthenticatedDashboardEmbedRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/experiments': {
+      id: '/_authenticated/dashboard/experiments'
+      path: '/dashboard/experiments'
+      fullPath: '/dashboard/experiments'
+      preLoaderRoute: typeof AuthenticatedDashboardExperimentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/gallery': {
+      id: '/_authenticated/dashboard/gallery'
+      path: '/dashboard/gallery'
+      fullPath: '/dashboard/gallery'
+      preLoaderRoute: typeof AuthenticatedDashboardGalleryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/health': {
@@ -713,11 +892,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardHealthRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/intelligence': {
+      id: '/_authenticated/dashboard/intelligence'
+      path: '/dashboard/intelligence'
+      fullPath: '/dashboard/intelligence'
+      preLoaderRoute: typeof AuthenticatedDashboardIntelligenceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/model-lab': {
+      id: '/_authenticated/dashboard/model-lab'
+      path: '/dashboard/model-lab'
+      fullPath: '/dashboard/model-lab'
+      preLoaderRoute: typeof AuthenticatedDashboardModelLabRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/playground': {
+      id: '/_authenticated/dashboard/playground'
+      path: '/dashboard/playground'
+      fullPath: '/dashboard/playground'
+      preLoaderRoute: typeof AuthenticatedDashboardPlaygroundRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/products': {
       id: '/_authenticated/dashboard/products'
       path: '/dashboard/products'
       fullPath: '/dashboard/products'
       preLoaderRoute: typeof AuthenticatedDashboardProductsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/reviews': {
+      id: '/_authenticated/dashboard/reviews'
+      path: '/dashboard/reviews'
+      fullPath: '/dashboard/reviews'
+      preLoaderRoute: typeof AuthenticatedDashboardReviewsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/settings': {
@@ -767,6 +974,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/ar-worker-callback'
       fullPath: '/api/public/ar-worker-callback'
       preLoaderRoute: typeof ApiPublicArWorkerCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/product-recommendations': {
+      id: '/api/public/product-recommendations'
+      path: '/api/public/product-recommendations'
+      fullPath: '/api/public/product-recommendations'
+      preLoaderRoute: typeof ApiPublicProductRecommendationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/reviews': {
+      id: '/api/public/reviews'
+      path: '/api/public/reviews'
+      fullPath: '/api/public/reviews'
+      preLoaderRoute: typeof ApiPublicReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/track-ar-session': {
@@ -895,11 +1116,20 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
   AuthenticatedDashboardArLabRoute: typeof AuthenticatedDashboardArLabRoute
+  AuthenticatedDashboardAssetsRoute: typeof AuthenticatedDashboardAssetsRoute
   AuthenticatedDashboardBehaviourRoute: typeof AuthenticatedDashboardBehaviourRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
+  AuthenticatedDashboardBuilderRoute: typeof AuthenticatedDashboardBuilderRoute
+  AuthenticatedDashboardCommerceRoute: typeof AuthenticatedDashboardCommerceRoute
   AuthenticatedDashboardEmbedRoute: typeof AuthenticatedDashboardEmbedRoute
+  AuthenticatedDashboardExperimentsRoute: typeof AuthenticatedDashboardExperimentsRoute
+  AuthenticatedDashboardGalleryRoute: typeof AuthenticatedDashboardGalleryRoute
   AuthenticatedDashboardHealthRoute: typeof AuthenticatedDashboardHealthRoute
+  AuthenticatedDashboardIntelligenceRoute: typeof AuthenticatedDashboardIntelligenceRoute
+  AuthenticatedDashboardModelLabRoute: typeof AuthenticatedDashboardModelLabRoute
+  AuthenticatedDashboardPlaygroundRoute: typeof AuthenticatedDashboardPlaygroundRoute
   AuthenticatedDashboardProductsRoute: typeof AuthenticatedDashboardProductsRouteWithChildren
+  AuthenticatedDashboardReviewsRoute: typeof AuthenticatedDashboardReviewsRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardShopifyRoute: typeof AuthenticatedDashboardShopifyRoute
   AuthenticatedDashboardStudioRoute: typeof AuthenticatedDashboardStudioRoute
@@ -911,12 +1141,23 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
   AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
   AuthenticatedDashboardArLabRoute: AuthenticatedDashboardArLabRoute,
+  AuthenticatedDashboardAssetsRoute: AuthenticatedDashboardAssetsRoute,
   AuthenticatedDashboardBehaviourRoute: AuthenticatedDashboardBehaviourRoute,
   AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
+  AuthenticatedDashboardBuilderRoute: AuthenticatedDashboardBuilderRoute,
+  AuthenticatedDashboardCommerceRoute: AuthenticatedDashboardCommerceRoute,
   AuthenticatedDashboardEmbedRoute: AuthenticatedDashboardEmbedRoute,
+  AuthenticatedDashboardExperimentsRoute:
+    AuthenticatedDashboardExperimentsRoute,
+  AuthenticatedDashboardGalleryRoute: AuthenticatedDashboardGalleryRoute,
   AuthenticatedDashboardHealthRoute: AuthenticatedDashboardHealthRoute,
+  AuthenticatedDashboardIntelligenceRoute:
+    AuthenticatedDashboardIntelligenceRoute,
+  AuthenticatedDashboardModelLabRoute: AuthenticatedDashboardModelLabRoute,
+  AuthenticatedDashboardPlaygroundRoute: AuthenticatedDashboardPlaygroundRoute,
   AuthenticatedDashboardProductsRoute:
     AuthenticatedDashboardProductsRouteWithChildren,
+  AuthenticatedDashboardReviewsRoute: AuthenticatedDashboardReviewsRoute,
   AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
   AuthenticatedDashboardShopifyRoute: AuthenticatedDashboardShopifyRoute,
   AuthenticatedDashboardStudioRoute: AuthenticatedDashboardStudioRoute,
@@ -943,6 +1184,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicArComposeRoute: ApiPublicArComposeRoute,
   ApiPublicArEventsRoute: ApiPublicArEventsRoute,
   ApiPublicArWorkerCallbackRoute: ApiPublicArWorkerCallbackRoute,
+  ApiPublicProductRecommendationsRoute: ApiPublicProductRecommendationsRoute,
+  ApiPublicReviewsRoute: ApiPublicReviewsRoute,
   ApiPublicTrackArSessionRoute: ApiPublicTrackArSessionRoute,
   ApiPublicTryonDemoRoute: ApiPublicTryonDemoRoute,
   ApiPublicTryonEventRoute: ApiPublicTryonEventRoute,
