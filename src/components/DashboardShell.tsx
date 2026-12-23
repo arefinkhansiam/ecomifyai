@@ -36,6 +36,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
+import { useLanguage } from "@/lib/i18n";
 import { AiChatbot } from "./AiChatbot";
 
 const dashboardTheme = {
@@ -53,25 +54,25 @@ const dashboardTheme = {
 } as CSSProperties;
 
 const NAV_CORE = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/dashboard/products", label: "Products", icon: Box },
-  { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
+  { to: "/dashboard", label: "Overview", tKey: "nav.overview", icon: LayoutDashboard, exact: true },
+  { to: "/dashboard/products", label: "Products", tKey: "nav.products", icon: Box },
+  { to: "/dashboard/upload", label: "New Try-On", tKey: "nav.new_tryon", icon: Upload },
 ] as const;
 
 const NAV_STOREFRONT = [
-  { to: "/dashboard/commerce", label: "Commerce & Sizing", icon: Ruler },
-  { to: "/dashboard/embed", label: "Embed & Share", icon: LinkIcon },
-  { to: "/dashboard/shopify", label: "Store Integration", icon: ShoppingBag },
+  { to: "/dashboard/commerce", label: "Commerce & Sizing", tKey: "nav.commerce_sizing", icon: Ruler },
+  { to: "/dashboard/embed", label: "Embed & Share", tKey: "nav.embed_share", icon: LinkIcon },
+  { to: "/dashboard/shopify", label: "Store Integration", tKey: "nav.store_integration", icon: ShoppingBag },
 ] as const;
 
 const NAV_INSIGHTS = [
-  { to: "/dashboard/analytics", label: "Analytics", icon: BarChart2 },
-  { to: "/dashboard/reviews", label: "Reviews", icon: Star },
+  { to: "/dashboard/analytics", label: "Analytics", tKey: "nav.analytics", icon: BarChart2 },
+  { to: "/dashboard/reviews", label: "Reviews", tKey: "nav.reviews", icon: Star },
 ] as const;
 
 const NAV_ACCOUNT = [
-  { to: "/dashboard/billing", label: "Billing", icon: CreditCard },
-  { to: "/dashboard/settings", label: "Settings", icon: Settings },
+  { to: "/dashboard/billing", label: "Billing", tKey: "nav.billing", icon: CreditCard },
+  { to: "/dashboard/settings", label: "Settings", tKey: "nav.settings", icon: Settings },
 ] as const;
 
 const FAQ_ITEMS = [
@@ -96,6 +97,7 @@ const FAQ_ITEMS = [
 export function DashboardShell({ title, children }: { title: string; children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
+  const { lang, setLang, t } = useLanguage();
   const [plan, setPlan] = useState<string>("free");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [storeName, setStoreName] = useState<string>("My Store");
@@ -159,7 +161,7 @@ export function DashboardShell({ title, children }: { title: string; children: R
 
   const renderNavGroup = (
     heading: string,
-    items: ReadonlyArray<{ to: string; label: string; icon: any; exact?: boolean }>,
+    items: ReadonlyArray<{ to: string; label: string; tKey: string; icon: any; exact?: boolean }>,
     isCollapsed: boolean,
   ) => (
     <div className="mb-4">
@@ -172,11 +174,12 @@ export function DashboardShell({ title, children }: { title: string; children: R
         {items.map((n) => {
           const active = isActive(n.to, n.exact);
           const Icon = n.icon;
+          const localizedLabel = t(n.tKey, n.label);
           return (
             <Link
               key={n.to}
               to={n.to}
-              title={isCollapsed ? n.label : undefined}
+              title={isCollapsed ? localizedLabel : undefined}
               className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
                 active
                   ? "bg-[#EEF4FF] text-[#155EEF]"
@@ -188,7 +191,7 @@ export function DashboardShell({ title, children }: { title: string; children: R
                 strokeWidth={active ? 2.1 : 1.75}
                 className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
               />
-              {!isCollapsed && <span className="truncate">{n.label}</span>}
+              {!isCollapsed && <span className="truncate">{localizedLabel}</span>}
             </Link>
           );
         })}
@@ -198,10 +201,10 @@ export function DashboardShell({ title, children }: { title: string; children: R
 
   const renderSidebarNav = (isCollapsed: boolean) => (
     <>
-      {renderNavGroup("Core", NAV_CORE, isCollapsed)}
-      {renderNavGroup("Storefront", NAV_STOREFRONT, isCollapsed)}
-      {renderNavGroup("Insights", NAV_INSIGHTS, isCollapsed)}
-      {renderNavGroup("Account", NAV_ACCOUNT, isCollapsed)}
+      {renderNavGroup(t("nav.core", "Core"), NAV_CORE, isCollapsed)}
+      {renderNavGroup(t("nav.storefront", "Storefront"), NAV_STOREFRONT, isCollapsed)}
+      {renderNavGroup(t("nav.insights", "Insights"), NAV_INSIGHTS, isCollapsed)}
+      {renderNavGroup(t("nav.account", "Account"), NAV_ACCOUNT, isCollapsed)}
     </>
   );
 
@@ -311,11 +314,32 @@ export function DashboardShell({ title, children }: { title: string; children: R
           </div>
 
           <div className="flex items-center gap-1.5 relative" ref={popRef}>
+            <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-0.5" role="group" aria-label="Language switcher">
+              <button
+                type="button"
+                onClick={() => setLang("en")}
+                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                  lang === "en" ? "bg-white text-[#155EEF] shadow-xs" : "text-[#71717A] hover:text-[#09090B]"
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang("bn")}
+                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                  lang === "bn" ? "bg-white text-[#155EEF] shadow-xs" : "text-[#71717A] hover:text-[#09090B]"
+                }`}
+              >
+                বাংলা
+              </button>
+            </div>
+
             <Link
               to="/dashboard/upload"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#1149C7] transition-colors"
             >
-              <Upload size={13} /> New Try-On
+              <Upload size={13} /> {t("topbar.new_tryon", "New Try-On")}
             </Link>
 
             <button

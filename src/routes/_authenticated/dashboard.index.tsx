@@ -19,8 +19,6 @@ import {
   PageHeader,
   MetricCard,
   SectionCard,
-  StatusBadge,
-  EmptyState,
 } from "@/components/dashboard/SaasPrimitives";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
@@ -40,7 +38,6 @@ function Dashboard() {
     sessions_this_month: number;
   } | null>(null);
   const [customizedCount, setCustomizedCount] = useState(0);
-  const [recentProducts, setRecentProducts] = useState<any[]>([]);
   const [sessionBreakdown, setSessionBreakdown] = useState<{ total: number; ai: number; live: number }>({
     total: 0,
     ai: 0,
@@ -57,14 +54,6 @@ function Dashboard() {
       .select("user_id", { count: "exact", head: true })
       .eq("user_id", user.id)
       .then(({ count }) => setCustomizedCount(count ?? 0));
-
-    supabase
-      .from("ar_products")
-      .select("id, product_name, ar_mode, ar_subtype, status, is_public, views_count, created_at, ar_customization")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(5)
-      .then(({ data }) => setRecentProducts(data ?? []));
 
     supabase
       .from("ar_sessions")
@@ -226,162 +215,82 @@ function Dashboard() {
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Recent Products */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <SectionCard
-          title="Recent products"
-          description="Latest items in your virtual try-on catalog."
-          className="lg:col-span-2"
-          actions={
-            <Link
-              to="/dashboard/products"
-              className="text-[12px] font-medium text-[#155EEF] hover:underline"
-            >
-              View all →
-            </Link>
-          }
+          title="Setup checklist"
+          description={`${doneCount} of ${setupSteps.length} completed`}
         >
-          {recentProducts.length === 0 ? (
-            <EmptyState
-              icon={<Box size={18} />}
-              title="No products yet"
-              description="Upload your first product image to enable AI Photo Try-On and Live 2D Camera tracking."
-              action={
-                <Link
-                  to="/dashboard/upload"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7]"
-                >
-                  <Upload size={14} /> Upload product
-                </Link>
-              }
+          <div className="mb-4 h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#155EEF] transition-all"
+              style={{ width: `${(doneCount / setupSteps.length) * 100}%` }}
             />
-          ) : (
-            <div className="divide-y divide-[#E4E4E7] -mx-5 -my-5">
-              {recentProducts.map((p) => {
-                const cat = p.ar_customization?.ar_meta?.category || p.ar_mode || "clothing";
-                return (
-                  <div key={p.id} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#FAFAFA] transition-colors">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[13.5px] font-medium text-[#09090B] truncate">
-                          {p.product_name}
-                        </span>
-                        <StatusBadge status={p.is_public ? p.status : "hidden"} />
-                      </div>
-                      <div className="mt-0.5 text-[11.5px] text-[#71717A] capitalize">
-                        {cat}
-                        {p.ar_subtype ? ` · ${p.ar_subtype}` : ""} · {(p.views_count ?? 0).toLocaleString()} views
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={`/ar/view/${p.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#155EEF] hover:bg-[#EEF4FF]"
-                      >
-                        Preview
-                      </a>
-                      <Link
-                        to="/dashboard/products/$id/calibrate"
-                        params={{ id: p.id }}
-                        className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
-                      >
-                        Calibrate
-                      </Link>
-                      <Link
-                        to="/dashboard/products/$id/customize"
-                        params={{ id: p.id }}
-                        className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
-                      >
-                        Edit
-                      </Link>
-                    </div>
+          </div>
+          <div className="space-y-2.5">
+            {setupSteps.map((s, idx) => (
+              <Link
+                key={s.to}
+                to={s.to}
+                className="flex items-start gap-3 rounded-lg border border-[#E4E4E7] p-3 hover:bg-[#FAFAFA] transition-colors"
+              >
+                <span
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                    s.done
+                      ? "bg-emerald-600 text-white"
+                      : "border border-dashed border-[#A1A1AA] text-[#71717A]"
+                  }`}
+                >
+                  {s.done ? <Check size={11} strokeWidth={3} /> : idx + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className={`text-[12.5px] font-medium ${s.done ? "line-through text-[#71717A]" : "text-[#09090B]"}`}>
+                    {s.title}
                   </div>
-                );
-              })}
-            </div>
-          )}
+                  <div className="text-[11.5px] text-[#71717A] mt-0.5">{s.body}</div>
+                </div>
+                <ArrowRight size={14} className="mt-0.5 text-[#A1A1AA] shrink-0" />
+              </Link>
+            ))}
+          </div>
         </SectionCard>
 
-        {/* Right Column: Setup Guide & Plan */}
-        <div className="space-y-5">
-          <SectionCard
-            title="Setup checklist"
-            description={`${doneCount} of ${setupSteps.length} completed`}
-          >
-            <div className="mb-4 h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#155EEF] transition-all"
-                style={{ width: `${(doneCount / setupSteps.length) * 100}%` }}
-              />
+        <SectionCard title="Quick actions">
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              to="/dashboard/shopify"
+              className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+            >
+              <ShoppingBag size={14} className="text-[#155EEF]" /> Store setup
+            </Link>
+            <Link
+              to="/dashboard/analytics"
+              className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+            >
+              <BarChart2 size={14} className="text-[#155EEF]" /> Analytics
+            </Link>
+            <Link
+              to="/dashboard/products"
+              className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+            >
+              <Camera size={14} className="text-[#155EEF]" /> Products
+            </Link>
+            <Link
+              to="/dashboard/billing"
+              className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+            >
+              <Sparkles size={14} className="text-[#155EEF]" /> Plan: {plan}
+            </Link>
+          </div>
+          <div className="mt-4 pt-3 border-t border-[#E4E4E7]">
+            <div className="flex items-center justify-between text-[11.5px] text-[#71717A] mb-1.5">
+              <span>Product slots used</span>
+              <span className="font-medium text-[#09090B]">{slotsUsed} / {slotLimit}</span>
             </div>
-            <div className="space-y-2.5">
-              {setupSteps.map((s, idx) => (
-                <Link
-                  key={s.to}
-                  to={s.to}
-                  className="flex items-start gap-3 rounded-lg border border-[#E4E4E7] p-3 hover:bg-[#FAFAFA] transition-colors"
-                >
-                  <span
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
-                      s.done
-                        ? "bg-emerald-600 text-white"
-                        : "border border-dashed border-[#A1A1AA] text-[#71717A]"
-                    }`}
-                  >
-                    {s.done ? <Check size={11} strokeWidth={3} /> : idx + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className={`text-[12.5px] font-medium ${s.done ? "line-through text-[#71717A]" : "text-[#09090B]"}`}>
-                      {s.title}
-                    </div>
-                    <div className="text-[11.5px] text-[#71717A] mt-0.5">{s.body}</div>
-                  </div>
-                  <ArrowRight size={14} className="mt-0.5 text-[#A1A1AA] shrink-0" />
-                </Link>
-              ))}
+            <div className="h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
+              <div className="h-full rounded-full bg-[#09090B]" style={{ width: `${pct}%` }} />
             </div>
-          </SectionCard>
-
-          <SectionCard title="Quick actions">
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                to="/dashboard/shopify"
-                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
-              >
-                <ShoppingBag size={14} className="text-[#155EEF]" /> Store setup
-              </Link>
-              <Link
-                to="/dashboard/analytics"
-                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
-              >
-                <BarChart2 size={14} className="text-[#155EEF]" /> Analytics
-              </Link>
-              <Link
-                to="/dashboard/products"
-                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
-              >
-                <Camera size={14} className="text-[#155EEF]" /> Products
-              </Link>
-              <Link
-                to="/dashboard/billing"
-                className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
-              >
-                <Sparkles size={14} className="text-[#155EEF]" /> Plan: {plan}
-              </Link>
-            </div>
-            <div className="mt-4 pt-3 border-t border-[#E4E4E7]">
-              <div className="flex items-center justify-between text-[11.5px] text-[#71717A] mb-1.5">
-                <span>Product slots used</span>
-                <span className="font-medium text-[#09090B]">{slotsUsed} / {slotLimit}</span>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
-                <div className="h-full rounded-full bg-[#09090B]" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          </SectionCard>
-        </div>
+          </div>
+        </SectionCard>
       </div>
     </DashboardShell>
   );

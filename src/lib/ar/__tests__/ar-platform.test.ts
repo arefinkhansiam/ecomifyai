@@ -441,3 +441,14 @@ describe("Size Chart Text Parser & Starter Templates", () => {
     expect(Object.keys(tpl.rows[0].values)).toHaveLength(0);
   });
 });
+
+import { SHARE_CARD_TEMPLATES, SHARE_TEMPLATE_CATEGORIES } from "@/lib/commerce/share-templates";
+
+describe("Share Card Templates Catalog", () => {
+  it("provides at least 50 distinct share card templates across 12 categories", () => {
+    expect(SHARE_TEMPLATE_CATEGORIES.length).toBe(12);
+    expect(SHARE_CARD_TEMPLATES.length).toBeGreaterThanOrEqual(50);
+    const ids = new Set(SHARE_CARD_TEMPLATES.map((t) => t.id));
+    expect(ids.size).toBe(SHARE_CARD_TEMPLATES.length);
+  });
+});

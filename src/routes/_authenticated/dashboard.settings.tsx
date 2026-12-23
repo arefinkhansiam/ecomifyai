@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
-import { Loader2, Camera, User as UserIcon, Crown, Shield, Bell, Plug, Gift, Copy, Trash2, Mail, ChevronRight, Check } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import { Loader2, Camera, User as UserIcon, Crown, Shield, Bell, Plug, Gift, Copy, Trash2, Mail, ChevronRight, Check, Globe } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   component: ProfilePage,
@@ -43,6 +44,7 @@ function Toggle({ checked, onChange, label, desc }: { checked: boolean; onChange
 
 function ProfilePage() {
   const { user } = useAuth();
+  const { lang, setLang } = useLanguage();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -246,7 +248,34 @@ function ProfilePage() {
           </button>
         </Card>
 
-        {/* E — Integrations */}
+        {/* E — Language & Localization */}
+        <Card title="Dashboard Language" icon={Globe}>
+          <p className="text-sm text-[#71717A] m-0">
+            Switch your merchant dashboard between English and Bangla (বাংলা).
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              className={`rounded-lg border px-4 py-2 text-xs font-semibold transition-colors ${
+                lang === "en" ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]" : "border-[#E4E4E7] bg-white text-[#52525B]"
+              }`}
+            >
+              English (EN)
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("bn")}
+              className={`rounded-lg border px-4 py-2 text-xs font-semibold transition-colors ${
+                lang === "bn" ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]" : "border-[#E4E4E7] bg-white text-[#52525B]"
+              }`}
+            >
+              বাংলা (Bangla)
+            </button>
+          </div>
+        </Card>
+
+        {/* F — Integrations */}
         <Card title="Integrations" icon={Plug}>
           <div className="space-y-3">
             <Integration name="Shopify" desc="Auto-insert Try-On button on product pages via Liquid snippet." />

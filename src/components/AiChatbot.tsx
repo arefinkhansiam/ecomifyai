@@ -115,13 +115,13 @@ export function AiChatbot() {
       onDragEnd={handleDragEnd}
       initial={{ x: pos.x, y: pos.y }}
       animate={{ x: pos.x, y: pos.y }}
-      className="fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-0 pointer-events-none"
-      style={{ touchAction: "none" }}
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-5 sm:right-5 z-[60] flex flex-col items-end gap-0 pointer-events-none"
+      style={{ touchAction: "manipulation" }}
     >
       {/* Panel */}
       {open && (
         <div
-          className="pointer-events-auto mb-3 w-[92vw] max-w-[380px] h-[70vh] max-h-[560px] rounded-2xl overflow-hidden flex flex-col"
+          className="pointer-events-auto mb-3 w-[calc(100vw-2rem)] sm:w-[380px] h-[min(70dvh,560px)] max-h-[calc(100dvh-96px)] rounded-2xl overflow-hidden flex flex-col"
           style={{ background: "#FFFFFF", border: "1px solid #E4E4E7", boxShadow: "0 20px 50px -12px rgba(9,9,11,0.18)" }}
         >
           {/* Header */}

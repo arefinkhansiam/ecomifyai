@@ -108,10 +108,44 @@ function ShopifyPage() {
     <DashboardShell title="Shopify Integration">
       <div className="max-w-5xl mx-auto space-y-6 py-6">
         <div>
-          <h1 className="text-3xl font-semibold text-[var(--ink)]">Shopify Integration</h1>
+          <h1 className="text-3xl font-semibold text-[var(--ink)]">Store Integration</h1>
           <p className="text-[var(--ink-soft)] mt-1">
             Connect your Shopify store to automatically sync products and enable Easibie virtual try-on inside your product pages.
           </p>
+        </div>
+
+        {/* Connection Summary & Status Bar */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="rounded-xl border border-[#E4E4E7] bg-white p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Connection Status</div>
+            <div className="mt-1 flex items-center gap-2 text-[15px] font-semibold text-[#09090B]">
+              <span className={`h-2.5 w-2.5 rounded-full ${data?.store ? "bg-emerald-500" : "bg-amber-400"}`} />
+              {data?.store ? "Connected to Shopify" : "Not Connected"}
+            </div>
+            <div className="mt-1 text-[12px] text-[#71717A] truncate">
+              {data?.store ? data.store.shop_domain : "Connect via OAuth or use Embed & Share"}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E4E4E7] bg-white p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Synced Catalog</div>
+            <div className="mt-1 text-[15px] font-semibold text-[#09090B]">
+              {data?.counts?.total ?? 0} products ({data?.counts?.enabled ?? 0} Try-On active)
+            </div>
+            <div className="mt-1 text-[12px] text-[#71717A]">
+              {data?.store?.last_synced_at ? `Last sync: ${new Date(data.store.last_synced_at).toLocaleDateString()}` : "Awaiting initial sync"}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E4E4E7] bg-white p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Storefront Widget</div>
+            <div className="mt-1 text-[15px] font-semibold text-[#09090B]">
+              {data?.store ? "Script Tag Ready" : "Manual Embed Available"}
+            </div>
+            <div className="mt-1 text-[12px] text-[#71717A]">
+              Works on Shopify, WooCommerce, or custom sites
+            </div>
+          </div>
         </div>
 
         {isLoading ? (
@@ -242,6 +276,23 @@ function ShopifyPage() {
                     })}
                   </div>
                 )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Troubleshooting &amp; Setup Guide</CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm text-[var(--ink-soft)] space-y-2">
+                <p className="m-0">
+                  <strong>1. Try-On button not showing on product pages?</strong> Make sure the product toggle above is enabled and check Online Store → Themes → App embeds in Shopify Admin.
+                </p>
+                <p className="m-0">
+                  <strong>2. Newly added Shopify products missing?</strong> Click <strong>Re-sync products</strong> above to pull the latest catalog items immediately.
+                </p>
+                <p className="m-0">
+                  <strong>3. Custom theme or non-Shopify store?</strong> Copy your universal script snippet or iframe from <strong>Embed &amp; Share</strong>.
+                </p>
               </CardContent>
             </Card>
           </>

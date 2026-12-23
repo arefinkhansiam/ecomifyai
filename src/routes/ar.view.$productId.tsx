@@ -49,7 +49,22 @@ const loadPublicProductData = createServerFn({ method: "GET" })
       .eq("user_id", (data as any).user_id)
       .maybeSingle();
 
-    return { product: data as any, imageUrl, glbUrl, usdzUrl, branding: (branding as any) ?? null };
+    const { data: planRow } = await (client as any)
+      .from("user_plans")
+      .select("plan")
+      .eq("user_id", (data as any).user_id)
+      .maybeSingle();
+
+    const resolvedLogoUrl = branding?.logo_url ? await resolveAssetUrl(branding.logo_url) : null;
+
+    return {
+      product: data as any,
+      imageUrl,
+      glbUrl,
+      usdzUrl,
+      branding: branding ? { ...branding, resolved_logo_url: resolvedLogoUrl } : null,
+      merchantPlan: (planRow?.plan as string) || "free",
+    };
   });
 
 export const Route = createFileRoute("/ar/view/$productId")({
@@ -192,43 +207,33 @@ function TopBar({ name, showName, overlay, fontColor, accent, onClose, badge }: 
 }
 
 function ARRouter() {
-  const { product, imageUrl, glbUrl, usdzUrl, branding } = Route.useLoaderData();
+  const { product, imageUrl, branding, merchantPlan } = Route.useLoaderData();
   const cust = useCustomization(product, branding);
   const custObj = (product.ar_customization || {}) as Record<string, any>;
   const meta = (custObj.ar_meta || {}) as Record<string, any>;
   const rawCategory = (product as any).ar_category || meta.category || product.ar_mode;
   const resolved = resolveCategory(rawCategory, product.ar_subtype);
-  const photoMode: "fashion" | "furniture" | "makeup" =
-    resolved.category === "furniture"
-      ? "furniture"
-      : product.ar_mode === "makeup"
-        ? "makeup"
-        : "fashion";
-
-  const dims = meta.dimensionsCm || custObj.dimensionsCm || undefined;
-  const resolvedClothingAnchors = meta.category_params?.clothingAnchors || meta.clothingAnchors;
-  const calibration = meta.transform || resolvedClothingAnchors || meta.category_params
-    ? {
-        productId: product.id,
-        category: resolved.category,
-        subtype: resolved.subtype,
-        anchorType: meta.anchor_type || "default",
-        transform: meta.transform || { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        dimensionsCm: dims,
-        eyewear: meta.category_params,
-        jewellery: meta.category_params,
-        clothingAnchors: resolvedClothingAnchors,
-        status: "published" as const,
-        versionNumber: meta.calibration_version || 1,
-      }
-    : null;
 
   const commerceCfg = ((custObj.commerce || {}) as {
     price?: string | null;
+    brand?: string | null;
     destinationUrl?: string | null;
+    whatsappUrl?: string | null;
     sizeGuardEnabled?: boolean;
     sizeChart?: ProductSizeChart | null;
   });
+  const featureVisibility = (custObj.featureVisibility || {}) as {
+    smartSize?: boolean;
+    sizeGuard?: boolean;
+    completeYourLook?: boolean;
+    reviews?: boolean;
+    shareCard?: boolean;
+    aiPhotoTryOn?: boolean;
+    liveCameraTryOn?: boolean;
+    beforeAfter?: boolean;
+    cart?: boolean;
+  };
+  const isPaidMerchant = merchantPlan !== "free";
   const sessionId =
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
@@ -237,16 +242,24 @@ function ARRouter() {
   return (
     <MobileCustomerTryOn
       productId={product.id}
+      merchantId={product.user_id}
       productName={product.product_name}
+      brandName={commerceCfg.brand || (isPaidMerchant ? branding?.store_name : null)}
       category={resolved.category}
       subtype={resolved.subtype}
       imageUrl={imageUrl}
       price={commerceCfg.price || null}
       destinationUrl={commerceCfg.destinationUrl || null}
+      whatsappUrl={commerceCfg.whatsappUrl || null}
       sizeChart={commerceCfg.sizeChart || null}
       sizeGuardEnabled={commerceCfg.sizeGuardEnabled !== false}
-      storeName={branding?.store_name || null}
+      storeName={isPaidMerchant && branding?.store_name ? branding.store_name : "Easibie"}
+      storeLogoUrl={isPaidMerchant ? branding?.resolved_logo_url || null : "/easibie-icon.svg"}
+      isPaidMerchant={isPaidMerchant}
+      accentColor={isPaidMerchant && cust.accent ? cust.accent : "#155EEF"}
+      showBranding={isPaidMerchant ? product.show_branding !== false : true}
       defaultCam={cust.defaultCam}
+      featureVisibility={featureVisibility}
       sessionId={sessionId}
     />
   );

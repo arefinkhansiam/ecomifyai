@@ -25,6 +25,7 @@ import {
   saveMerchantSizeCharts,
   type SavedSizeChart,
 } from "@/lib/commerce/size-chart-parser";
+import type { FeatureVisibilityConfig } from "@/components/tryon/MobileCustomerTryOn";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
 import type { ArCategory, ArSubtype, ClothingAnchorsNorm } from "@/lib/ar/types";
 import { ArLivePreview } from "@/components/ArLivePreview";
@@ -170,6 +171,19 @@ function UploadPage() {
   const [previewDevice, setPreviewDevice] = useState<"mobile" | "desktop">("mobile");
   const [previewCutoutMode, setPreviewCutoutMode] = useState<boolean>(true);
   const [destinationUrl, setDestinationUrl] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [showVisibilityPanel, setShowVisibilityPanel] = useState(false);
+  const [featureVisibility, setFeatureVisibility] = useState<Required<FeatureVisibilityConfig>>({
+    smartSize: true,
+    sizeGuard: true,
+    completeYourLook: true,
+    reviews: true,
+    shareCard: true,
+    aiPhotoTryOn: true,
+    liveCameraTryOn: true,
+    beforeAfter: true,
+    cart: true,
+  });
   const [productPrice, setProductPrice] = useState("");
   const [productBrand, setProductBrand] = useState("");
   const [productDescription, setProductDescription] = useState("");
@@ -516,6 +530,7 @@ function UploadPage() {
           header_title: headerTitle.trim() || undefined,
           header_subtitle: headerSubtitle.trim() || undefined,
           ar_badge: arBadge.trim() || undefined,
+          featureVisibility,
           ar_meta: {
             category: arMode,
             subtype,
@@ -539,6 +554,7 @@ function UploadPage() {
           },
           commerce: {
             destinationUrl: validateSafeProductUrl(destinationUrl) || null,
+            whatsappUrl: whatsappUrl.trim() || null,
             price: productPrice.trim() || null,
             brand: productBrand.trim() || null,
             description: productDescription.trim() || null,
@@ -1116,9 +1132,56 @@ function UploadPage() {
               </div>
             </div>
 
+            <div>
+              <label className="text-xs text-muted uppercase tracking-wide">WhatsApp Order Link or Number (optional)</label>
+              <input
+                className="input-base mt-1"
+                value={whatsappUrl}
+                onChange={(e) => setWhatsappUrl(e.target.value)}
+                placeholder="+8801712345678 or https://wa.me/8801712345678"
+              />
+            </div>
+
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 space-y-2">
               <Toggle label="Enable Smart Size & Size Guard" checked={enableSizeGuard} onChange={setEnableSizeGuard} hint="Let shoppers check fit and get size warnings during try-on." />
               <Toggle label="Save as Draft (hide from storefront)" checked={isDraftStatus} onChange={setIsDraftStatus} hint="Keep product private until sizing and images are finalized." />
+            </div>
+
+            {/* Collapsible Customer Preview Visibility */}
+            <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowVisibilityPanel((v) => !v)}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 text-left text-[12.5px] font-semibold text-[#09090B] hover:bg-[#FAFAFA]"
+              >
+                <span>Customer Preview Visibility (Optional)</span>
+                <span className="text-[11px] font-medium text-[#155EEF]">{showVisibilityPanel ? "Hide" : "Customize"}</span>
+              </button>
+              {showVisibilityPanel && (
+                <div className="border-t border-[#E4E4E7] px-3.5 py-3 space-y-2 bg-[#FAFAFA]">
+                  <p className="text-[11.5px] text-[#71717A] m-0">
+                    Choose which sections appear on the customer Try-On page. Disabled sections are completely hidden.
+                  </p>
+                  {([
+                    { key: "aiPhotoTryOn", label: "AI Photo Try-On" },
+                    { key: "liveCameraTryOn", label: "Live Camera 2D Try-On" },
+                    { key: "beforeAfter", label: "Before & After Comparison" },
+                    { key: "smartSize", label: "Smart Size" },
+                    { key: "sizeGuard", label: "Size Guard" },
+                    { key: "completeYourLook", label: "Complete Your Look" },
+                    { key: "reviews", label: "Customer Reviews" },
+                    { key: "shareCard", label: "Share Card & Video" },
+                    { key: "cart", label: "Add to Cart & Cart Drawer" },
+                  ] as const).map(({ key, label }) => (
+                    <Toggle
+                      key={key}
+                      label={label}
+                      checked={featureVisibility[key]}
+                      onChange={(checked) => setFeatureVisibility((prev) => ({ ...prev, [key]: checked }))}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Available Colors */}

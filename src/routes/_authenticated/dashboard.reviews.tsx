@@ -33,6 +33,27 @@ function ReviewsModerationPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  const ratingStats = useMemo(() => {
+    const all: any[] = [];
+    for (const p of products) {
+      if (selectedId !== "all" && p.id !== selectedId) continue;
+      const list = Array.isArray(p.ar_customization?.reviews) ? p.ar_customization.reviews : [];
+      all.push(...list);
+    }
+    const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let sum = 0;
+    let approved = 0;
+    for (const r of all) {
+      const star = Math.min(5, Math.max(1, Math.round(Number(r.rating || 5))));
+      counts[star] = (counts[star] || 0) + 1;
+      sum += star;
+      if (r.status === "approved") approved += 1;
+    }
+    const total = all.length;
+    const avg = total > 0 ? (sum / total).toFixed(1) : "—";
+    return { total, approved, avg, counts };
+  }, [products, selectedId]);
+
   const flatReviews = useMemo(() => {
     const out: Array<{ product: any; review: any }> = [];
     for (const p of products) {
@@ -69,6 +90,37 @@ function ReviewsModerationPage() {
         title="Customer Reviews & Moderation"
         description="Approve customer reviews, moderate try-on photo attachments, and reply publicly."
       />
+
+      {/* Rating Summary & Distribution */}
+      <div className="mb-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="rounded-xl border border-[#E4E4E7] bg-white p-4 flex flex-col justify-center">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Average Rating</div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-3xl font-bold text-[#09090B]">{ratingStats.avg}</span>
+            <span className="text-amber-500 text-sm">★★★★★</span>
+          </div>
+          <div className="mt-1 text-[12px] text-[#71717A]">
+            {ratingStats.total} total · {ratingStats.approved} approved
+          </div>
+        </div>
+
+        <div className="md:col-span-2 rounded-xl border border-[#E4E4E7] bg-white p-4 space-y-1.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">Rating Distribution</div>
+          {[5, 4, 3, 2, 1].map((star) => {
+            const count = ratingStats.counts[star] || 0;
+            const pct = ratingStats.total > 0 ? Math.round((count / ratingStats.total) * 100) : 0;
+            return (
+              <div key={star} className="flex items-center gap-2.5 text-[12px]">
+                <span className="w-10 font-medium text-[#09090B]">{star} ★</span>
+                <div className="flex-1 h-2 rounded-full bg-[#F4F4F5] overflow-hidden">
+                  <div className="h-full rounded-full bg-[#155EEF]" style={{ width: `${pct}%` }} />
+                </div>
+                <span className="w-8 text-right text-[#71717A] tabular-nums">{count}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <select
