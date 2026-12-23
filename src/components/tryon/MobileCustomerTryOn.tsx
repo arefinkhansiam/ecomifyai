@@ -632,25 +632,23 @@ export function MobileCustomerTryOn({
                 )}
                 <canvas ref={canvasRef} className="hidden" />
 
-                {/* Top Live Pill & Camera Flip */}
-                <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur-md px-3 py-1 text-[12px] font-medium text-white">
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        camStatus === "live" ? "bg-[#22C55E] animate-pulse" : "bg-amber-400"
-                      }`}
-                    />
-                    <span>{camStatus === "live" ? "Live" : "Camera"}</span>
+                {/* Top Camera Pill & Camera Flip (only when camera is actively streaming) */}
+                {!previewMode && camStatus === "live" && (
+                  <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between">
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur-md px-3 py-1 text-[12px] font-medium text-white">
+                      <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+                      <span>Camera</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={flipCamera}
+                      aria-label="Switch camera"
+                      className="w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white grid place-items-center"
+                    >
+                      <RefreshCw size={16} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={flipCamera}
-                    aria-label="Switch camera"
-                    className="w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white grid place-items-center"
-                  >
-                    <RefreshCw size={16} />
-                  </button>
-                </div>
+                )}
 
                 {/* Corner Framing Guides */}
                 <div className="pointer-events-none absolute inset-5 z-10">
@@ -686,79 +684,80 @@ export function MobileCustomerTryOn({
                   </div>
                 </button>
 
-                {/* Permission Denied / Unsupported State */}
-                {(camStatus === "denied" || camStatus === "unsupported" || !vis.liveCameraTryOn) && (
-                  <div className="absolute inset-0 z-20 bg-[#09090B]/90 backdrop-blur-xs flex flex-col items-center justify-center text-center p-6 text-white">
-                    <Camera size={28} style={{ color: primaryColor }} className="mb-2" />
-                    <div className="text-[14px] font-semibold">
-                      {!vis.liveCameraTryOn
-                        ? "Upload a photo to try on"
-                        : camStatus === "denied"
-                          ? "Camera access needed"
-                          : "Camera unavailable"}
+                {/* AI Photo Upload Stage when camera is not active (never in previewMode) */}
+                {!previewMode && camStatus !== "live" && (
+                  <div className="absolute inset-0 z-20 bg-[#09090B]/92 backdrop-blur-xs flex flex-col items-center justify-center text-center p-6 text-white">
+                    <div
+                      style={{ background: `${primaryColor}22`, color: primaryColor }}
+                      className="w-12 h-12 rounded-2xl grid place-items-center mb-3"
+                    >
+                      <ImageIcon size={22} />
                     </div>
-                    <p className="mt-1 text-[12px] text-white/75 max-w-[260px]">
-                      {camError || "Upload a photo of yourself to generate an AI Try-On preview."}
+                    <div className="text-[15px] font-semibold">
+                      Upload your photo to try on
+                    </div>
+                    <p className="mt-1.5 text-[12.5px] text-white/75 max-w-[260px] m-0">
+                      Choose a clear front-facing photo from your device to generate an AI Try-On preview.
                     </p>
-                    <div className="mt-3 flex gap-2">
-                      {vis.liveCameraTryOn && (
-                        <button
-                          type="button"
-                          onClick={() => startCamera()}
-                          style={{ background: primaryColor }}
-                          className="rounded-full px-4 py-1.5 text-[12px] font-semibold text-white"
-                        >
-                          Retry Camera
-                        </button>
-                      )}
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                       {vis.aiPhotoTryOn && (
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="rounded-full bg-white/15 px-4 py-1.5 text-[12px] font-semibold text-white"
+                          style={{ background: primaryColor }}
+                          className="rounded-full px-5 py-2 text-[12.5px] font-semibold text-white shadow-sm hover:opacity-95"
                         >
-                          Upload Photo
+                          Choose Photo
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => startCamera()}
+                        className="rounded-full bg-white/15 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-white/20"
+                      >
+                        Use Camera
+                      </button>
                     </div>
                   </div>
                 )}
 
-                {/* Bottom Camera Controls */}
-                <div className="absolute bottom-3.5 left-0 right-0 z-20 flex items-center justify-center gap-6">
-                  {vis.aiPhotoTryOn && (
+                {/* Bottom Camera Controls (only when camera is actively streaming) */}
+                {!previewMode && camStatus === "live" && (
+                  <div className="absolute bottom-3.5 left-0 right-0 z-20 flex items-center justify-center gap-6">
+                    {vis.aiPhotoTryOn && (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        aria-label="Upload photo from gallery"
+                        className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md text-white grid place-items-center"
+                      >
+                        <ImageIcon size={18} />
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      aria-label="Upload photo from gallery"
-                      className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md text-white grid place-items-center"
+                      onClick={captureFromCamera}
+                      aria-label="Capture photo for try-on"
+                      className="w-16 h-16 rounded-full bg-white ring-4 ring-white/40 shadow-xl grid place-items-center text-[#09090B] active:scale-95 transition-transform"
                     >
-                      <ImageIcon size={18} />
+                      <Camera size={24} />
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    onClick={captureFromCamera}
-                    aria-label="Capture photo for try-on"
-                    className="w-16 h-16 rounded-full bg-white ring-4 ring-white/40 shadow-xl grid place-items-center text-[#09090B] active:scale-95 transition-transform"
-                  >
-                    <Camera size={24} />
-                  </button>
-
-                  {vis.completeYourLook && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        lookSectionRef.current?.scrollIntoView({ behavior: "smooth" })
-                      }
-                      aria-label="Browse matching clothing items"
-                      className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md text-white grid place-items-center"
-                    >
-                      <Shirt size={18} />
-                    </button>
-                  )}
-                </div>
+                    {vis.completeYourLook && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          lookSectionRef.current?.scrollIntoView({ behavior: "smooth" })
+                        }
+                        aria-label="Browse matching clothing items"
+                        className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md text-white grid place-items-center"
+                      >
+                        <Shirt size={18} />
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {/* Processing Overlay */}
                 {processing && (

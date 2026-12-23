@@ -107,7 +107,7 @@ export function ArLivePreview({
           className={`bg-white border border-[#E4E4E7] shadow-xl overflow-hidden transition-all ${
             device === "mobile"
               ? "w-full max-w-[375px] rounded-[34px] ring-4 ring-[#09090B]/5 max-h-[680px] overflow-y-auto"
-              : "w-full rounded-xl max-h-[680px] overflow-y-auto"
+              : "w-full rounded-xl max-h-[680px] overflow-y-auto overflow-x-auto"
           }`}
         >
           {device === "mobile" && (
@@ -115,7 +115,11 @@ export function ArLivePreview({
               <div className="w-20 h-1.5 rounded-full bg-[#E4E4E7]" />
             </div>
           )}
-          <div className="pointer-events-none select-none">
+          <div
+            className={`pointer-events-none select-none ${
+              device === "desktop" ? "min-w-[740px]" : ""
+            }`}
+          >
             <MobileCustomerTryOn
               productId={productId}
               merchantId="preview-merchant"
