@@ -122,10 +122,10 @@ export function AiChatbot() {
       {open && (
         <div
           className="pointer-events-auto mb-3 w-[92vw] max-w-[380px] h-[70vh] max-h-[560px] rounded-2xl overflow-hidden flex flex-col"
-          style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", boxShadow: "0 30px 80px -20px rgba(2,132,199,0.45)" }}
+          style={{ background: "#FFFFFF", border: "1px solid #E4E4E7", boxShadow: "0 20px 50px -12px rgba(9,9,11,0.18)" }}
         >
           {/* Header */}
-          <div className="px-4 py-3 flex items-center gap-2.5" style={{ background: "linear-gradient(135deg,#0B1220 0%,#0369A1 60%,#0EA5E9 100%)", color: "#fff" }}>
+          <div className="px-4 py-3 flex items-center gap-2.5 bg-[#155EEF] text-white">
             <img
               src="/easibie-icon.svg"
               alt="Easibie"
@@ -168,8 +168,8 @@ export function AiChatbot() {
                     className="max-w-[85%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed"
                     style={
                       isUser
-                        ? { background: "linear-gradient(135deg,#0369A1,#38BDF8)", color: "#fff", borderBottomRightRadius: 4 }
-                        : { background: "#fff", border: "1px solid #E2E8F0", color: "#0B1220", borderBottomLeftRadius: 4 }
+                        ? { background: "#155EEF", color: "#fff", borderBottomRightRadius: 4 }
+                        : { background: "#fff", border: "1px solid #E4E4E7", color: "#09090B", borderBottomLeftRadius: 4 }
                     }
                   >
                     {isUser ? text : <div className="prose prose-sm max-w-none"><ReactMarkdown>{text || "…"}</ReactMarkdown></div>}
@@ -205,8 +205,7 @@ export function AiChatbot() {
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              className="w-9 h-9 rounded-lg grid place-items-center text-white disabled:opacity-50"
-              style={{ background: "linear-gradient(135deg,#0369A1,#38BDF8)" }}
+              className="w-9 h-9 rounded-lg grid place-items-center text-white bg-[#155EEF] hover:bg-[#1149C7] disabled:opacity-50"
             >
               {busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             </button>
@@ -219,10 +218,8 @@ export function AiChatbot() {
         onPointerDown={(e) => dragControls.start(e)}
         onClick={() => setOpen((v) => !v)}
         aria-label="Open help chat"
-        className="pointer-events-auto w-14 h-14 rounded-full grid place-items-center text-white transition-transform hover:scale-105 relative"
+        className="pointer-events-auto w-14 h-14 rounded-full grid place-items-center text-white bg-[#155EEF] hover:bg-[#1149C7] transition-transform hover:scale-105 relative shadow-lg"
         style={{
-          background: "linear-gradient(135deg,#0369A1 0%,#0EA5E9 50%,#38BDF8 100%)",
-          boxShadow: "0 18px 40px -10px rgba(14,165,233,0.55), 0 0 0 4px rgba(14,165,233,0.18)",
           cursor: "move",
         }}
         whileTap={{ scale: 0.92 }}

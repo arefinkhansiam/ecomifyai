@@ -14,12 +14,12 @@ type Event = { product_id: string; event_type: string; created_at: string; metad
 type Sess = { product_id: string; device_type: string | null; os_type: string | null; country: string | null; time_spent_seconds: number; did_interact: boolean; created_at: string };
 type Fb = { product_id: string; liked: boolean; created_at: string };
 
-const GRAD_BLUE = "#0EA5E9";
-const GRAD_CYAN = "#38BDF8";
-const GRAD_DEEP = "#0369A1";
+const GRAD_BLUE = "#155EEF";
+const GRAD_CYAN = "#3B82F6";
+const GRAD_DEEP = "#1E40AF";
 const GRAD_GREEN = "#10B981";
-const GRAD_VIOLET = "#7C3AED";
-const COLORS = [GRAD_BLUE, GRAD_GREEN, GRAD_VIOLET, "#F59E0B", "#EC4899", "#06B6D4"];
+const GRAD_VIOLET = "#09090B";
+const COLORS = ["#155EEF", "#3B82F6", "#60A5FA", "#93C5FD", "#1E40AF", "#09090B"];
 
 const RANGES = [
   { key: "7d", label: "7 days", days: 7 },
@@ -101,13 +101,13 @@ function AnalyticsPage() {
   }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
   const funnel = [
-    { stage: "Views", count: totalViews, color: GRAD_VIOLET },
-    { stage: "Try-on started", count: events.filter((e) => e.event_type === "tryon_started").length, color: GRAD_BLUE },
-    { stage: "Camera granted", count: events.filter((e) => e.event_type === "camera_permission_granted").length, color: "#0284C7" },
-    { stage: "Tracking active", count: events.filter((e) => e.event_type === "tracking_initialized").length, color: "#0EA5E9" },
-    { stage: "Try-on completed", count: totalTryons, color: GRAD_CYAN },
-    { stage: "Liked / engaged", count: totalLikes + totalWishlist, color: GRAD_GREEN },
-    { stage: "Shared", count: totalShares, color: "#F59E0B" },
+    { stage: "Views", count: totalViews, color: "#155EEF" },
+    { stage: "Try-on started", count: events.filter((e) => e.event_type === "tryon_started").length, color: "#155EEF" },
+    { stage: "Camera granted", count: events.filter((e) => e.event_type === "camera_permission_granted").length, color: "#2563EB" },
+    { stage: "Tracking active", count: events.filter((e) => e.event_type === "tracking_initialized").length, color: "#3B82F6" },
+    { stage: "Try-on completed", count: totalTryons, color: "#155EEF" },
+    { stage: "Liked / engaged", count: totalLikes + totalWishlist, color: "#10B981" },
+    { stage: "Shared", count: totalShares, color: "#60A5FA" },
     { stage: "Failed", count: events.filter((e) => e.event_type === "tryon_failed" || e.event_type === "camera_permission_denied").length, color: "#EF4444" },
   ];
 
@@ -190,19 +190,14 @@ function AnalyticsPage() {
         <div className="h-72">
           <ResponsiveContainer>
             <AreaChart data={byDay}>
-              <defs>
-                <linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={GRAD_VIOLET} stopOpacity={0.4} /><stop offset="100%" stopColor={GRAD_VIOLET} stopOpacity={0} /></linearGradient>
-                <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={GRAD_BLUE} stopOpacity={0.5} /><stop offset="100%" stopColor={GRAD_BLUE} stopOpacity={0} /></linearGradient>
-                <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={GRAD_GREEN} stopOpacity={0.5} /><stop offset="100%" stopColor={GRAD_GREEN} stopOpacity={0} /></linearGradient>
-              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
               <XAxis dataKey="day" stroke="#94A3B8" tick={{ fontSize: 11 }} />
               <YAxis stroke="#94A3B8" tick={{ fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "#0B1220", border: "1px solid #0EA5E9", borderRadius: 8, color: "#E2E8F0", fontSize: 12 }} />
+              <Tooltip contentStyle={{ background: "#09090B", border: "1px solid #27272A", borderRadius: 8, color: "#FAFAFA", fontSize: 12 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Area type="monotone" dataKey="views" stroke={GRAD_VIOLET} fill="url(#gv)" strokeWidth={2} />
-              <Area type="monotone" dataKey="tryons" stroke={GRAD_BLUE} fill="url(#gt)" strokeWidth={2} />
-              <Area type="monotone" dataKey="likes" stroke={GRAD_GREEN} fill="url(#gl)" strokeWidth={2} />
+              <Area type="monotone" dataKey="views" stroke="#09090B" fill="#09090B" fillOpacity={0.08} strokeWidth={2} />
+              <Area type="monotone" dataKey="tryons" stroke="#155EEF" fill="#155EEF" fillOpacity={0.14} strokeWidth={2} />
+              <Area type="monotone" dataKey="likes" stroke="#10B981" fill="#10B981" fillOpacity={0.12} strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

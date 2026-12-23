@@ -385,7 +385,7 @@ function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () =
         {/* Readiness progress strip */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#E4E4E7]/70">
           <div
-            className={`h-full ${readiness.status === "ready" ? "bg-emerald-500" : "bg-amber-500"}`}
+            className={`h-full ${readiness.status === "ready" ? "bg-emerald-500" : "bg-[#155EEF]"}`}
             style={{ width: `${readiness.score}%` }}
           />
         </div>
