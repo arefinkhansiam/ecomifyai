@@ -71,35 +71,49 @@ const SUBTYPE_OPTIONS: Record<ArCategory, { value: ArSubtype; label: string }[]>
 };
 
 const MODE_INFO: Record<ArCategory, { label: string; desc: string; Icon: typeof Glasses; accept: string; hint: string }> = {
+  clothing: {
+    label: "Fashion & Clothing",
+    desc: "T-shirts, shirts, hoodies, dresses & trousers",
+    Icon: Shirt,
+    accept: "image/jpeg,image/png,image/webp",
+    hint: "Upload a clean garment photo for AI Photo Try-On",
+  },
   eyewear: {
-    label: "Eyewear AR",
-    desc: "Live face-tracked glasses & sunglasses",
+    label: "Eyewear",
+    desc: "Optical glasses & sunglasses",
     Icon: Glasses,
     accept: "image/jpeg,image/png,image/webp",
-    hint: "Upload front-facing eyewear photo (transparent PNG/WebP for live camera, or JPG for AI Photo Try-On)",
+    hint: "Upload front-facing eyewear photo for AI Photo Try-On",
   },
   jewellery: {
-    label: "Jewellery AR",
+    label: "Jewellery",
     desc: "Rings, watches, bracelets, earrings & necklaces",
     Icon: Gem,
     accept: "image/jpeg,image/png,image/webp",
-    hint: "Upload clean jewellery photo (transparent PNG/WebP for live camera, or JPG for AI Photo Try-On)",
-  },
-  clothing: {
-    label: "Clothing Try-On",
-    desc: "Live 2D body-aligned overlay + AI Photo Try-On",
-    Icon: Shirt,
-    accept: "image/jpeg,image/png,image/webp",
-    hint: "Upload flat-lay or ghost-mannequin garment photo",
+    hint: "Upload clean jewellery photo for AI Photo Try-On",
   },
   furniture: {
-    label: "Furniture Try-On",
-    desc: "AI Room Placement & Environment Transformation",
+    label: "Furniture",
+    desc: "AI Room Placement & interior styling",
     Icon: Sofa,
     accept: "image/jpeg,image/png,image/webp",
     hint: "Upload furniture reference photo for AI Room Placement",
   },
 };
+
+const CLOTHING_SUBCATEGORIES = [
+  { label: "T-shirts", subtype: "top" as ArSubtype, type: "tshirt" as ClothingProductType },
+  { label: "Shirts", subtype: "top" as ArSubtype, type: "tshirt" as ClothingProductType },
+  { label: "Hoodies", subtype: "top" as ArSubtype, type: "hoodie" as ClothingProductType },
+  { label: "Sweaters", subtype: "top" as ArSubtype, type: "hoodie" as ClothingProductType },
+  { label: "Jackets", subtype: "top" as ArSubtype, type: "jacket" as ClothingProductType },
+  { label: "Jeans", subtype: "bottom" as ArSubtype, type: "jeans" as ClothingProductType },
+  { label: "Trousers", subtype: "bottom" as ArSubtype, type: "jeans" as ClothingProductType },
+  { label: "Shorts", subtype: "bottom" as ArSubtype, type: "shorts" as ClothingProductType },
+  { label: "Dresses", subtype: "dress" as ArSubtype, type: "dress" as ClothingProductType },
+  { label: "Skirts", subtype: "bottom" as ArSubtype, type: "skirt" as ClothingProductType },
+  { label: "Other", subtype: "top" as ArSubtype, type: "custom" as ClothingProductType },
+] as const;
 
 const FONT_OPTIONS = ["Inter", "Space Grotesk", "Plus Jakarta Sans", "DM Sans", "Manrope"];
 
@@ -798,46 +812,86 @@ function UploadPage() {
       <div className="w-full grid grid-cols-1 xl:grid-cols-[1.15fr_0.85fr] gap-6 items-start">
         {/* LEFT COLUMN: Category + Product Details */}
         <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-6">
-          {/* STEP 1 — TRY-ON CATEGORY */}
-          <div>
-            <h4 className="text-[15px] font-semibold text-[#09090B] m-0">1. Try-On Category</h4>
-            <p className="text-xs text-[#71717A] mt-1 mb-3">
-              Select the clothing category for this product.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {([
-                { label: "T-shirts", subtype: "top", type: "tshirt" },
-                { label: "Shirts", subtype: "top", type: "tshirt" },
-                { label: "Hoodies", subtype: "top", type: "hoodie" },
-                { label: "Sweaters", subtype: "top", type: "hoodie" },
-                { label: "Jackets", subtype: "top", type: "jacket" },
-                { label: "Jeans", subtype: "bottom", type: "jeans" },
-                { label: "Trousers", subtype: "bottom", type: "jeans" },
-                { label: "Shorts", subtype: "bottom", type: "shorts" },
-                { label: "Dresses", subtype: "dress", type: "dress" },
-                { label: "Skirts", subtype: "bottom", type: "skirt" },
-                { label: "Other", subtype: "top", type: "custom" },
-              ] as const).map((cat) => {
-                const active = arMode === "clothing" && richChart.productType === cat.type && subtype === cat.subtype;
-                return (
-                  <button
-                    key={cat.label}
-                    type="button"
-                    onClick={() => {
-                      setArMode("clothing");
-                      setSubtype(cat.subtype as ArSubtype);
-                      setRichChart((prev) => ({ ...prev, productType: cat.type as ClothingProductType }));
-                    }}
-                    className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium border transition-colors ${
-                      active
-                        ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
-                        : "border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+          {/* STEP 1 — TRY-ON CATEGORY & SUBCATEGORY */}
+          <div className="space-y-4">
+            <div>
+              <h4 className="text-[15px] font-semibold text-[#09090B] m-0">1. Try-On Category</h4>
+              <p className="text-xs text-[#71717A] mt-1 mb-3">
+                Select a main category, then pick its subcategory.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {(["clothing", "eyewear", "jewellery", "furniture"] as ArCategory[]).map((catKey) => {
+                  const info = MODE_INFO[catKey];
+                  const Icon = info.Icon;
+                  const active = arMode === catKey;
+                  return (
+                    <button
+                      key={catKey}
+                      type="button"
+                      onClick={() => {
+                        setArMode(catKey);
+                        const firstSub = SUBTYPE_OPTIONS[catKey]?.[0]?.value;
+                        if (firstSub) setSubtype(firstSub);
+                      }}
+                      className={`rounded-xl border p-3 text-left transition-all flex items-center gap-2.5 ${
+                        active
+                          ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                          : "border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]"
+                      }`}
+                    >
+                      <Icon size={16} className="shrink-0" />
+                      <span className="text-[12.5px] font-semibold truncate">{info.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* SUBCATEGORY UNDER SELECTED CATEGORY */}
+            <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">
+                {MODE_INFO[arMode].label} Subcategory
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {arMode === "clothing"
+                  ? CLOTHING_SUBCATEGORIES.map((cat) => {
+                      const active = richChart.productType === cat.type && subtype === cat.subtype;
+                      return (
+                        <button
+                          key={cat.label}
+                          type="button"
+                          onClick={() => {
+                            setSubtype(cat.subtype);
+                            setRichChart((prev) => ({ ...prev, productType: cat.type }));
+                          }}
+                          className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium border transition-colors ${
+                            active
+                              ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                              : "border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#F4F4F5]"
+                          }`}
+                        >
+                          {cat.label}
+                        </button>
+                      );
+                    })
+                  : SUBTYPE_OPTIONS[arMode].map((sub) => {
+                      const active = subtype === sub.value;
+                      return (
+                        <button
+                          key={sub.value}
+                          type="button"
+                          onClick={() => setSubtype(sub.value)}
+                          className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium border transition-colors ${
+                            active
+                              ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                              : "border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#F4F4F5]"
+                          }`}
+                        >
+                          {sub.label}
+                        </button>
+                      );
+                    })}
+              </div>
             </div>
           </div>
 
