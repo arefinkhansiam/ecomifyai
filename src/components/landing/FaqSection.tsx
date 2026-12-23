@@ -5,35 +5,35 @@ import { ChevronDown } from "lucide-react";
 const FAQS = [
   {
     q: "What is Easibie?",
-    a: "Easibie is a SaaS platform for e-commerce merchants that turns standard product photographs into interactive AI virtual try-on and room placement experiences.",
+    a: "Easibie is an AI Clothing Virtual Try-On SaaS platform for e-commerce stores. It turns standard clothing product photos into interactive AI Photo Try-On and 2D Live Camera Try-On experiences.",
   },
   {
-    q: "How does AI Virtual Try-On work?",
-    a: "You upload product images (and optional extra angles) in the dashboard. Shoppers open the viewer on your product page, capture or upload a photo, and our AI compositing pipeline generates a preview wearing or placing the item.",
+    q: "How do AI Photo Try-On and 2D Live Camera Try-On work?",
+    a: "For AI Photo Try-On, shoppers upload or capture a photo and AI composites the selected garment onto them with a Before & After comparison. For 2D Live Camera Try-On, Easibie aligns a transparent 2D garment overlay to the shopper's shoulders and hips in real time—no 3D models or 3D AR required.",
   },
   {
     q: "Which product categories are supported?",
-    a: "Easibie supports clothing (tops, bottoms, outerwear), accessories and jewellery (eyewear, watches, bags, necklaces), cosmetics (lipstick, blush, eyeshadow), and furniture or home decor.",
+    a: "Easibie focuses on clothing and apparel, including tops, shirts, jackets, dresses, knitwear, and trousers.",
+  },
+  {
+    q: "How do Smart Size and Size Guard work?",
+    a: "Merchants configure product-specific size charts (XS–XXL, numeric, EU, US, or UK). Shoppers enter their height, preferred fit, or body measurements to get a recommended size, confidence level, and Size Guard warnings when a selected size may be too tight or loose.",
+  },
+  {
+    q: "How do AI Mix & Match and same-store upselling work?",
+    a: "Easibie recommends complementary clothing items strictly from your own store catalog—using merchant-selected pairings, AI-assisted matching, or a hybrid of both.",
   },
   {
     q: "Do shoppers need to install an app?",
-    a: "No. Everything runs directly in the shopper's mobile or desktop web browser via a responsive modal or hosted try-on link.",
-  },
-  {
-    q: "How do I integrate Easibie into my store?",
-    a: "Copy the universal <script> widget snippet, iframe code, direct try-on URL, or PNG QR code from your Easibie dashboard and paste it into any product template.",
+    a: "No. Everything runs directly in the shopper's mobile or desktop web browser via your storefront widget or hosted try-on link.",
   },
   {
     q: "Does Easibie support Shopify?",
-    a: "Easibie includes a Shopify Liquid snippet you can paste into product templates (such as sections/main-product.liquid), alongside Shopify OAuth and catalog sync tools in the dashboard.",
+    a: "Yes. Easibie includes Shopify OAuth product sync, a Liquid snippet for product templates, and universal <script> embed code for custom storefronts.",
   },
   {
     q: "Can I track shopper engagement?",
-    a: "Yes. Easibie logs session views, try-on starts and completions, likes, shares, device types, countries, and dwell time in the Analytics and Customers views.",
-  },
-  {
-    q: "How do I get started?",
-    a: "Create a free account, upload your first product photo in the dashboard, and copy your embed snippet or QR code to test the try-on flow.",
+    a: "Yes. Easibie logs session views, try-on completions, Smart Size usage, Mix & Match clicks, share cards, and reviews inside your merchant dashboard.",
   },
 ];
 

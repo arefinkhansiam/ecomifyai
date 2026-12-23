@@ -56,7 +56,7 @@ const ARTICLES: Article[] = [
     summary:
       "How clear visual context helps shoppers compare options and feel confident about what they are ordering.",
     body: [
-      "Online shoppers cannot pick up fabric or walk around furniture in person. Every uncertainty around proportion, colour, or styling adds hesitation.",
+      "Online shoppers cannot pick up fabric or try on a jacket in person. Every uncertainty around proportion, fit, or styling adds hesitation.",
       "Giving customers a personalised preview alongside standard product photography bridges that gap without requiring extra apps or accounts.",
       "Combined with scannable QR codes on packaging or lookbooks, merchants can connect offline browsing directly to an interactive digital preview.",
     ],

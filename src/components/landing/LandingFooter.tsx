@@ -44,7 +44,8 @@ export function LandingFooter() {
           <div>
             <EasibieLogo size="md" textColor="text-white" />
             <p className="mt-4 text-[14px] leading-relaxed text-[#A3A3A3] max-w-[280px]">
-              AI-powered virtual try-on and product visualisation for modern e-commerce stores.
+              AI Clothing Virtual Try-On, Smart Size, and Mix &amp; Match for modern apparel
+              stores.
             </p>
           </div>
 
@@ -80,7 +81,7 @@ export function LandingFooter() {
 
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#A3A3A3]">
           <div>© 2026 Easibie. All rights reserved.</div>
-          <div>Built for e-commerce product visualisation</div>
+          <div>Built for AI clothing virtual try-on</div>
         </div>
       </div>
     </footer>

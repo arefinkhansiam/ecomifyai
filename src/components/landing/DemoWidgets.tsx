@@ -70,11 +70,11 @@ export function DemoCopy() {
   </div>;
 }
 
-export function DemoCategoryPicker({ furniture = false }: { furniture?: boolean }) {
-  const options = furniture ? ["Living room", "Bedroom", "Office"] : ["Eyewear", "Jewellery", "Watches & Bags", "Cosmetics"];
-  const [selected, setSelected] = useState(options[0] ?? "Eyewear");
+export function DemoCategoryPicker() {
+  const options = ["Shirts & Tops", "Jackets & Coats", "Dresses", "Trousers"];
+  const [selected, setSelected] = useState(options[0] ?? "Shirts & Tops");
   return <div className="space-y-3">
     <div className="flex flex-wrap gap-2">{options.map((option) => <button type="button" key={option} aria-pressed={selected === option} onClick={() => setSelected(option)} className={`rounded-lg border border-border px-3 py-2 text-xs ${selected === option ? "bg-demo-blue text-primary-foreground" : "bg-surface text-foreground"}`}>{option}</button>)}</div>
-    <motion.div key={selected} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg bg-demo-wash p-3 text-xs text-foreground" role="status">{selected} selected · {furniture ? "Room placement sample" : "Category preview"}</motion.div>
+    <motion.div key={selected} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg bg-demo-wash p-3 text-xs text-foreground" role="status">{selected} selected · 2D body-aligned preview</motion.div>
   </div>;
 }
