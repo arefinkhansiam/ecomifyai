@@ -53,41 +53,62 @@ function EmbedPage() {
   const [qrTheme, setQrTheme] = useState<QrTheme>("dark_on_light");
   const [qrSize, setQrSize] = useState<256 | 512 | 1024>(512);
   const [showHangTag, setShowHangTag] = useState(true);
+  const [showBrandLogo, setShowBrandLogo] = useState(true);
+  const [showBrandName, setShowBrandName] = useState(true);
+  const [showProductName, setShowProductName] = useState(true);
+  const [brandName, setBrandName] = useState("Easibie");
+  const [brandLogoUrl, setBrandLogoUrl] = useState<string>("/easibie-icon.svg");
   const [activeTab, setActiveTab] = useState<SnippetTab>("script");
-  const [utmSource, setUtmSource] = useState("");
-  const [utmCampaign, setUtmCampaign] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "https://easibie.com";
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("ar_products")
-      .select("id, product_name, button_label, button_bg_color, button_text_color, button_border_radius")
-      .eq("user_id", user.id)
-      .in("status", ["ready", "published"])
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        const rows = (data ?? []) as any[];
-        setProducts(rows);
-        const requested =
-          search.product && rows.some((p) => p.id === search.product) ? search.product : rows[0]?.id;
-        if (requested) setSelected(requested);
-      });
+    Promise.all([
+      supabase
+        .from("ar_products")
+        .select("id, product_name, button_label, button_bg_color, button_text_color, button_border_radius")
+        .eq("user_id", user.id)
+        .in("status", ["ready", "published"])
+        .order("created_at", { ascending: false }),
+      supabase.from("tryon_branding").select("store_name, logo_url").eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("business_name, store_name").eq("id", user.id).maybeSingle(),
+      supabase.from("user_plans").select("plan").eq("user_id", user.id).maybeSingle(),
+    ]).then(async ([{ data }, { data: branding }, { data: profile }, { data: planRow }]) => {
+      const rows = (data ?? []) as any[];
+      setProducts(rows);
+      const requested =
+        search.product && rows.some((p) => p.id === search.product) ? search.product : rows[0]?.id;
+      if (requested) setSelected(requested);
+
+      const isPaid = ((planRow as any)?.plan || "free") !== "free";
+      if (isPaid) {
+        const resolvedName =
+          (branding as any)?.store_name ||
+          (profile as any)?.business_name ||
+          (profile as any)?.store_name ||
+          "Easibie";
+        setBrandName(resolvedName);
+        const rawLogo = (branding as any)?.logo_url;
+        if (rawLogo) {
+          if (/^https?:\/\//i.test(rawLogo)) {
+            setBrandLogoUrl(rawLogo);
+          } else {
+            const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(rawLogo, 3600);
+            if (signed?.signedUrl) setBrandLogoUrl(signed.signedUrl);
+          }
+        }
+      }
+    });
   }, [user, search.product]);
 
   const selectedProduct = products.find((p) => p.id === selected);
 
   const url = useMemo(() => {
     if (!selected) return "";
-    const base = `${origin}/ar/view/${selected}`;
-    const params = new URLSearchParams();
-    if (utmSource.trim()) params.set("utm_source", utmSource.trim());
-    if (utmCampaign.trim()) params.set("utm_campaign", utmCampaign.trim());
-    const qs = params.toString();
-    return qs ? `${base}?${qs}` : base;
-  }, [selected, origin, utmSource, utmCampaign]);
+    return `${origin}/ar/view/${selected}`;
+  }, [selected, origin]);
 
   useEffect(() => {
     if (!url) return;
@@ -257,21 +278,43 @@ function EmbedPage() {
             <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-5 flex flex-col items-center text-center">
               {qrData ? (
                 <div
-                  className={`rounded-xl border border-[#E4E4E7] p-4 ${
+                  className={`rounded-xl border border-[#E4E4E7] p-4 min-w-[224px] ${
                     qrTheme === "light_on_dark" ? "bg-[#09090B] text-white" : "bg-white text-[#09090B]"
                   }`}
                 >
+                  {(showBrandLogo || showBrandName) && (
+                    <div className="mb-3 pb-2.5 border-b border-current/10 flex items-center justify-center gap-2">
+                      {showBrandLogo && (
+                        <img
+                          src={brandLogoUrl}
+                          alt={brandName}
+                          className="w-6 h-6 rounded-md object-cover shrink-0"
+                        />
+                      )}
+                      {showBrandName && (
+                        <span className="text-[13px] font-bold tracking-tight truncate max-w-[160px]">
+                          {brandName}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   <img
                     src={qrData}
                     alt={`QR code for ${selectedProduct?.product_name ?? "product"}`}
                     className="w-48 h-48 mx-auto rounded-lg"
                   />
-                  {showHangTag && (
+
+                  {(showHangTag || showProductName) && (
                     <div className="mt-3 pt-2.5 border-t border-current/10">
-                      <div className="text-[12px] font-semibold">Scan to Try On Virtually</div>
-                      <div className="text-[10.5px] opacity-70 truncate max-w-[190px]">
-                        {selectedProduct?.product_name}
-                      </div>
+                      {showHangTag && (
+                        <div className="text-[12px] font-semibold">Scan to Try On Virtually</div>
+                      )}
+                      {showProductName && (
+                        <div className="text-[11px] opacity-75 truncate max-w-[196px] mx-auto mt-0.5">
+                          {selectedProduct?.product_name}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -279,26 +322,117 @@ function EmbedPage() {
                 <div className="w-48 h-48 rounded-xl bg-[#E4E4E7] animate-pulse" />
               )}
 
-              <label className="mt-3 inline-flex items-center gap-2 text-[12px] text-[#52525B] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showHangTag}
-                  onChange={(e) => setShowHangTag(e.target.checked)}
-                  className="accent-[#155EEF]"
-                />
-                <Tag size={12} /> Show hang-tag label preview
-              </label>
+              {/* ON/OFF Toggles for QR Card Elements */}
+              <div className="mt-4 w-full max-w-[280px] grid grid-cols-2 gap-2 text-left">
+                {(
+                  [
+                    { label: "Brand Logo", checked: showBrandLogo, onChange: setShowBrandLogo },
+                    { label: "Brand Name", checked: showBrandName, onChange: setShowBrandName },
+                    { label: "Product Name", checked: showProductName, onChange: setShowProductName },
+                    { label: "Scan Label", checked: showHangTag, onChange: setShowHangTag },
+                  ] as const
+                ).map((item) => (
+                  <label
+                    key={item.label}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[11.5px] font-medium text-[#09090B] cursor-pointer"
+                  >
+                    <span className="truncate">{item.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={item.checked}
+                      onChange={(e) => item.onChange(e.target.checked)}
+                      className="accent-[#155EEF]"
+                    />
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               {qrData && (
-                <a
-                  href={qrData}
-                  download={`easibie-qr-${selected.slice(0, 8)}-${qrSize}px.png`}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const pad = Math.round(qrSize * 0.08);
+                    const hasHeader = showBrandLogo || showBrandName;
+                    const hasFooter = showHangTag || showProductName;
+                    const headerH = hasHeader ? Math.round(qrSize * 0.14) : 0;
+                    const footerH = hasFooter ? Math.round(qrSize * 0.16) : 0;
+                    const w = qrSize + pad * 2;
+                    const h = qrSize + pad * 2 + headerH + footerH;
+                    const canvas = document.createElement("canvas");
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    if (!ctx) return;
+                    const isDark = qrTheme === "light_on_dark";
+                    ctx.fillStyle = isDark ? "#09090B" : "#FFFFFF";
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = isDark ? "#FFFFFF" : "#09090B";
+
+                    if (hasHeader) {
+                      ctx.font = `700 ${Math.round(qrSize * 0.055)}px Inter, sans-serif`;
+                      ctx.textBaseline = "middle";
+                      ctx.textAlign = "center";
+                      const centerY = pad + headerH / 2 - 4;
+                      if (showBrandLogo) {
+                        try {
+                          const logoImg = new Image();
+                          logoImg.crossOrigin = "anonymous";
+                          await new Promise<void>((res, rej) => {
+                            logoImg.onload = () => res();
+                            logoImg.onerror = () => rej();
+                            logoImg.src = brandLogoUrl;
+                          });
+                          const iconSize = Math.round(qrSize * 0.075);
+                          const textW = showBrandName ? ctx.measureText(brandName).width + 12 : 0;
+                          const startX = (w - iconSize - textW) / 2;
+                          ctx.drawImage(logoImg, startX, centerY - iconSize / 2, iconSize, iconSize);
+                          if (showBrandName) {
+                            ctx.textAlign = "left";
+                            ctx.fillText(brandName, startX + iconSize + 12, centerY);
+                          }
+                        } catch {
+                          if (showBrandName) ctx.fillText(brandName, w / 2, centerY);
+                        }
+                      } else if (showBrandName) {
+                        ctx.fillText(brandName, w / 2, centerY);
+                      }
+                    }
+
+                    const qrImg = new Image();
+                    await new Promise<void>((res) => {
+                      qrImg.onload = () => res();
+                      qrImg.src = qrData;
+                    });
+                    ctx.drawImage(qrImg, pad, pad + headerH, qrSize, qrSize);
+
+                    if (hasFooter) {
+                      ctx.textAlign = "center";
+                      ctx.textBaseline = "middle";
+                      let y = pad + headerH + qrSize + Math.round(footerH * 0.35);
+                      if (showHangTag) {
+                        ctx.font = `600 ${Math.round(qrSize * 0.045)}px Inter, sans-serif`;
+                        ctx.fillText("Scan to Try On Virtually", w / 2, y);
+                        y += Math.round(qrSize * 0.06);
+                      }
+                      if (showProductName && selectedProduct?.product_name) {
+                        ctx.font = `500 ${Math.round(qrSize * 0.04)}px Inter, sans-serif`;
+                        ctx.globalAlpha = 0.75;
+                        ctx.fillText(selectedProduct.product_name, w / 2, y);
+                        ctx.globalAlpha = 1;
+                      }
+                    }
+
+                    const a = document.createElement("a");
+                    a.href = canvas.toDataURL("image/png");
+                    a.download = `easibie-qr-${selected.slice(0, 8)}-${qrSize}px.png`;
+                    a.click();
+                  }}
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#155EEF] px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7]"
                 >
                   <Download size={13} /> Download PNG
-                </a>
+                </button>
               )}
               <button
                 type="button"
