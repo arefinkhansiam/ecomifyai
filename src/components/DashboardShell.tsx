@@ -31,6 +31,7 @@ import {
   Ruler,
   Search,
   Star,
+  Layers,
 } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -57,7 +58,7 @@ const NAV_CORE = [
   { to: "/dashboard", label: "Overview", tKey: "nav.overview", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/products", label: "Products", tKey: "nav.products", icon: Box },
   { to: "/dashboard/upload", label: "New Try-On", tKey: "nav.new_tryon", icon: Upload },
-  { to: "/dashboard/upsell", label: "Upsell", tKey: "nav.upsell", icon: null },
+  { to: "/dashboard/upsell", label: "Upsell", tKey: "nav.upsell", icon: Layers },
 ] as const;
 
 const NAV_STOREFRONT = [
