@@ -41,6 +41,7 @@ import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardShopifyRouteImport } from './routes/_authenticated/dashboard.shopify'
 import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_authenticated/dashboard.upload'
+import { Route as AuthenticatedDashboardUpsellRouteImport } from './routes/_authenticated/dashboard.upsell'
 import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
 import { Route as ApiPublicArEventsRouteImport } from './routes/api/public/ar-events'
 import { Route as ApiPublicArWorkerCallbackRouteImport } from './routes/api/public/ar-worker-callback'
@@ -241,6 +242,12 @@ const AuthenticatedDashboardUploadRoute =
     path: '/dashboard/upload',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardUpsellRoute =
+  AuthenticatedDashboardUpsellRouteImport.update({
+    id: '/dashboard/upsell',
+    path: '/dashboard/upsell',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicArComposeRoute = ApiPublicArComposeRouteImport.update({
   id: '/api/public/ar-compose',
   path: '/api/public/ar-compose',
@@ -379,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
+  '/dashboard/upsell': typeof AuthenticatedDashboardUpsellRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
@@ -431,6 +439,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
+  '/dashboard/upsell': typeof AuthenticatedDashboardUpsellRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
@@ -486,6 +495,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/_authenticated/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
+  '/_authenticated/dashboard/upsell': typeof AuthenticatedDashboardUpsellRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
   '/api/public/ar-events': typeof ApiPublicArEventsRoute
   '/api/public/ar-worker-callback': typeof ApiPublicArWorkerCallbackRoute
@@ -541,6 +551,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/shopify'
     | '/dashboard/upload'
+    | '/dashboard/upsell'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
@@ -593,6 +604,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/shopify'
     | '/dashboard/upload'
+    | '/dashboard/upsell'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
@@ -647,6 +659,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/shopify'
     | '/_authenticated/dashboard/upload'
+    | '/_authenticated/dashboard/upsell'
     | '/api/public/ar-compose'
     | '/api/public/ar-events'
     | '/api/public/ar-worker-callback'
@@ -928,6 +941,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardUploadRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/upsell': {
+      id: '/_authenticated/dashboard/upsell'
+      path: '/dashboard/upsell'
+      fullPath: '/dashboard/upsell'
+      preLoaderRoute: typeof AuthenticatedDashboardUpsellRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/ar-compose': {
       id: '/api/public/ar-compose'
       path: '/api/public/ar-compose'
@@ -1112,6 +1132,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardShopifyRoute: typeof AuthenticatedDashboardShopifyRoute
   AuthenticatedDashboardUploadRoute: typeof AuthenticatedDashboardUploadRoute
+  AuthenticatedDashboardUpsellRoute: typeof AuthenticatedDashboardUpsellRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
 }
 
@@ -1138,6 +1159,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
   AuthenticatedDashboardShopifyRoute: AuthenticatedDashboardShopifyRoute,
   AuthenticatedDashboardUploadRoute: AuthenticatedDashboardUploadRoute,
+  AuthenticatedDashboardUpsellRoute: AuthenticatedDashboardUpsellRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
 }
 

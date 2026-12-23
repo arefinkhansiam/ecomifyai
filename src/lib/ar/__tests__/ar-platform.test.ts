@@ -435,10 +435,17 @@ describe("Size Chart Text Parser & Starter Templates", () => {
   });
 
   it("creates empty starter templates without inventing measurements", () => {
-    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(12);
+    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(16);
+    const labels = STARTER_TEMPLATES.map((t) => t.label);
+    expect(labels).toContain("Sportswear");
+    expect(labels).toContain("Oversized Clothing");
+    expect(labels).toContain("Regular Fit");
+    expect(labels).toContain("Slim Fit");
     const tpl = createTemplateChart("jeans");
     expect(tpl.productType).toBe("jeans");
     expect(Object.keys(tpl.rows[0].values)).toHaveLength(0);
+    const oversized = createTemplateChart("tshirt", "oversized");
+    expect(oversized.fit?.fitProfile).toBe("oversized");
   });
 });
 

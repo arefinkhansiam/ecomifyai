@@ -22,6 +22,7 @@ export interface SavedSizeChart {
   id: string;
   name: string;
   category: ClothingProductType;
+  scope?: "product" | "universal" | "bulk";
   isDefaultForCategory?: boolean;
   sourceType: "manual" | "pasted" | "image" | "template";
   sourceImageUrl?: string | null;
@@ -33,21 +34,26 @@ export interface SizeChartTemplate {
   id: string;
   label: string;
   category: ClothingProductType;
+  fitProfile?: "regular" | "slim" | "oversized";
   description: string;
 }
 
 export const STARTER_TEMPLATES: SizeChartTemplate[] = [
-  { id: "tpl-tshirt", label: "T-Shirts", category: "tshirt", description: "Chest, shoulder, body length, sleeve" },
-  { id: "tpl-shirt", label: "Shirts", category: "tshirt", description: "Chest, shoulder, body length, sleeve, waist" },
-  { id: "tpl-hoodie", label: "Hoodies", category: "hoodie", description: "Chest, shoulder, body length, sleeve, hem" },
-  { id: "tpl-sweater", label: "Sweaters", category: "hoodie", description: "Chest, shoulder, body length, sleeve, hem" },
+  { id: "tpl-tshirt", label: "T-Shirt", category: "tshirt", description: "Chest, shoulder, body length, sleeve" },
+  { id: "tpl-shirt", label: "Shirt", category: "tshirt", description: "Chest, shoulder, body length, sleeve, waist" },
+  { id: "tpl-hoodie", label: "Hoodie", category: "hoodie", description: "Chest, shoulder, body length, sleeve, hem" },
+  { id: "tpl-sweater", label: "Sweater", category: "hoodie", description: "Chest, shoulder, body length, sleeve, hem" },
+  { id: "tpl-jackets", label: "Jacket", category: "jacket", description: "Chest, shoulder, body length, sleeve, hem" },
   { id: "tpl-jeans", label: "Jeans", category: "jeans", description: "Waist, hip, inseam, outseam, rise, thigh, leg opening" },
   { id: "tpl-trousers", label: "Trousers", category: "jeans", description: "Waist, hip, inseam, outseam, rise, thigh" },
   { id: "tpl-shorts", label: "Shorts", category: "shorts", description: "Waist, hip, inseam, outseam, rise, thigh" },
-  { id: "tpl-skirts", label: "Skirts", category: "skirt", description: "Waist, hip, length, hem" },
-  { id: "tpl-dresses", label: "Dresses", category: "dress", description: "Bust, waist, hip, shoulder, dress length, sleeve" },
-  { id: "tpl-jackets", label: "Jackets", category: "jacket", description: "Chest, shoulder, body length, sleeve, hem" },
-  { id: "tpl-blazers", label: "Blazers", category: "jacket", description: "Chest, shoulder, body length, sleeve, waist" },
+  { id: "tpl-skirts", label: "Skirt", category: "skirt", description: "Waist, hip, length, hem" },
+  { id: "tpl-dresses", label: "Dress", category: "dress", description: "Bust, waist, hip, shoulder, dress length, sleeve" },
+  { id: "tpl-blazers", label: "Blazer", category: "jacket", description: "Chest, shoulder, body length, sleeve, waist" },
+  { id: "tpl-sportswear", label: "Sportswear", category: "tshirt", description: "Chest, shoulder, body length, sleeve (athletic)" },
+  { id: "tpl-oversized", label: "Oversized Clothing", category: "tshirt", fitProfile: "oversized", description: "Relaxed chest, dropped shoulder, length, sleeve" },
+  { id: "tpl-regular-fit", label: "Regular Fit", category: "tshirt", fitProfile: "regular", description: "Standard chest, shoulder, body length, sleeve" },
+  { id: "tpl-slim-fit", label: "Slim Fit", category: "tshirt", fitProfile: "slim", description: "Tailored chest, shoulder, body length, sleeve" },
   { id: "tpl-custom", label: "Custom Clothing", category: "custom", description: "Start blank and add custom fields" },
 ];
 
@@ -178,7 +184,10 @@ export function parseSizeChartText(rawText: string): ParsedSizeChartResult {
   };
 }
 
-export function createTemplateChart(category: ClothingProductType): RichSizeChart {
+export function createTemplateChart(
+  category: ClothingProductType,
+  fitProfile: "regular" | "slim" | "oversized" = "regular",
+): RichSizeChart {
   const spec = CLOTHING_TYPE_SPECS[category] ?? CLOTHING_TYPE_SPECS.tshirt;
   const defaultSizes = ["S", "M", "L", "XL"];
   return {
@@ -193,7 +202,7 @@ export function createTemplateChart(category: ClothingProductType): RichSizeChar
       values: {},
     })),
     fit: {
-      fitProfile: "regular",
+      fitProfile,
       stretchLevel: "low",
     },
     isDraft: true,

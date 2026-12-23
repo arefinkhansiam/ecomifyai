@@ -528,6 +528,17 @@ function CustomizePage() {
 
           {activeTab === "sizing" && (
             <Section title="Smart Size & Size Chart">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DBEAFE] bg-[#EEF4FF] px-3.5 py-2.5 text-[12px]">
+                <span className="text-[#09090B]">
+                  Need to paste text, upload a size chart image, or use a template?
+                </span>
+                <Link
+                  to="/dashboard/commerce"
+                  className="font-semibold text-[#155EEF] hover:underline"
+                >
+                  Open Size Studio &amp; Library →
+                </Link>
+              </div>
               <Toggle
                 label="Enable Smart Size recommendation"
                 on={smartSizeEnabled}
@@ -636,6 +647,17 @@ function CustomizePage() {
 
           {activeTab === "upsell" && (
             <Section title={`Complete Your Look & Alternatives · ${alternatives.length}/10`}>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DBEAFE] bg-[#EEF4FF] px-3.5 py-2.5 text-[12px]">
+                <span className="text-[#09090B]">
+                  Configure Manual, AI Auto, or Hybrid Upsell recommendations in the dedicated Upsell workspace.
+                </span>
+                <Link
+                  to="/dashboard/upsell"
+                  className="font-semibold text-[#155EEF] hover:underline"
+                >
+                  Open Upsell Dashboard →
+                </Link>
+              </div>
               <p className="text-[11px]" style={{ color: "var(--ink-soft)" }}>
                 Shown in &quot;Complete Your Look&quot; and when a shopper requests an alternative.
               </p>

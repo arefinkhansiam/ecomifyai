@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   CLOTHING_TYPE_SPECS,
@@ -21,7 +21,6 @@ import {
   Image as ImageIcon,
   Layers,
   Monitor,
-  PenLine,
   Search,
   Smartphone,
   Sparkles,
@@ -30,13 +29,14 @@ import {
   X,
 } from "lucide-react";
 
-type SourceOption = "manual" | "paste" | "image" | "existing" | "template";
+type SourceOption = "paste" | "image" | "existing" | "template";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   initialChart?: RichSizeChart;
   initialName?: string;
+  initialSourceMode?: SourceOption;
   savedCharts: SavedSizeChart[];
   onSaveChart: (saved: SavedSizeChart) => void;
 }
@@ -46,11 +46,13 @@ export function SizeChartWizardModal({
   onClose,
   initialChart,
   initialName = "",
+  initialSourceMode = "paste",
   savedCharts,
   onSaveChart,
 }: Props) {
   const [step, setStep] = useState<"source" | "edit" | "preview">("source");
-  const [sourceMode, setSourceMode] = useState<SourceOption>("manual");
+  const [sourceMode, setSourceMode] = useState<SourceOption>(initialSourceMode);
+  const [chartScope, setChartScope] = useState<"product" | "universal">("universal");
   const [chartName, setChartName] = useState(initialName || "New Clothing Size Chart");
   const [chart, setChart] = useState<RichSizeChart>(
     initialChart ?? createEmptyRichChart("tshirt"),
@@ -64,6 +66,13 @@ export function SizeChartWizardModal({
   const [libSearch, setLibSearch] = useState("");
   const [libCat, setLibCat] = useState<"all" | ClothingProductType>("all");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+
+  useEffect(() => {
+    if (open) {
+      setSourceMode(initialSourceMode);
+      setStep("source");
+    }
+  }, [open, initialSourceMode]);
 
   if (!open) return null;
 
@@ -141,6 +150,7 @@ export function SizeChartWizardModal({
       id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `sc-${Date.now()}`,
       name: chartName.trim() || `${CLOTHING_TYPE_SPECS[chart.productType].label} Chart`,
       category: chart.productType,
+      scope: chartScope,
       sourceType: sourceMode === "paste" ? "pasted" : sourceMode === "existing" ? "manual" : sourceMode,
       sourceImageUrl: refImageUrl,
       chart,
@@ -213,24 +223,20 @@ export function SizeChartWizardModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {step === "source" && (
             <div className="space-y-5">
-              {/* 5 Option Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              {/* 4 Option Cards (Paste Text, Upload Image, Saved Library, Ready-Made Templates) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 {(
                   [
-                    ["manual", "Create Manually", "Interactive table builder", PenLine],
-                    ["paste", "Paste Size Text", "Excel, Sheets, supplier text", ClipboardPaste],
+                    ["paste", "Paste Text", "Excel, Sheets, supplier text", ClipboardPaste],
                     ["image", "Upload Image", "Screenshot / supplier photo OCR", ImageIcon],
                     ["existing", "Saved Library", "Reuse an existing chart", Layers],
-                    ["template", "From Template", "12 empty clothing templates", FileSpreadsheet],
+                    ["template", "Ready-Made Templates", `${STARTER_TEMPLATES.length} clothing templates`, FileSpreadsheet],
                   ] as const
                 ).map(([id, title, desc, Icon]) => (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => {
-                      setSourceMode(id);
-                      if (id === "manual") setStep("edit");
-                    }}
+                    onClick={() => setSourceMode(id)}
                     className={`rounded-xl border p-3.5 text-left transition ${
                       sourceMode === id
                         ? "border-[#155EEF] bg-[#EEF4FF]"
@@ -372,7 +378,7 @@ export function SizeChartWizardModal({
                       type="button"
                       onClick={() => {
                         setChartName(`${tpl.label} Size Chart`);
-                        setChart(createTemplateChart(tpl.category));
+                        setChart(createTemplateChart(tpl.category, tpl.fitProfile ?? "regular"));
                         setStep("edit");
                       }}
                       className="rounded-xl border border-[#E4E4E7] bg-white p-3.5 text-left hover:border-[#155EEF] hover:bg-[#EEF4FF]/40 transition"
@@ -388,16 +394,43 @@ export function SizeChartWizardModal({
 
           {step === "edit" && (
             <div className="space-y-4">
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-1">
-                  Size Chart Name
-                </label>
-                <input
-                  value={chartName}
-                  onChange={(e) => setChartName(e.target.value)}
-                  placeholder="e.g. Men's Oversized T-Shirt Chart"
-                  className="w-full max-w-md rounded-lg border border-[#E4E4E7] px-3 py-2 text-[13px] font-medium text-[#09090B]"
-                />
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="flex-1 min-w-[220px]">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-1">
+                    Size Chart Name
+                  </label>
+                  <input
+                    value={chartName}
+                    onChange={(e) => setChartName(e.target.value)}
+                    placeholder="e.g. Men's Oversized T-Shirt Chart"
+                    className="w-full max-w-md rounded-lg border border-[#E4E4E7] px-3 py-2 text-[13px] font-medium text-[#09090B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-1">
+                    Chart Scope
+                  </label>
+                  <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setChartScope("universal")}
+                      className={`rounded-md px-3 py-1.5 text-[11.5px] font-semibold ${
+                        chartScope === "universal" ? "bg-white text-[#155EEF] shadow-xs" : "text-[#71717A]"
+                      }`}
+                    >
+                      Universal Reusable
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setChartScope("product")}
+                      className={`rounded-md px-3 py-1.5 text-[11.5px] font-semibold ${
+                        chartScope === "product" ? "bg-white text-[#155EEF] shadow-xs" : "text-[#71717A]"
+                      }`}
+                    >
+                      Product-Specific
+                    </button>
+                  </div>
+                </div>
               </div>
 
               {(needsUnitConfirm || needsTypeConfirm || uncertainCount > 0) && (

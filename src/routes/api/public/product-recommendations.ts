@@ -35,6 +35,7 @@ export const Route = createFileRoute("/api/public/product-recommendations")({
 
           const commerce = (source.ar_customization?.commerce || {}) as Record<string, any>;
           const upsell = (commerce.upsell || {}) as {
+            enabled?: boolean;
             mode?: "merchant" | "ai" | "hybrid";
             aiEnabled?: boolean;
             manualProductIds?: string[];
@@ -42,6 +43,16 @@ export const Route = createFileRoute("/api/public/product-recommendations")({
           };
 
           const mode = upsell.mode || "hybrid";
+          if (upsell.enabled === false || source.ar_customization?.featureVisibility?.completeYourLook === false) {
+            return Response.json(
+              {
+                heading: upsell.heading || "Complete Your Look",
+                mode,
+                recommendations: [],
+              },
+              { headers: CORS },
+            );
+          }
           const manualIds = Array.isArray(upsell.manualProductIds) ? upsell.manualProductIds : [];
           const aiAllowed = upsell.aiEnabled !== false && mode !== "merchant";
 
