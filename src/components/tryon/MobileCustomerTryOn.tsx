@@ -903,13 +903,9 @@ export function MobileCustomerTryOn({
               </div>
             )}
 
-            {/* Smart Size & Size Guard Side-by-Side Cards */}
+            {/* Smart Size & Size Guard Full-Width Cards */}
             {(vis.smartSize || vis.sizeGuard) && (
-              <div
-                className={`grid gap-3 ${
-                  vis.smartSize && vis.sizeGuard ? "grid-cols-2" : "grid-cols-1"
-                }`}
-              >
+              <div className="grid grid-cols-1 gap-2.5">
                 {vis.smartSize && (
                   <button
                     type="button"
@@ -917,21 +913,21 @@ export function MobileCustomerTryOn({
                       setCommerceTab("size");
                       setCommerceOpen(true);
                     }}
-                    className="rounded-2xl bg-white border border-[#E4E4E7] p-3 shadow-xs flex items-center justify-between gap-2 text-left hover:border-[#D4D4D8] transition"
+                    className="w-full rounded-2xl bg-white border border-[#E4E4E7] p-3.5 shadow-xs flex items-center justify-between gap-2.5 text-left hover:border-[#D4D4D8] transition"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
                       <span
                         style={{ color: primaryColor }}
-                        className="w-8 h-8 rounded-full bg-[#EEF4FF] grid place-items-center shrink-0"
+                        className="w-9 h-9 rounded-full bg-[#EEF4FF] grid place-items-center shrink-0"
                       >
-                        <Ruler size={15} />
+                        <Ruler size={16} />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#09090B] truncate">Smart Size</div>
-                        <div className="text-[10.5px] text-[#71717A] truncate">Find your perfect fit</div>
+                        <div className="text-[13.5px] font-bold text-[#09090B]">Smart Size</div>
+                        <div className="text-[11.5px] text-[#71717A]">Find your perfect fit</div>
                       </div>
                     </div>
-                    <ChevronRight size={14} className="text-[#A1A1AA] shrink-0" />
+                    <ChevronRight size={15} className="text-[#A1A1AA] shrink-0" />
                   </button>
                 )}
 
@@ -942,18 +938,18 @@ export function MobileCustomerTryOn({
                       setCommerceTab("size");
                       setCommerceOpen(true);
                     }}
-                    className="rounded-2xl bg-white border border-[#E4E4E7] p-3 shadow-xs flex items-center justify-between gap-2 text-left hover:border-[#D4D4D8] transition"
+                    className="w-full rounded-2xl bg-white border border-[#E4E4E7] p-3.5 shadow-xs flex items-center justify-between gap-2.5 text-left hover:border-[#D4D4D8] transition"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 grid place-items-center shrink-0">
-                        <ShieldCheck size={15} />
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 grid place-items-center shrink-0">
+                        <ShieldCheck size={16} />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#09090B] truncate">Size Guard</div>
-                        <div className="text-[10.5px] text-[#71717A] truncate">Avoid size mistakes</div>
+                        <div className="text-[13.5px] font-bold text-[#09090B]">Size Guard</div>
+                        <div className="text-[11.5px] text-[#71717A]">Avoid size mistakes</div>
                       </div>
                     </div>
-                    <ChevronRight size={14} className="text-[#A1A1AA] shrink-0" />
+                    <ChevronRight size={15} className="text-[#A1A1AA] shrink-0" />
                   </button>
                 )}
               </div>
