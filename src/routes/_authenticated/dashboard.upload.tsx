@@ -236,6 +236,16 @@ function UploadPage() {
   const [fontFamily, setFontFamily] = useState("Inter");
   const [defaultCamera, setDefaultCamera] = useState<"front" | "back">("back");
   const [showProductName, setShowProductName] = useState(true);
+  const [headerTitle, setHeaderTitle] = useState("");
+  const [headerSubtitle, setHeaderSubtitle] = useState("");
+  const [arBadge, setArBadge] = useState("");
+
+  // 2D Overlay Positioning & Transform Controls
+  const [offsetX, setOffsetX] = useState(0);
+  const [offsetY, setOffsetY] = useState(0);
+  const [scale2d, setScale2d] = useState(1);
+  const [rotationDeg, setRotationDeg] = useState(0);
+  const [overlayOpacity, setOverlayOpacity] = useState(1);
 
   const isPaid = plan !== "free";
 
@@ -494,6 +504,9 @@ function UploadPage() {
           font_family: fontFamily,
           default_camera: arMode === "furniture" ? defaultCamera : "front",
           show_product_name: showProductName,
+          header_title: headerTitle.trim() || undefined,
+          header_subtitle: headerSubtitle.trim() || undefined,
+          ar_badge: arBadge.trim() || undefined,
           ar_meta: {
             category: arMode,
             subtype,
@@ -501,6 +514,19 @@ function UploadPage() {
             ai_enabled: aiEnabled,
             dimensionsCm: Object.keys(dimensionsPayload).length ? dimensionsPayload : undefined,
             clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,
+            transform: {
+              position: [offsetX, offsetY, 0],
+              rotation: [0, 0, rotationDeg],
+              scale: [scale2d, scale2d, scale2d],
+            },
+            category_params: {
+              horizontalOffset: offsetX,
+              verticalOffset: offsetY,
+              scaleMultiplier: scale2d,
+              rotationDeg,
+              opacity: overlayOpacity,
+              clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,
+            },
           },
           commerce: {
             destinationUrl: validateSafeProductUrl(destinationUrl) || null,
@@ -1085,6 +1111,118 @@ function UploadPage() {
               <Toggle label="Enable Smart Size & Size Guard" checked={enableSizeGuard} onChange={setEnableSizeGuard} hint="Let shoppers check fit and get size warnings during try-on." />
               <Toggle label="Save as Draft (hide from storefront)" checked={isDraftStatus} onChange={setIsDraftStatus} hint="Keep product private until sizing and images are finalized." />
             </div>
+
+            {/* Available Colors */}
+            <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 space-y-2.5">
+              <div className="text-[12px] font-semibold text-[#09090B]">Available Colors (optional)</div>
+              <div className="flex flex-wrap items-center gap-2">
+                {colors.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setColors((prev) => prev.filter((x) => x !== c))}
+                    title={`Remove ${c}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-mono text-[#09090B]"
+                  >
+                    <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: c }} />
+                    {c} ×
+                  </button>
+                ))}
+                <div className="inline-flex items-center gap-1.5">
+                  <input
+                    type="color"
+                    value={newColor}
+                    onChange={(e) => setNewColor(e.target.value)}
+                    aria-label="Pick product color"
+                    className="w-7 h-7 rounded border border-[#E4E4E7] bg-white cursor-pointer"
+                  />
+                  <button
+                    type="button"
+                    onClick={addColor}
+                    className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+                  >
+                    + Add color
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 2D Overlay Positioning & Transform Controls */}
+          <div className="mt-6 pt-6 border-t border-[#E4E4E7] space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h4 className="text-ink m-0">2D Overlay Positioning &amp; Calibration</h4>
+                <p className="text-[12px] text-[#71717A] mt-0.5 m-0">
+                  Fine-tune how the garment overlay sits on the live camera or preview frame.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setOffsetX(0);
+                  setOffsetY(0);
+                  setScale2d(1);
+                  setRotationDeg(0);
+                  setOverlayOpacity(1);
+                }}
+                className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#52525B] hover:bg-[#FAFAFA]"
+              >
+                Reset
+              </button>
+            </div>
+
+            {preview && (
+              <div className="relative mx-auto w-full max-w-[320px] aspect-[4/3] rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] overflow-hidden flex items-center justify-center p-4">
+                <img
+                  src={previewCutoutMode && cutoutPreview ? cutoutPreview : preview}
+                  alt="2D positioning preview"
+                  className="max-h-full max-w-full object-contain transition-transform"
+                  style={{
+                    transform: `translate(${offsetX * 120}px, ${offsetY * 120}px) scale(${scale2d}) rotate(${rotationDeg}deg)`,
+                    opacity: overlayOpacity,
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
+              <div>
+                <label className="flex justify-between text-[#52525B] mb-1">
+                  <span>Horizontal Offset (X)</span>
+                  <span className="font-mono text-[#09090B]">{offsetX.toFixed(2)}</span>
+                </label>
+                <input type="range" min={-0.5} max={0.5} step={0.01} value={offsetX} onChange={(e) => setOffsetX(Number(e.target.value))} className="w-full accent-[#155EEF]" />
+              </div>
+              <div>
+                <label className="flex justify-between text-[#52525B] mb-1">
+                  <span>Vertical Offset (Y)</span>
+                  <span className="font-mono text-[#09090B]">{offsetY.toFixed(2)}</span>
+                </label>
+                <input type="range" min={-0.5} max={0.5} step={0.01} value={offsetY} onChange={(e) => setOffsetY(Number(e.target.value))} className="w-full accent-[#155EEF]" />
+              </div>
+              <div>
+                <label className="flex justify-between text-[#52525B] mb-1">
+                  <span>Scale</span>
+                  <span className="font-mono text-[#09090B]">{scale2d.toFixed(2)}×</span>
+                </label>
+                <input type="range" min={0.4} max={2} step={0.02} value={scale2d} onChange={(e) => setScale2d(Number(e.target.value))} className="w-full accent-[#155EEF]" />
+              </div>
+              <div>
+                <label className="flex justify-between text-[#52525B] mb-1">
+                  <span>Rotation</span>
+                  <span className="font-mono text-[#09090B]">{rotationDeg}°</span>
+                </label>
+                <input type="range" min={-45} max={45} step={1} value={rotationDeg} onChange={(e) => setRotationDeg(Number(e.target.value))} className="w-full accent-[#155EEF]" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="flex justify-between text-[#52525B] mb-1">
+                  <span>Overlay Opacity</span>
+                  <span className="font-mono text-[#09090B]">{Math.round(overlayOpacity * 100)}%</span>
+                </label>
+                <input type="range" min={0.2} max={1} step={0.05} value={overlayOpacity} onChange={(e) => setOverlayOpacity(Number(e.target.value))} className="w-full accent-[#155EEF]" />
+              </div>
+            </div>
           </div>
 
           {/* Category-Based Size Chart Builder */}
@@ -1156,6 +1294,20 @@ function UploadPage() {
               <div>
                 <label className="text-xs text-muted uppercase tracking-wide">Custom button text</label>
                 <input className="input-base mt-1" value={customButtonText} onChange={(e) => setCustomButtonText(e.target.value)} maxLength={40} placeholder="View in Your Space" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs text-muted uppercase tracking-wide">Header title (opt)</label>
+                  <input className="input-base mt-1" value={headerTitle} onChange={(e) => setHeaderTitle(e.target.value)} maxLength={50} placeholder="Virtual Fitting Room" />
+                </div>
+                <div>
+                  <label className="text-xs text-muted uppercase tracking-wide">Header subtitle (opt)</label>
+                  <input className="input-base mt-1" value={headerSubtitle} onChange={(e) => setHeaderSubtitle(e.target.value)} maxLength={80} placeholder="Upload a photo to preview" />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-muted uppercase tracking-wide">Status badge text (opt)</label>
+                <input className="input-base mt-1" value={arBadge} onChange={(e) => setArBadge(e.target.value)} maxLength={24} placeholder="LIVE TRY-ON" />
               </div>
               <div>
                 <label className="text-xs text-muted uppercase tracking-wide">Default camera</label>
