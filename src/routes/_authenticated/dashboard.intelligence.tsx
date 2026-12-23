@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { computeProductReadiness } from "@/lib/ar/readiness";
 import { PageHeader, MetricCard, SectionCard, StatusBadge } from "@/components/dashboard/SaasPrimitives";
+import { AnalyticsSubnav } from "@/components/dashboard/AnalyticsSubnav";
 import { BarChart3, Sparkles, Camera, Activity, AlertTriangle, TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/intelligence")({
@@ -99,6 +100,7 @@ function ProductIntelligencePage() {
 
   return (
     <DashboardShell title="Product Intelligence">
+      <AnalyticsSubnav />
       <PageHeader
         title="Product Intelligence"
         description="Real 30-day engagement metrics, AI vs Live 2D usage, and data-backed product insights."

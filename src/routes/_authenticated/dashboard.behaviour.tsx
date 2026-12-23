@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
+import { AnalyticsSubnav } from "@/components/dashboard/AnalyticsSubnav";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { useServerFn } from "@tanstack/react-start";
@@ -90,7 +91,8 @@ function BehaviourPage() {
   const isGrowth = plan === "growth";
 
   return (
-    <DashboardShell title="Customers">
+    <DashboardShell title="Session Logs">
+      <AnalyticsSubnav />
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: "#1A1A1A" }}>Customer behaviour</h1>

@@ -68,10 +68,29 @@ const NAV_STOREFRONT = [
   { to: "/dashboard/shopify", label: "Store Integration", tKey: "nav.store_integration", icon: ShoppingBag },
 ] as const;
 
-const NAV_INSIGHTS = [
-  { to: "/dashboard/analytics", label: "Analytics", tKey: "nav.analytics", icon: BarChart2 },
+type NavItem = {
+  to: string;
+  label: string;
+  tKey: string;
+  icon: any;
+  exact?: boolean;
+  children?: readonly { to: string; label: string; tKey: string }[];
+};
+
+const NAV_INSIGHTS: readonly NavItem[] = [
+  {
+    to: "/dashboard/analytics",
+    label: "Analytics",
+    tKey: "nav.analytics",
+    icon: BarChart2,
+    children: [
+      { to: "/dashboard/behaviour", label: "Session Logs", tKey: "nav.session_logs" },
+      { to: "/dashboard/intelligence", label: "Product Intelligence", tKey: "nav.product_intelligence" },
+      { to: "/dashboard/health", label: "Store Health", tKey: "nav.store_health" },
+    ],
+  },
   { to: "/dashboard/reviews", label: "Reviews", tKey: "nav.reviews", icon: Star },
-] as const;
+];
 
 const NAV_ACCOUNT = [
   { to: "/dashboard/billing", label: "Billing", tKey: "nav.billing", icon: CreditCard },
@@ -109,7 +128,22 @@ export function DashboardShell({ title, children }: { title: string; children: R
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
   const [openMenu, setOpenMenu] = useState<null | "profile" | "help">(null);
+  const [analyticsOpen, setAnalyticsOpen] = useState(() =>
+    ["/dashboard/analytics", "/dashboard/behaviour", "/dashboard/intelligence", "/dashboard/health"].some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`),
+    ),
+  );
   const popRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (
+      ["/dashboard/analytics", "/dashboard/behaviour", "/dashboard/intelligence", "/dashboard/health"].some(
+        (p) => pathname === p || pathname.startsWith(`${p}/`),
+      )
+    ) {
+      setAnalyticsOpen(true);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (!user) return;
@@ -164,7 +198,7 @@ export function DashboardShell({ title, children }: { title: string; children: R
 
   const renderNavGroup = (
     heading: string,
-    items: ReadonlyArray<{ to: string; label: string; tKey: string; icon: any; exact?: boolean }>,
+    items: readonly NavItem[],
     isCollapsed: boolean,
   ) => (
     <div className="mb-4">
@@ -175,31 +209,71 @@ export function DashboardShell({ title, children }: { title: string; children: R
       )}
       <div className="space-y-0.5">
         {items.map((n) => {
-          const active = isActive(n.to, n.exact);
+          const hasChildren = Boolean(n.children && n.children.length > 0);
+          const childActive = hasChildren
+            ? n.children!.some((c) => isActive(c.to))
+            : false;
+          const active = isActive(n.to, n.exact) || childActive;
           const Icon = n.icon;
           const localizedLabel = t(n.tKey, n.label);
           return (
-            <Link
-              key={n.to}
-              to={n.to}
-              title={isCollapsed ? localizedLabel : undefined}
-              className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
-                active
-                  ? "bg-[#EEF4FF] text-[#155EEF]"
-                  : "text-[#52525B] hover:bg-[#F4F4F5]/80 hover:text-[#09090B]"
-              } ${isCollapsed ? "justify-center px-0" : ""}`}
-            >
-              {Icon ? (
-                <Icon
-                  size={16}
-                  strokeWidth={active ? 2.1 : 1.75}
-                  className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
-                />
-              ) : (
-                <span className="w-4 shrink-0" />
+            <div key={n.to}>
+              <div className="flex items-center">
+                <Link
+                  to={n.to}
+                  title={isCollapsed ? localizedLabel : undefined}
+                  className={`group flex flex-1 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                    active
+                      ? "bg-[#EEF4FF] text-[#155EEF]"
+                      : "text-[#52525B] hover:bg-[#F4F4F5]/80 hover:text-[#09090B]"
+                  } ${isCollapsed ? "justify-center px-0" : ""}`}
+                >
+                  {Icon ? (
+                    <Icon
+                      size={16}
+                      strokeWidth={active ? 2.1 : 1.75}
+                      className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
+                    />
+                  ) : (
+                    <span className="w-4 shrink-0" />
+                  )}
+                  {!isCollapsed && <span className="truncate flex-1">{localizedLabel}</span>}
+                </Link>
+                {hasChildren && !isCollapsed && (
+                  <button
+                    type="button"
+                    onClick={() => setAnalyticsOpen((o) => !o)}
+                    aria-label="Toggle Analytics subpages"
+                    className="ml-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#71717A] hover:bg-[#F4F4F5] hover:text-[#09090B]"
+                  >
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform ${analyticsOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                )}
+              </div>
+              {hasChildren && !isCollapsed && analyticsOpen && (
+                <div className="mt-0.5 ml-4 border-l border-[#E4E4E7] pl-2.5 space-y-0.5">
+                  {n.children!.map((sub) => {
+                    const subActive = isActive(sub.to);
+                    return (
+                      <Link
+                        key={sub.to}
+                        to={sub.to}
+                        className={`block rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors truncate ${
+                          subActive
+                            ? "bg-[#EEF4FF] text-[#155EEF]"
+                            : "text-[#52525B] hover:bg-[#F4F4F5]/80 hover:text-[#09090B]"
+                        }`}
+                      >
+                        {t(sub.tKey, sub.label)}
+                      </Link>
+                    );
+                  })}
+                </div>
               )}
-              {!isCollapsed && <span className="truncate">{localizedLabel}</span>}
-            </Link>
+            </div>
           );
         })}
       </div>

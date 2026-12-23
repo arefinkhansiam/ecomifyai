@@ -8,6 +8,7 @@ import { getShopifyOverview } from "@/lib/shopify.functions";
 import { detectDeviceCapabilities } from "@/lib/ar/capabilities";
 import { computeProductReadiness } from "@/lib/ar/readiness";
 import { PageHeader, SectionCard, StatusBadge, MetricCard } from "@/components/dashboard/SaasPrimitives";
+import { AnalyticsSubnav } from "@/components/dashboard/AnalyticsSubnav";
 import { Activity, RefreshCw, ShoppingBag, Globe, Camera, AlertCircle, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/health")({
@@ -153,6 +154,7 @@ function StoreHealthPage() {
 
   return (
     <DashboardShell title="Store Health">
+      <AnalyticsSubnav />
       <PageHeader
         title="Store Health Center"
         description="Real-time diagnostics for storefront widget API, store integration, catalog readiness, and recent try-on errors."

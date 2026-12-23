@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { AnalyticsSubnav } from "@/components/dashboard/AnalyticsSubnav";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -131,21 +132,13 @@ function AnalyticsPage() {
 
   return (
     <DashboardShell title="Analytics">
+      <AnalyticsSubnav />
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: "#1A1A1A" }}>Performance</h1>
           <p className="text-[13px] mt-1" style={{ color: "#6B7280" }}>Shopper behaviour, try-on funnel, and product winners.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/dashboard/behaviour" className="px-3 py-1.5 rounded-lg text-[12px] font-medium border border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]">
-            Session Logs
-          </Link>
-          <Link to="/dashboard/intelligence" className="px-3 py-1.5 rounded-lg text-[12px] font-medium border border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]">
-            Product Intelligence
-          </Link>
-          <Link to="/dashboard/health" className="px-3 py-1.5 rounded-lg text-[12px] font-medium border border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]">
-            Store Health
-          </Link>
           <div className="inline-flex rounded-md overflow-hidden" style={{ background: "#fff", border: "1px solid #E1E3E5" }}>
             {RANGES.map((r) => (
               <button key={r.key} onClick={() => setRange(r)} className="text-[12px] px-3 py-1.5 font-semibold transition"
