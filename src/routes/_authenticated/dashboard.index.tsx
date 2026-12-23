@@ -365,10 +365,10 @@ function Dashboard() {
                 <BarChart2 size={14} className="text-[#155EEF]" /> Analytics
               </Link>
               <Link
-                to="/dashboard/ar-lab"
+                to="/dashboard/studio"
                 className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
               >
-                <Camera size={14} className="text-[#155EEF]" /> Try-On Lab
+                <Camera size={14} className="text-[#155EEF]" /> Try-On Studio
               </Link>
               <Link
                 to="/dashboard/billing"

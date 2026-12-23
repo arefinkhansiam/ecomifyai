@@ -221,8 +221,8 @@ function StoreHealthPage() {
             <Camera size={18} className="text-[#155EEF] shrink-0 mt-0.5" />
             <div>
               <p className="text-[13px] text-[#09090B] m-0">{browserState.detail}</p>
-              <Link to="/dashboard/ar-lab" className="mt-2 inline-block text-[12px] font-medium text-[#155EEF] hover:underline">
-                Open Try-On Lab →
+              <Link to="/dashboard/studio" className="mt-2 inline-block text-[12px] font-medium text-[#155EEF] hover:underline">
+                Open Try-On Studio →
               </Link>
             </div>
           </div>

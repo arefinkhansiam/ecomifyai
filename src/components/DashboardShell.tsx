@@ -75,7 +75,6 @@ const NAV_MORE_TOOLS = [
   { to: "/dashboard/playground", label: "Try-On Playground", icon: PlayCircle },
   { to: "/dashboard/assets", label: "Asset Studio", icon: Sparkles },
   { to: "/dashboard/model-lab", label: "AI Model Lab", icon: Wand2 },
-  { to: "/dashboard/ar-lab", label: "2D Camera Lab", icon: FlaskConical },
   { to: "/dashboard/intelligence", label: "Product Intelligence", icon: LineChart },
   { to: "/dashboard/behaviour", label: "Try-On Sessions", icon: Activity },
   { to: "/dashboard/experiments", label: "Experiment Lab", icon: TestTube2 },

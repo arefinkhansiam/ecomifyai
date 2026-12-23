@@ -24,7 +24,6 @@ import { Route as ArTokenRouteImport } from './routes/ar.$token'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
-import { Route as AuthenticatedDashboardArLabRouteImport } from './routes/_authenticated/dashboard.ar-lab'
 import { Route as AuthenticatedDashboardAssetsRouteImport } from './routes/_authenticated/dashboard.assets'
 import { Route as AuthenticatedDashboardBehaviourRouteImport } from './routes/_authenticated/dashboard.behaviour'
 import { Route as AuthenticatedDashboardBillingRouteImport } from './routes/_authenticated/dashboard.billing'
@@ -138,12 +137,6 @@ const AuthenticatedDashboardAnalyticsRoute =
   AuthenticatedDashboardAnalyticsRouteImport.update({
     id: '/dashboard/analytics',
     path: '/dashboard/analytics',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardArLabRoute =
-  AuthenticatedDashboardArLabRouteImport.update({
-    id: '/dashboard/ar-lab',
-    path: '/dashboard/ar-lab',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardAssetsRoute =
@@ -370,7 +363,6 @@ export interface FileRoutesByFullPath {
   '/ar/$token': typeof ArTokenRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
   '/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
@@ -424,7 +416,6 @@ export interface FileRoutesByTo {
   '/ar/$token': typeof ArTokenRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
   '/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
   '/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
@@ -479,7 +470,6 @@ export interface FileRoutesById {
   '/ar/$token': typeof ArTokenRoute
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
-  '/_authenticated/dashboard/ar-lab': typeof AuthenticatedDashboardArLabRoute
   '/_authenticated/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
   '/_authenticated/dashboard/behaviour': typeof AuthenticatedDashboardBehaviourRoute
   '/_authenticated/dashboard/billing': typeof AuthenticatedDashboardBillingRoute
@@ -535,7 +525,6 @@ export interface FileRouteTypes {
     | '/ar/$token'
     | '/dashboard/admin'
     | '/dashboard/analytics'
-    | '/dashboard/ar-lab'
     | '/dashboard/assets'
     | '/dashboard/behaviour'
     | '/dashboard/billing'
@@ -589,7 +578,6 @@ export interface FileRouteTypes {
     | '/ar/$token'
     | '/dashboard/admin'
     | '/dashboard/analytics'
-    | '/dashboard/ar-lab'
     | '/dashboard/assets'
     | '/dashboard/behaviour'
     | '/dashboard/billing'
@@ -643,7 +631,6 @@ export interface FileRouteTypes {
     | '/ar/$token'
     | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/analytics'
-    | '/_authenticated/dashboard/ar-lab'
     | '/_authenticated/dashboard/assets'
     | '/_authenticated/dashboard/behaviour'
     | '/_authenticated/dashboard/billing'
@@ -820,13 +807,6 @@ declare module '@tanstack/react-router' {
       path: '/dashboard/analytics'
       fullPath: '/dashboard/analytics'
       preLoaderRoute: typeof AuthenticatedDashboardAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard/ar-lab': {
-      id: '/_authenticated/dashboard/ar-lab'
-      path: '/dashboard/ar-lab'
-      fullPath: '/dashboard/ar-lab'
-      preLoaderRoute: typeof AuthenticatedDashboardArLabRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/assets': {
@@ -1115,7 +1095,6 @@ const AuthenticatedDashboardProductsRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardAdminRoute: typeof AuthenticatedDashboardAdminRoute
   AuthenticatedDashboardAnalyticsRoute: typeof AuthenticatedDashboardAnalyticsRoute
-  AuthenticatedDashboardArLabRoute: typeof AuthenticatedDashboardArLabRoute
   AuthenticatedDashboardAssetsRoute: typeof AuthenticatedDashboardAssetsRoute
   AuthenticatedDashboardBehaviourRoute: typeof AuthenticatedDashboardBehaviourRoute
   AuthenticatedDashboardBillingRoute: typeof AuthenticatedDashboardBillingRoute
@@ -1140,7 +1119,6 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardAdminRoute: AuthenticatedDashboardAdminRoute,
   AuthenticatedDashboardAnalyticsRoute: AuthenticatedDashboardAnalyticsRoute,
-  AuthenticatedDashboardArLabRoute: AuthenticatedDashboardArLabRoute,
   AuthenticatedDashboardAssetsRoute: AuthenticatedDashboardAssetsRoute,
   AuthenticatedDashboardBehaviourRoute: AuthenticatedDashboardBehaviourRoute,
   AuthenticatedDashboardBillingRoute: AuthenticatedDashboardBillingRoute,
