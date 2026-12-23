@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
+import { MobileCustomerTryOn } from "@/components/tryon/MobileCustomerTryOn";
 import { BeforeAfterCompare } from "@/components/tryon/BeforeAfterCompare";
 import { ShareCardModal } from "@/components/tryon/ShareCardModal";
 import { CustomerCommercePanel } from "@/components/tryon/CustomerCommercePanel";
@@ -222,24 +223,31 @@ function ARRouter() {
       }
     : null;
 
+  const commerceCfg = ((custObj.commerce || {}) as {
+    price?: string | null;
+    destinationUrl?: string | null;
+    sizeGuardEnabled?: boolean;
+    sizeChart?: ProductSizeChart | null;
+  });
+  const sessionId =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2);
+
   return (
-    <CustomerTryOnRuntime
+    <MobileCustomerTryOn
       productId={product.id}
       productName={product.product_name}
-      arMode={rawCategory}
-      arSubtype={product.ar_subtype}
+      category={resolved.category}
+      subtype={resolved.subtype}
       imageUrl={imageUrl}
-      overlayUrl={imageUrl}
-      dimensionsCm={dims}
-      calibration={calibration}
-      liveEnabled={meta.live_enabled !== false}
-      aiEnabled={meta.ai_enabled !== false}
-      accentColor={cust.accent}
-      overlayColor={cust.overlay}
-      fontColor={cust.fontColor}
-      showBranding={product.show_branding !== false}
-      onClose={exitView}
-      onRenderPhotoFallback={() => <CameraComposeView mode={photoMode} />}
+      price={commerceCfg.price || null}
+      destinationUrl={commerceCfg.destinationUrl || null}
+      sizeChart={commerceCfg.sizeChart || null}
+      sizeGuardEnabled={commerceCfg.sizeGuardEnabled !== false}
+      storeName={branding?.store_name || null}
+      defaultCam={cust.defaultCam}
+      sessionId={sessionId}
     />
   );
 }
