@@ -85,6 +85,8 @@ export interface MobileCustomerTryOnProps {
   showBranding?: boolean;
   defaultCam?: "front" | "back";
   featureVisibility?: FeatureVisibilityConfig;
+  enabledCompareModes?: Array<"slider" | "side_by_side" | "toggle">;
+  previewMode?: boolean;
   sessionId: string;
 }
 
@@ -122,6 +124,8 @@ export function MobileCustomerTryOn({
   showBranding = true,
   defaultCam = "front",
   featureVisibility = {},
+  enabledCompareModes,
+  previewMode = false,
   sessionId,
 }: MobileCustomerTryOnProps) {
   const primaryColor = isPaidMerchant && accentColor ? accentColor : "#155EEF";
@@ -178,6 +182,7 @@ export function MobileCustomerTryOn({
   const [recommendations, setRecommendations] = useState<RecommendedProduct[]>([]);
   const [reviews, setReviews] = useState<ApprovedReview[]>([]);
   const [cart, setCart] = useState<CartItem[]>(() => {
+    if (previewMode) return [];
     try {
       const saved = localStorage.getItem(cartKey);
       return saved ? (JSON.parse(saved) as CartItem[]) : [];
@@ -188,6 +193,7 @@ export function MobileCustomerTryOn({
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   const logEvent = (eventType: string, metadata?: Record<string, unknown>) => {
+    if (previewMode) return;
     fetch("/api/public/tryon-event", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -198,6 +204,7 @@ export function MobileCustomerTryOn({
 
   const persistCart = (next: CartItem[]) => {
     setCart(next);
+    if (previewMode) return;
     try {
       localStorage.setItem(cartKey, JSON.stringify(next));
     } catch {}
@@ -205,6 +212,11 @@ export function MobileCustomerTryOn({
 
   const startCamera = async (dir: "user" | "environment" = facing) => {
     if (!vis.liveCameraTryOn) return;
+    if (previewMode) {
+      setCamStatus("live");
+      setCamError(null);
+      return;
+    }
     setCamStatus("requesting");
     setCamError(null);
     try {
@@ -254,12 +266,17 @@ export function MobileCustomerTryOn({
   };
 
   useEffect(() => {
+    if (previewMode) {
+      setCamStatus(vis.liveCameraTryOn ? "live" : "unsupported");
+      return;
+    }
     if (vis.liveCameraTryOn) startCamera(facing);
     return () => streamRef.current?.getTracks().forEach((t) => t.stop());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [previewMode]);
 
   useEffect(() => {
+    if (previewMode) return;
     if (vis.completeYourLook) {
       fetch(`/api/public/product-recommendations?productId=${encodeURIComponent(productId)}`)
         .then((r) => (r.ok ? r.json() : null))
@@ -298,6 +315,11 @@ export function MobileCustomerTryOn({
     if (processing || !vis.aiPhotoTryOn) return;
     setOriginalPhotoUrl(dataUrl);
     setAiError(null);
+    if (previewMode) {
+      setAiResultUrl(imageUrl || dataUrl);
+      setModeTab("upload");
+      return;
+    }
     setProcessing(true);
     setModeTab("upload");
     logEvent("tryon_started", { mode: "photo" });

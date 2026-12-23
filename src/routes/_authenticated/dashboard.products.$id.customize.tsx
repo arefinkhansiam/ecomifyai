@@ -842,49 +842,35 @@ function CustomizePage() {
 
         {/* Live preview */}
         <div className="bg-card rounded-2xl p-6 glow-card lg:sticky lg:top-4 self-start">
-          <div className="flex items-center justify-between mb-4">
-            <div className="text-[11px] uppercase tracking-wider text-muted">Live preview</div>
-            <div className="inline-flex rounded-lg border p-0.5" style={{ borderColor: "var(--border)" }}>
-              <button type="button" onClick={() => setPreviewDevice("mobile")}
-                className="px-2 py-1 rounded-md text-[11px] inline-flex items-center gap-1"
-                style={{
-                  background: previewDevice === "mobile" ? "var(--primary)" : "transparent",
-                  color: previewDevice === "mobile" ? "#fff" : "var(--ink-soft)",
-                }}>
-                Mobile
-              </button>
-              <button type="button" onClick={() => setPreviewDevice("desktop")}
-                className="px-2 py-1 rounded-md text-[11px] inline-flex items-center gap-1"
-                style={{
-                  background: previewDevice === "desktop" ? "var(--primary)" : "transparent",
-                  color: previewDevice === "desktop" ? "#fff" : "var(--ink-soft)",
-                }}>
-                Desktop
-              </button>
-            </div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">
+            Live Customer Preview
           </div>
           <ArLivePreview
+            productId={id}
             productImage={thumb}
             productName={productName || product.product_name}
+            brandName={productBrand || null}
+            price={productPrice || null}
+            description={productDescription || null}
+            category={product.ar_customization?.ar_meta?.category || product.ar_mode || "clothing"}
+            subtype={product.ar_subtype || "top"}
+            destinationUrl={destinationUrl || null}
+            whatsappUrl={whatsappUrl || null}
             buttonLabel={label}
             buttonBg={btnBg}
             buttonFg={fg}
             buttonRadius={radius}
-            pageBg={bgType === "image" && bgImage ? `url(${bgImage}) center/cover` : (bgType === "gradient" ? gradientToCSS(bgGradient) : bgSolid)}
-            fontColor={fontColor}
-            accent={accent}
-            overlay={overlay}
-            arButtonRadius={arRadius}
-            arButtonText={arText}
-            showBranding={showBranding}
-            showProductName={showProductName}
-            mode={(product.ar_mode ?? "furniture") as any}
-            fontFamily={fontFamily}
-            headerTitle={headerTitle}
-            headerSubtitle={headerSubtitle}
             buttonShadow={buttonShadow}
+            accent={accent}
+            showBranding={showBranding}
+            fontFamily={fontFamily}
+            featureVisibility={featureVisibility}
+            beforeAfterModes={beforeAfterModes}
+            sizeChart={toSmartSizeChart(richChart)}
+            sizeGuardEnabled={sizeGuardEnabled}
+            defaultCam={defaultCamera === "environment" ? "back" : "front"}
             device={previewDevice}
-            badgeText={arBadge}
+            onDeviceChange={setPreviewDevice}
           />
         </div>
       </div>

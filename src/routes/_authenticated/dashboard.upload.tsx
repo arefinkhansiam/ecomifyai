@@ -1467,21 +1467,26 @@ function UploadPage() {
             <ArLivePreview
               productImage={previewCutoutMode && cutoutPreview ? cutoutPreview : preview}
               productName={name || "Your product"}
+              brandName={productBrand || null}
+              price={productPrice || null}
+              description={productDescription || null}
+              category={arMode}
+              subtype={subtype}
+              destinationUrl={destinationUrl || null}
+              whatsappUrl={whatsappUrl || null}
               buttonLabel={label || "View Try-On"}
               buttonBg={btnBg}
               buttonFg={fg}
               buttonRadius={radius}
-              pageBg={pageBg}
-              fontColor={fontColor}
               accent={accentColor}
-              overlay={overlayColor}
-              arButtonRadius={arButtonRadius}
-              arButtonText={customButtonText}
               showBranding={showBranding}
-              showProductName={showProductName}
-              mode={arMode === "furniture" ? "furniture" : arMode === "eyewear" ? "makeup" : "fashion"}
               fontFamily={fontFamily}
+              featureVisibility={featureVisibility}
+              sizeChart={toSmartSizeChart(richChart)}
+              sizeGuardEnabled={enableSizeGuard}
+              defaultCam={defaultCamera}
               device={previewDevice}
+              onDeviceChange={setPreviewDevice}
             />
           </div>
 

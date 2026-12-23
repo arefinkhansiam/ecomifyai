@@ -1,165 +1,346 @@
-type Props = {
+import { useState } from "react";
+import {
+  MobileCustomerTryOn,
+  type FeatureVisibilityConfig,
+} from "@/components/tryon/MobileCustomerTryOn";
+import { BeforeAfterCompare } from "@/components/tryon/BeforeAfterCompare";
+import type { ProductSizeChart } from "@/lib/commerce/smart-size";
+import {
+  Monitor,
+  Smartphone,
+  Sparkles,
+  SplitSquareHorizontal,
+  Store,
+  Shirt,
+  ExternalLink,
+  ShieldCheck,
+  Ruler,
+} from "lucide-react";
+
+export type LivePreviewStage = "tryon" | "compare" | "storefront";
+
+export interface ArLivePreviewProps {
+  productId?: string;
   productImage: string | null;
   productName: string;
+  brandName?: string | null;
+  price?: string | null;
+  description?: string | null;
+  category?: string;
+  subtype?: string | null;
+  destinationUrl?: string | null;
+  whatsappUrl?: string | null;
   buttonLabel: string;
   buttonBg: string;
   buttonFg: string;
   buttonRadius: number;
-  pageBg: string;
-  fontColor: string;
-  accent: string;
-  overlay: string;
-  arButtonRadius: number;
-  arButtonText: string;
-  showBranding: boolean;
-  showProductName: boolean;
-  mode: "fashion" | "furniture" | "full_3d" | "makeup";
-  // New optional customization
-  fontFamily?: string;
-  headerTitle?: string;
-  headerSubtitle?: string;
   buttonShadow?: boolean;
+  accent?: string;
+  showBranding: boolean;
+  fontFamily?: string;
+  storeName?: string | null;
+  storeLogoUrl?: string | null;
+  isPaidMerchant?: boolean;
+  featureVisibility?: FeatureVisibilityConfig;
+  beforeAfterModes?: Array<"slider" | "side_by_side" | "toggle">;
+  sizeChart?: ProductSizeChart | null;
+  sizeGuardEnabled?: boolean;
+  defaultCam?: "front" | "back";
   device?: "mobile" | "desktop";
-  badgeText?: string;
-};
+  onDeviceChange?: (device: "mobile" | "desktop") => void;
+}
 
 /**
- * Miniature WYSIWYG mock of the public Try-On viewer page.
+ * Live Preview synchronized with the real Easibie customer-facing components
+ * (MobileCustomerTryOn & BeforeAfterCompare) in safe preview mode.
  */
-export function ArLivePreview(p: Props) {
-  const badge = p.badgeText || (p.mode === "fashion" ? "TRY-ON" : p.mode === "makeup" ? "MAKEUP" : "PLACE IT");
-  const fontStack = p.fontFamily ? `'${p.fontFamily}', system-ui, sans-serif` : undefined;
-  const shadow = p.buttonShadow === false ? "none" : "0 10px 28px -8px rgba(2,132,199,0.5)";
-  const isDesktop = p.device === "desktop";
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ fontFamily: fontStack }}>
+export function ArLivePreview({
+  productId = "preview-product",
+  productImage,
+  productName,
+  brandName,
+  price,
+  description,
+  category = "clothing",
+  subtype = "top",
+  destinationUrl,
+  whatsappUrl,
+  buttonLabel,
+  buttonBg,
+  buttonFg,
+  buttonRadius,
+  buttonShadow = true,
+  accent = "#155EEF",
+  showBranding,
+  fontFamily,
+  storeName = "Easibie",
+  storeLogoUrl = "/easibie-icon.svg",
+  isPaidMerchant = false,
+  featureVisibility = {},
+  beforeAfterModes = ["slider", "side_by_side", "toggle"],
+  sizeChart,
+  sizeGuardEnabled = true,
+  defaultCam = "front",
+  device: controlledDevice,
+  onDeviceChange,
+}: ArLivePreviewProps) {
+  const [internalDevice, setInternalDevice] = useState<"mobile" | "desktop">("mobile");
+  const [stage, setStage] = useState<LivePreviewStage>("tryon");
 
-      {/* Store button preview */}
-      <div className="rounded-2xl p-8 bg-soft grid place-items-center min-h-[260px]">
-        <div className="text-[10px] uppercase tracking-wider text-muted mb-3">Store button</div>
-        {p.productImage ? (
-          <img src={p.productImage} alt="" className="w-24 h-24 object-contain rounded-xl mb-4 bg-white/60 p-2" />
-        ) : (
-          <div className="w-24 h-24 rounded-xl bg-white/60 grid place-items-center mb-4 text-muted text-xs">No image yet</div>
-        )}
-        <button type="button"
-          style={{
-            background: p.buttonBg, color: p.buttonFg, padding: "14px 28px", fontSize: 15,
-            borderRadius: p.buttonRadius, fontWeight: 600, border: "none",
-            boxShadow: shadow,
-            display: "inline-flex", alignItems: "center", gap: 8,
-          }}>
-          {p.buttonLabel}
-        </button>
-        {p.showBranding && (
-          <div className="mt-3 text-[10px] uppercase tracking-wider text-muted inline-flex items-center gap-1.5">
-            <img src="/easibie-icon.svg" alt="" className="w-3.5 h-3.5 rounded-[3px]" />
-            <span>Powered by Easibie</span>
-          </div>
-        )}
+  const device = controlledDevice ?? internalDevice;
+  const setDevice = (next: "mobile" | "desktop") => {
+    setInternalDevice(next);
+    onDeviceChange?.(next);
+  };
+
+  const primaryColor = isPaidMerchant && accent ? accent : "#155EEF";
+  const fontStack = fontFamily ? `'${fontFamily}', system-ui, sans-serif` : undefined;
+  const compareDisabled = featureVisibility.beforeAfter === false;
+
+  return (
+    <div className="space-y-4" style={{ fontFamily: fontStack }}>
+      {/* Modern Preview Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-2">
+        <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-white p-0.5">
+          <button
+            type="button"
+            onClick={() => setStage("tryon")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+              stage === "tryon" ? "bg-[#155EEF] text-white" : "text-[#52525B] hover:text-[#09090B]"
+            }`}
+          >
+            <Sparkles size={12} /> Try-On
+          </button>
+          {!compareDisabled && (
+            <button
+              type="button"
+              onClick={() => setStage("compare")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+                stage === "compare" ? "bg-[#155EEF] text-white" : "text-[#52525B] hover:text-[#09090B]"
+              }`}
+            >
+              <SplitSquareHorizontal size={12} /> Before &amp; After
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setStage("storefront")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+              stage === "storefront" ? "bg-[#155EEF] text-white" : "text-[#52525B] hover:text-[#09090B]"
+            }`}
+          >
+            <Store size={12} /> Storefront
+          </button>
+        </div>
+
+        <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-white p-0.5">
+          <button
+            type="button"
+            onClick={() => setDevice("mobile")}
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+              device === "mobile" ? "bg-[#09090B] text-white" : "text-[#52525B] hover:text-[#09090B]"
+            }`}
+          >
+            <Smartphone size={12} /> Mobile
+          </button>
+          <button
+            type="button"
+            onClick={() => setDevice("desktop")}
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+              device === "desktop" ? "bg-[#09090B] text-white" : "text-[#52525B] hover:text-[#09090B]"
+            }`}
+          >
+            <Monitor size={12} /> Desktop
+          </button>
+        </div>
       </div>
 
-      {/* Viewer mock — phone or desktop frame */}
-      <div className="grid place-items-center">
-        <div className="text-[10px] uppercase tracking-wider text-muted mb-3">Try-On viewer · {isDesktop ? "desktop" : "mobile"}</div>
-        <div
-          className="relative overflow-hidden shadow-2xl"
-          style={{
-            width: isDesktop ? 320 : 220,
-            height: isDesktop ? 200 : 420,
-            borderRadius: isDesktop ? 14 : 34,
-            background: p.pageBg,
-            color: p.fontColor,
-            border: isDesktop ? "2px solid #111" : "8px solid #111",
-          }}
-        >
-          <div className="absolute inset-0"
-               style={{ background: "linear-gradient(135deg, #1f2937 0%, #0f172a 50%, #020617 100%)" }} />
-          {p.productImage && (
-            <img src={p.productImage} alt=""
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 object-contain"
-              style={{ maxWidth: "70%", maxHeight: "55%", filter: "drop-shadow(0 20px 30px rgba(0,0,0,.6))" }} />
-          )}
-          <div className="absolute inset-0 pointer-events-none"
-               style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35), transparent 30%, transparent 60%, rgba(0,0,0,0.55))" }} />
+      {/* Preview Viewport */}
+      <div className="rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5]/70 p-3 sm:p-4 flex justify-center overflow-hidden">
+        {stage === "tryon" && (
+          <div
+            className={`bg-white border border-[#E4E4E7] shadow-lg overflow-hidden transition-all ${
+              device === "mobile"
+                ? "w-full max-w-[390px] rounded-[28px] max-h-[680px] overflow-y-auto"
+                : "w-full rounded-xl max-h-[680px] overflow-y-auto"
+            }`}
+          >
+            <MobileCustomerTryOn
+              productId={productId}
+              merchantId="preview-merchant"
+              productName={productName || "Untitled Product"}
+              brandName={brandName}
+              category={category}
+              subtype={subtype}
+              imageUrl={productImage}
+              price={price}
+              destinationUrl={destinationUrl}
+              whatsappUrl={whatsappUrl}
+              sizeChart={sizeChart}
+              sizeGuardEnabled={sizeGuardEnabled}
+              storeName={storeName || "Easibie"}
+              storeLogoUrl={storeLogoUrl || "/easibie-icon.svg"}
+              isPaidMerchant={isPaidMerchant}
+              accentColor={primaryColor}
+              showBranding={showBranding}
+              defaultCam={defaultCam}
+              featureVisibility={featureVisibility}
+              enabledCompareModes={beforeAfterModes}
+              previewMode={true}
+              sessionId="preview-session"
+            />
+          </div>
+        )}
 
-          {/* Header text */}
-          {(p.headerTitle || p.headerSubtitle) && (
-            <div className="absolute left-2 right-2 z-10 text-center pointer-events-none"
-                 style={{ top: isDesktop ? 28 : 36 }}>
-              {p.headerTitle && (
-                <div className="text-[11px] font-bold truncate" style={{ color: p.fontColor }}>
-                  {p.headerTitle}
+        {stage === "compare" && !compareDisabled && (
+          <div
+            className={`bg-white border border-[#E4E4E7] shadow-lg p-4 transition-all ${
+              device === "mobile" ? "w-full max-w-[390px] rounded-[24px]" : "w-full rounded-xl"
+            }`}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#155EEF]">
+                  Before &amp; After Preview
                 </div>
-              )}
-              {p.headerSubtitle && (
-                <div className="text-[9px] truncate opacity-80" style={{ color: p.fontColor }}>
-                  {p.headerSubtitle}
+                <div className="text-[13px] font-semibold text-[#09090B] truncate">
+                  {productName || "Product"}
                 </div>
-              )}
-            </div>
-          )}
-
-          {/* top bar */}
-          <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5">
-            <span className="px-2 py-1 rounded-full text-[8px] font-semibold flex items-center gap-1"
-                  style={{ background: p.overlay, color: p.fontColor, backdropFilter: "blur(8px)" }}>
-              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: p.accent }} />
-              {badge}
-            </span>
-            {p.showProductName && (
-              <span className="px-2 py-1 rounded-full text-[8px] font-semibold truncate max-w-[55%]"
-                    style={{ background: p.overlay, color: p.fontColor, backdropFilter: "blur(8px)" }}>
-                {p.productName}
+              </div>
+              <span className="rounded-full bg-[#EEF4FF] border border-[#DBEAFE] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#155EEF]">
+                {beforeAfterModes.length} modes active
               </span>
+            </div>
+
+            {productImage ? (
+              <BeforeAfterCompare
+                beforeUrl={productImage}
+                afterUrl={productImage}
+                productName={productName || "Product"}
+                accentColor={primaryColor}
+                enabledModes={{
+                  slider: beforeAfterModes.includes("slider"),
+                  sideBySide: beforeAfterModes.includes("side_by_side"),
+                  toggle: beforeAfterModes.includes("toggle"),
+                }}
+              />
+            ) : (
+              <div className="aspect-[3/4] max-h-[400px] mx-auto rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] grid place-items-center text-center p-6 text-[12.5px] text-[#71717A]">
+                Upload a product image to preview Slider, Side-by-Side, and Toggle comparisons.
+              </div>
             )}
-            <span className="w-5 h-5 rounded-full grid place-items-center"
-                  style={{ background: p.overlay, color: p.fontColor }}>
-              <span className="text-[9px] leading-none">Close</span>
-            </span>
           </div>
+        )}
 
-          {/* shutter */}
-          <div className="absolute left-1/2 -translate-x-1/2 w-14 h-14 rounded-full grid place-items-center"
-               style={{ bottom: isDesktop ? 18 : 24, background: "#fff", boxShadow: `0 0 0 3px ${p.accent}` }}>
-            <div className="w-11 h-11 rounded-full grid place-items-center" style={{ background: p.accent }}>
-              <span className="w-5 h-5 rounded-full bg-white/90" />
+        {stage === "storefront" && (
+          <div
+            className={`bg-white border border-[#E4E4E7] shadow-lg overflow-hidden transition-all ${
+              device === "mobile" ? "w-full max-w-[390px] rounded-[24px]" : "w-full rounded-xl"
+            }`}
+          >
+            {/* Browser / Storefront Top Bar */}
+            <div className="border-b border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <img
+                  src={storeLogoUrl || "/easibie-icon.svg"}
+                  alt={storeName || "Store"}
+                  className="w-5 h-5 rounded object-cover"
+                />
+                <span className="text-[12px] font-semibold text-[#09090B] truncate">
+                  {brandName || storeName || "Your Storefront"}
+                </span>
+              </div>
+              <span className="text-[10.5px] text-[#71717A]">Product Page Preview</span>
+            </div>
+
+            {/* Responsive Storefront Layout: Mobile stacked vs Desktop 2-column */}
+            <div
+              className={`p-5 ${
+                device === "desktop" ? "grid grid-cols-2 gap-6 items-start" : "space-y-4"
+              }`}
+            >
+              <div className="aspect-[4/5] w-full rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] overflow-hidden grid place-items-center p-4">
+                {productImage ? (
+                  <img
+                    src={productImage}
+                    alt={productName}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : (
+                  <div className="text-center text-[#A1A1AA] text-[12px] flex flex-col items-center gap-2">
+                    <Shirt size={28} />
+                    <span>Product image</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3.5">
+                <div>
+                  {brandName && (
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
+                      {brandName}
+                    </div>
+                  )}
+                  <h3 className="text-[18px] font-bold text-[#09090B] mt-0.5 m-0">
+                    {productName || "Untitled Product"}
+                  </h3>
+                  {price && (
+                    <div className="text-[16px] font-semibold text-[#09090B] mt-1">{price}</div>
+                  )}
+                </div>
+
+                {description && (
+                  <p className="text-[12.5px] text-[#52525B] leading-relaxed m-0 line-clamp-3">
+                    {description}
+                  </p>
+                )}
+
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setStage("tryon")}
+                    style={{
+                      background: buttonBg || primaryColor,
+                      color: buttonFg || "#FFFFFF",
+                      borderRadius: `${buttonRadius}px`,
+                      boxShadow: buttonShadow ? "0 8px 20px -6px rgba(21, 94, 239, 0.4)" : "none",
+                    }}
+                    className="w-full py-3 px-4 text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-transform hover:scale-[1.01]"
+                  >
+                    <Sparkles size={15} />
+                    {buttonLabel || "Try It On"}
+                  </button>
+
+                  {destinationUrl && (
+                    <div className="inline-flex items-center gap-1 text-[11.5px] text-[#155EEF] font-medium">
+                      <ExternalLink size={11} /> Linked to store product page
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F4F4F5] text-[11px] text-[#71717A]">
+                  {featureVisibility.smartSize !== false && (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#FAFAFA] border border-[#E4E4E7] px-2 py-1">
+                      <Ruler size={11} className="text-[#155EEF]" /> Smart Size
+                    </span>
+                  )}
+                  {featureVisibility.sizeGuard !== false && sizeGuardEnabled && (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#FAFAFA] border border-[#E4E4E7] px-2 py-1">
+                      <ShieldCheck size={11} className="text-emerald-600" /> Size Guard
+                    </span>
+                  )}
+                </div>
+
+                {showBranding && (
+                  <div className="pt-1 text-[10.5px] text-[#71717A] inline-flex items-center gap-1.5">
+                    <img src="/easibie-icon.svg" alt="" className="w-3.5 h-3.5 rounded-[3px]" />
+                    <span>Powered by Easibie</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-
-          {/* CTA pill */}
-          <div className="absolute left-2 right-2 grid place-items-center"
-               style={{ bottom: isDesktop ? 86 : 88 }}>
-            <div className="px-3 py-1.5 text-[10px] font-semibold inline-flex items-center gap-1"
-                 style={{
-                   background: p.accent, color: "#fff", borderRadius: p.arButtonRadius,
-                   boxShadow: shadow,
-                 }}>
-              {p.arButtonText}
-            </div>
-          </div>
-
-          {/* Like / Not For Me preview */}
-          <div className="absolute left-2 right-2 flex justify-center gap-2 pointer-events-none"
-               style={{ bottom: isDesktop ? 50 : 56 }}>
-            <span className="px-2 py-1 rounded-full text-[8px] font-semibold inline-flex items-center gap-1"
-                  style={{ background: p.overlay, color: p.fontColor, backdropFilter: "blur(8px)" }}>
-              Like
-            </span>
-            <span className="px-2 py-1 rounded-full text-[8px] font-semibold inline-flex items-center gap-1"
-                  style={{ background: p.overlay, color: p.fontColor, backdropFilter: "blur(8px)" }}>
-              Not for me
-            </span>
-          </div>
-
-          {p.showBranding && (
-            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[7px] uppercase tracking-wider inline-flex items-center gap-1"
-                 style={{ background: p.overlay, color: p.fontColor, opacity: 0.8 }}>
-              <img src="/easibie-icon.svg" alt="" className="w-2.5 h-2.5 rounded-[2px]" />
-              <span>Powered by <span style={{ color: p.accent, fontWeight: 700 }}>Easibie</span></span>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
