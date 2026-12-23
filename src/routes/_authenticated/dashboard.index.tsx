@@ -145,6 +145,64 @@ function Dashboard() {
         }
       />
 
+      {/* 3-Step Quick Workflow Guide */}
+      <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <Link
+          to="/dashboard/upload"
+          className="group flex items-start gap-3 rounded-xl border border-[#E4E4E7] bg-white p-4 hover:border-[#155EEF]/40 hover:shadow-sm transition-all"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF] font-semibold text-[13px]">
+            1
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-semibold text-[#09090B] group-hover:text-[#155EEF] transition-colors">
+              Upload Product
+            </div>
+            <p className="mt-0.5 text-[12px] text-[#71717A] m-0">
+              Add a photo or transparent PNG for instant AI &amp; 2D Live try-on.
+            </p>
+          </div>
+          <ArrowRight size={14} className="mt-1 text-[#A1A1AA] group-hover:text-[#155EEF] shrink-0" />
+        </Link>
+
+        <Link
+          to="/dashboard/commerce"
+          className="group flex items-start gap-3 rounded-xl border border-[#E4E4E7] bg-white p-4 hover:border-[#155EEF]/40 hover:shadow-sm transition-all"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF] font-semibold text-[13px]">
+            2
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-semibold text-[#09090B] group-hover:text-[#155EEF] transition-colors">
+              Set Size &amp; Upsells
+            </div>
+            <p className="mt-0.5 text-[12px] text-[#71717A] m-0">
+              Configure Smart Size charts, product links, and Mix &amp; Match.
+            </p>
+          </div>
+          <ArrowRight size={14} className="mt-1 text-[#A1A1AA] group-hover:text-[#155EEF] shrink-0" />
+        </Link>
+
+        <Link
+          to="/dashboard/embed"
+          search={{ product: undefined }}
+          className="group flex items-start gap-3 rounded-xl border border-[#E4E4E7] bg-white p-4 hover:border-[#155EEF]/40 hover:shadow-sm transition-all"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF] font-semibold text-[13px]">
+            3
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-semibold text-[#09090B] group-hover:text-[#155EEF] transition-colors">
+              Share &amp; Embed
+            </div>
+            <p className="mt-0.5 text-[12px] text-[#71717A] m-0">
+              Copy your Try-On link, QR code, or Shopify storefront widget.
+            </p>
+          </div>
+          <ArrowRight size={14} className="mt-1 text-[#A1A1AA] group-hover:text-[#155EEF] shrink-0" />
+        </Link>
+      </div>
+
       {/* Key Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <MetricCard
@@ -222,6 +280,14 @@ function Dashboard() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={`/ar/view/${p.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#155EEF] hover:bg-[#EEF4FF]"
+                      >
+                        Preview
+                      </a>
                       <Link
                         to="/dashboard/products/$id/calibrate"
                         params={{ id: p.id }}

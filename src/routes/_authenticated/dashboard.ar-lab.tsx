@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -117,7 +117,34 @@ function TryOnLabPage() {
         </div>
 
         <div className="min-h-[540px]">
-          {selected ? (
+          {selected && !imageUrl ? (
+            <div className="h-[440px] flex flex-col items-center justify-center p-6 text-center bg-[#FAFAFA]">
+              <div className="w-12 h-12 rounded-xl bg-[#EEF4FF] text-[#155EEF] flex items-center justify-center mb-3">
+                <FlaskConical size={22} />
+              </div>
+              <div className="text-[15px] font-semibold text-[#09090B]">
+                No product image uploaded for "{selected.product_name}"
+              </div>
+              <p className="mt-1 max-w-sm text-[12.5px] text-[#71717A]">
+                Upload a product photo or transparent PNG to test live 2D camera tracking and AI Photo Try-On.
+              </p>
+              <div className="mt-4 flex items-center gap-2.5">
+                <Link
+                  to="/dashboard/upload"
+                  className="rounded-lg bg-[#155EEF] px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7]"
+                >
+                  Upload New Product
+                </Link>
+                <Link
+                  to="/dashboard/products/$id/customize"
+                  params={{ id: selected.id }}
+                  className="rounded-lg border border-[#E4E4E7] bg-white px-4 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+                >
+                  Edit This Product
+                </Link>
+              </div>
+            </div>
+          ) : selected ? (
             <CustomerTryOnRuntime
               productId={selected.id}
               productName={selected.product_name}

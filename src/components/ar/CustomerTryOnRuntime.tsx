@@ -299,7 +299,7 @@ export function CustomerTryOnRuntime({
     <div className="min-h-[480px] flex items-center justify-center bg-[#0B1220] text-white p-6 text-center">
       <div className="max-w-sm">
         <AlertTriangle size={32} className="mx-auto text-amber-400" aria-hidden="true" />
-        <h3 className="mt-3 text-[16px] font-semibold">Try-on unavailable</h3>
+        <h3 className="mt-3 text-[16px] font-semibold text-white">Try-on unavailable</h3>
         <p className="mt-2 text-[13px] text-slate-300">{decision.reason}</p>
       </div>
     </div>
