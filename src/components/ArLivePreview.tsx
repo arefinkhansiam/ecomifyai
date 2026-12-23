@@ -188,6 +188,7 @@ export function ArLivePreview({
                 storeLogoUrl={storeLogoUrl || "/easibie-icon.svg"}
                 isPaidMerchant={isPaidMerchant}
                 accentColor={primaryColor}
+                fontFamily={fontFamily}
                 showBranding={showBranding}
                 defaultCam={defaultCam}
                 featureVisibility={featureVisibility}

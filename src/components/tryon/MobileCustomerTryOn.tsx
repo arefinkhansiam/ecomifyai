@@ -82,6 +82,7 @@ export interface MobileCustomerTryOnProps {
   storeLogoUrl?: string | null;
   isPaidMerchant?: boolean;
   accentColor?: string;
+  fontFamily?: string;
   showBranding?: boolean;
   defaultCam?: "front" | "back";
   featureVisibility?: FeatureVisibilityConfig;
@@ -122,6 +123,7 @@ export function MobileCustomerTryOn({
   storeLogoUrl = "/easibie-icon.svg",
   isPaidMerchant = false,
   accentColor = "#155EEF",
+  fontFamily,
   showBranding = true,
   defaultCam = "front",
   featureVisibility = {},
@@ -491,7 +493,11 @@ export function MobileCustomerTryOn({
   return (
     <div
       className="min-h-screen w-full overflow-x-hidden bg-[#F8FAFC] text-[#09090B]"
-      style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
+      style={{
+        fontFamily: fontFamily
+          ? `'${fontFamily}', -apple-system, BlinkMacSystemFont, sans-serif`
+          : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+      }}
     >
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-[#E4E4E7] bg-white/95 backdrop-blur-sm">

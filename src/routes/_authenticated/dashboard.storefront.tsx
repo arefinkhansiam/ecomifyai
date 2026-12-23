@@ -357,6 +357,75 @@ function StorefrontWorkspacePage() {
                 description={isPaid ? "Customize button and customer viewer colors." : "Upgrade to a paid plan to remove Easibie branding and unlock custom colors."}
               >
                 <div className="space-y-4">
+                  {/* Curated 1-Click Theme Presets */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
+                        Quick Brand Presets
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setButtonLabel("Try It On");
+                          setButtonBg("#155EEF");
+                          setButtonFg("#FFFFFF");
+                          setButtonRadius(14);
+                          setButtonShadow(true);
+                          setAccentColor("#155EEF");
+                          setFontFamily("Inter");
+                          setDefaultCamera("front");
+                        }}
+                        className="text-[11px] font-medium text-[#155EEF] hover:underline"
+                      >
+                        Reset defaults
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {(
+                        [
+                          { name: "Easibie", bg: "#155EEF", fg: "#FFFFFF", accent: "#155EEF" },
+                          { name: "Midnight", bg: "#09090B", fg: "#FFFFFF", accent: "#09090B" },
+                          { name: "Emerald", bg: "#059669", fg: "#FFFFFF", accent: "#059669" },
+                          { name: "Plum", bg: "#7C3AED", fg: "#FFFFFF", accent: "#7C3AED" },
+                        ] as const
+                      ).map((preset) => (
+                        <button
+                          key={preset.name}
+                          type="button"
+                          onClick={() => {
+                            setButtonBg(preset.bg);
+                            setButtonFg(preset.fg);
+                            if (isPaid) setAccentColor(preset.accent);
+                          }}
+                          className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-2 text-[11.5px] font-semibold text-[#09090B] hover:border-[#155EEF]"
+                        >
+                          <span
+                            className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10"
+                            style={{ background: preset.bg }}
+                          />
+                          <span className="truncate">{preset.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Live Store Button Preview */}
+                  <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 flex items-center justify-between gap-3">
+                    <div className="text-[11.5px] text-[#71717A]">Button preview</div>
+                    <span
+                      style={{
+                        background: buttonBg,
+                        color: buttonFg,
+                        borderRadius: `${buttonRadius}px`,
+                        boxShadow: buttonShadow ? "0 8px 20px -6px rgba(21,94,239,0.4)" : "none",
+                        fontFamily: `'${fontFamily}', system-ui, sans-serif`,
+                      }}
+                      className="px-4 py-2 text-[12.5px] font-semibold pointer-events-none select-none"
+                    >
+                      {buttonLabel || "Try It On"}
+                    </span>
+                  </div>
+
                   <div>
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-1">
                       Store Try-On Button Text
@@ -386,6 +455,25 @@ function StorefrontWorkspacePage() {
                       onChange={(e) => setButtonRadius(Number(e.target.value))}
                       className="w-full accent-[#155EEF]"
                     />
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5">
+                    <span className="text-[13px] font-medium text-[#09090B]">Button Shadow</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={buttonShadow}
+                      onClick={() => setButtonShadow((v) => !v)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                        buttonShadow ? "bg-[#155EEF]" : "bg-[#CBD5E1]"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                          buttonShadow ? "translate-x-5" : "translate-x-0.5"
+                        }`}
+                      />
+                    </button>
                   </div>
 
                   <ColorControl
@@ -456,6 +544,15 @@ function StorefrontWorkspacePage() {
                       />
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={save}
+                    disabled={saving}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#155EEF] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#1149C7] disabled:opacity-50"
+                  >
+                    <Save size={14} /> {saving ? "Saving…" : "Save Branding & Appearance"}
+                  </button>
                 </div>
               </SectionCard>
             )}

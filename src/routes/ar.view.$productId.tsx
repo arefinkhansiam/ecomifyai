@@ -265,6 +265,7 @@ function ARRouter() {
       storeLogoUrl={isPaidMerchant ? branding?.resolved_logo_url || null : "/easibie-icon.svg"}
       isPaidMerchant={isPaidMerchant}
       accentColor={isPaidMerchant && cust.accent ? cust.accent : "#155EEF"}
+      fontFamily={custObj.font_family || branding?.font_family || "Inter"}
       showBranding={isPaidMerchant ? product.show_branding !== false : true}
       defaultCam={cust.defaultCam}
       featureVisibility={featureVisibility}
