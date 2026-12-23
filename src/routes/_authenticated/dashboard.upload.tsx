@@ -18,18 +18,14 @@ import {
   type ClothingProductType,
   type RichSizeChart,
 } from "@/lib/commerce/clothing-sizing";
-import { SizeChartBuilder, createEmptyRichChart } from "@/components/dashboard/SizeChartBuilder";
-import { SizeChartWizardModal } from "@/components/dashboard/SizeChartWizardModal";
+import { createEmptyRichChart } from "@/components/dashboard/SizeChartBuilder";
 import {
   loadMerchantSizeCharts,
-  saveMerchantSizeCharts,
   type SavedSizeChart,
 } from "@/lib/commerce/size-chart-parser";
 import type { FeatureVisibilityConfig } from "@/components/tryon/MobileCustomerTryOn";
 import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
 import type { ArCategory, ArSubtype, ClothingAnchorsNorm } from "@/lib/ar/types";
-import { ArLivePreview } from "@/components/ArLivePreview";
-import { ColorControl } from "@/components/ColorControl";
 import {
   UploadCloud,
   Sparkles,
@@ -190,7 +186,9 @@ function UploadPage() {
   const [isDraftStatus, setIsDraftStatus] = useState(false);
   const [enableSizeGuard, setEnableSizeGuard] = useState(true);
   const [richChart, setRichChart] = useState<RichSizeChart>(() => createEmptyRichChart("tshirt"));
-  const [sizeWizardOpen, setSizeWizardOpen] = useState(false);
+  const [selectedChartId, setSelectedChartId] = useState<string>("");
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [imageUrlInput, setImageUrlInput] = useState("");
   const [savedCharts, setSavedCharts] = useState<SavedSizeChart[]>([]);
   const [aiTypeSuggestion, setAiTypeSuggestion] = useState<{
     productType: ClothingProductType;
@@ -409,46 +407,60 @@ function UploadPage() {
   };
 
   const upload = async () => {
-    if (!file || !user) return;
+    const cleanImageUrl = validateSafeProductUrl(imageUrlInput);
+    if ((!file && !cleanImageUrl) || !user) {
+      toast.error("Upload a product image or enter a valid Product Image URL.");
+      return;
+    }
     if (destinationUrl.trim() && !validateSafeProductUrl(destinationUrl)) {
       toast.error("Enter a valid https:// or http:// destination product URL.");
       return;
     }
-    const sizeVal = validateSizeChart(richChart);
-    if (sizeVal.errors.length > 0) {
-      toast.error(sizeVal.errors[0]);
-      return;
-    }
+    const effectiveChart: RichSizeChart =
+      selectedChartId && selectedSizes.length > 0
+        ? {
+            ...richChart,
+            rows: richChart.rows.map((r) => ({
+              ...r,
+              available: selectedSizes.includes(r.size),
+            })),
+          }
+        : richChart;
     setBusy(true);
     setTimeline(initialTimeline());
     setLogs([]);
     try {
       let path: string | null = null;
       let processedPath: string | null = null;
-      setStep("Uploading product photo...");
-      markStep("Upload", "active");
-      log("Upload", `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)}MB`);
-      const ext = file.name.split(".").pop();
-      path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
-        contentType: file.type || undefined,
-      });
-      if (upErr) throw upErr;
-
-      if (useTransparentCutout && autoPipeline?.processedFile) {
-        setStep("Uploading transparent 2D overlay...");
-        processedPath = `${user.id}/${crypto.randomUUID()}-overlay.png`;
-        const { error: cutErr } = await supabase.storage.from("product-images").upload(processedPath, autoPipeline.processedFile, {
-          contentType: "image/png",
+      if (file) {
+        setStep("Uploading product photo...");
+        markStep("Upload", "active");
+        log("Upload", `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)}MB`);
+        const ext = file.name.split(".").pop();
+        path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, {
+          contentType: file.type || undefined,
         });
-        if (cutErr) {
-          log("Overlay", "Fell back to original image");
-          processedPath = path;
+        if (upErr) throw upErr;
+
+        if (useTransparentCutout && autoPipeline?.processedFile) {
+          setStep("Uploading transparent 2D overlay...");
+          processedPath = `${user.id}/${crypto.randomUUID()}-overlay.png`;
+          const { error: cutErr } = await supabase.storage.from("product-images").upload(processedPath, autoPipeline.processedFile, {
+            contentType: "image/png",
+          });
+          if (cutErr) {
+            log("Overlay", "Fell back to original image");
+            processedPath = path;
+          } else {
+            log("2D Overlay", `Transparent PNG uploaded (${Math.round((autoPipeline.removedRatio || 0) * 100)}% BG removed)`);
+          }
         } else {
-          log("2D Overlay", `Transparent PNG uploaded (${Math.round((autoPipeline.removedRatio || 0) * 100)}% BG removed)`);
+          processedPath = path;
         }
-      } else {
-        processedPath = path;
+      } else if (cleanImageUrl) {
+        path = cleanImageUrl;
+        processedPath = cleanImageUrl;
       }
       markStep("Upload", "done");
 
@@ -502,7 +514,7 @@ function UploadPage() {
             : "processing",
         processing_step: hasTransparent2dReady || arMode === "furniture" ? "complete" : "image_uploaded",
         processing_progress: hasTransparent2dReady || arMode === "furniture" ? 100 : 25,
-        file_size_bytes: file.size ?? 0,
+        file_size_bytes: file?.size ?? 0,
         dominant_color: bg,
         button_label: label,
         button_bg_color: bg,
@@ -558,10 +570,12 @@ function UploadPage() {
             price: productPrice.trim() || null,
             brand: productBrand.trim() || null,
             description: productDescription.trim() || null,
-            sizeGuardEnabled: enableSizeGuard,
-            smartSizeEnabled: true,
-            richSizeChart: richChart,
-            sizeChart: toSmartSizeChart(richChart),
+            smartSizeEnabled: Boolean(selectedChartId),
+            sizeGuardEnabled: enableSizeGuard && Boolean(selectedChartId),
+            sizeChartId: selectedChartId || null,
+            sizeChartName: savedCharts.find((c) => c.id === selectedChartId)?.name || null,
+            richSizeChart: selectedChartId ? effectiveChart : null,
+            sizeChart: selectedChartId ? toSmartSizeChart(effectiveChart) : null,
           },
         },
       };
@@ -593,7 +607,7 @@ function UploadPage() {
             productId: created.id,
             assetType: "processed_png",
             storagePath: (processedPath || path) as string,
-            fileSizeBytes: (useTransparentCutout ? autoPipeline?.processedFile?.size : undefined) ?? file.size ?? 0,
+            fileSizeBytes: (useTransparentCutout ? autoPipeline?.processedFile?.size : undefined) ?? file?.size ?? 0,
             validationResult: (autoPipeline?.validation as unknown as Record<string, unknown>) ?? {
               valid: true,
               score: 85,
@@ -793,332 +807,64 @@ function UploadPage() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left: image upload + colors */}
-        <div className="bg-card rounded-2xl p-6 glow-card">
-          {modeLocked ? (
-            <div className="p-3 rounded-xl flex items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E4E4E7]">
-              <div className="text-sm">
-                <div className="font-semibold text-ink">{MODE_INFO[arMode].label}{subtype ? ` · ${subtype}` : ""}</div>
-                <div className="text-[11px]" style={{ color: "var(--ink-soft)" }}>{MODE_INFO[arMode].desc}</div>
-              </div>
-              <select
-                value={subtype}
-                onChange={(e) => setSubtype(e.target.value as ArSubtype)}
-                className="text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-ink"
-              >
-                {SUBTYPE_OPTIONS[arMode].map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <>
-              <h4 className="text-ink">1. Choose Try-On Category</h4>
-              <p className="text-sm mt-1" style={{ color: "var(--ink-soft)" }}>Each category uses a specialized 2D Live Camera &amp; AI Photo Try-On engine.</p>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {(Object.keys(MODE_INFO) as ArMode[]).map((m) => {
-                  const info = MODE_INFO[m];
-                  const Icon = info.Icon;
-                  const active = arMode === m;
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => {
-                        setArMode(m);
-                        setSubtype(SUBTYPE_OPTIONS[m][0].value);
-                      }}
-                      className="text-left p-3 rounded-xl border transition-all"
-                      style={{
-                        borderColor: active ? "#155EEF" : "#E4E4E7",
-                        background: active ? "#EEF4FF" : "#FFFFFF",
-                      }}
-                    >
-                      <div className="flex items-center gap-2 text-ink">
-                        <Icon size={16} className={active ? "text-primary" : "text-slate-500"} />
-                        <span className="text-sm font-semibold">{info.label}</span>
-                      </div>
-                      <div className="text-[11px] mt-1" style={{ color: "var(--ink-soft)" }}>{info.desc}</div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="mt-3">
-                <label className="text-xs text-muted uppercase tracking-wide">Product Subtype</label>
-                <select
-                  value={subtype}
-                  onChange={(e) => setSubtype(e.target.value as ArSubtype)}
-                  className="input-base mt-1"
-                >
-                  {SUBTYPE_OPTIONS[arMode].map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-              </div>
-            </>
-          )}
-
-          <h4 className="text-ink mt-6">2. Product image</h4>
-          <label className="block mt-3">
-            <div
-              className="border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-colors hover:border-primary bg-soft"
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0] ?? null); }}
-            >
-              {analyzingImage ? (
-                <div className="py-6 text-sm text-slate-600">Analyzing image &amp; preparing AR cutout…</div>
-              ) : (useTransparentCutout && autoPipeline?.processedPreviewUrl) || preview ? (
-                <img
-                  src={useTransparentCutout && autoPipeline?.processedPreviewUrl ? autoPipeline.processedPreviewUrl : preview!}
-                  alt="preview"
-                  className="max-h-56 mx-auto object-contain rounded-lg bg-[#F8FAFC]"
-                />
-              ) : (
-                <>
-                  <UploadCloud size={44} className="mx-auto text-primary" />
-                  <div className="mt-3 font-display text-lg text-ink">Drop a product photo here</div>
-                  <p className="text-sm mt-1">{MODE_INFO[arMode].hint}. Max 15MB.</p>
-                </>
-              )}
-              <input type="file" accept={MODE_INFO[arMode].accept} hidden onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
-            </div>
-          </label>
-
-          {/* Automatic Image Analysis & Category Readiness Card */}
-          {autoPipeline && (
-            <div className="mt-4 p-4 rounded-2xl border border-sky-200 bg-sky-50/60 space-y-2.5 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-ink">
-                  Auto-Pipeline · {autoPipeline.analysis.width}×{autoPipeline.analysis.height}px · QA {autoPipeline.validation.score}/100
-                </span>
-                <span className="rounded-full bg-white border border-sky-200 px-2.5 py-0.5 text-[11px] font-medium text-[#0369A1]">
-                  {autoPipeline.detection.confidence === "high"
-                    ? `Detected: ${autoPipeline.detection.category} (${autoPipeline.detection.subtype})`
-                    : `Category: ${arMode} (${subtype})`}
-                </span>
-              </div>
-
-              {autoPipeline.backgroundRemoved && (
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-sky-100 px-3 py-2">
-                  <span className="text-slate-700">
-                    Transparent AR PNG prepared ({Math.round(autoPipeline.removedRatio * 100)}% studio background removed)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setUseTransparentCutout((v) => !v)}
-                    className="font-semibold text-[#155EEF] hover:underline shrink-0"
-                  >
-                    {useTransparentCutout ? "Use original instead" : "Use transparent PNG"}
-                  </button>
-                </div>
-              )}
-
-              {(() => {
-                const s = suggestInitialCalibration({
-                  category: arMode,
-                  subtype,
-                  foregroundBox: autoPipeline.analysis.foregroundBox,
-                  hasGlb: false,
-                });
+      <div className="max-w-3xl mx-auto">
+        <div className="bg-card rounded-2xl p-6 glow-card space-y-6">
+          {/* STEP 1 — TRY-ON CATEGORY */}
+          <div>
+            <h4 className="text-ink m-0">1. Try-On Category</h4>
+            <p className="text-xs text-[#71717A] mt-1 mb-3">
+              Select the clothing category for this product.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {([
+                { label: "T-shirts", subtype: "top", type: "tshirt" },
+                { label: "Shirts", subtype: "top", type: "tshirt" },
+                { label: "Hoodies", subtype: "top", type: "hoodie" },
+                { label: "Sweaters", subtype: "top", type: "hoodie" },
+                { label: "Jackets", subtype: "top", type: "jacket" },
+                { label: "Jeans", subtype: "bottom", type: "jeans" },
+                { label: "Trousers", subtype: "bottom", type: "jeans" },
+                { label: "Shorts", subtype: "bottom", type: "shorts" },
+                { label: "Dresses", subtype: "dress", type: "dress" },
+                { label: "Skirts", subtype: "bottom", type: "skirt" },
+                { label: "Other", subtype: "top", type: "custom" },
+              ] as const).map((cat) => {
+                const active = arMode === "clothing" && richChart.productType === cat.type && subtype === cat.subtype;
                 return (
-                  <div className="space-y-1 text-slate-600">
-                    <div className="font-medium text-ink">{s.summary}</div>
-                    {s.merchantActionRequired.map((act) => (
-                      <div key={act}>• {act}</div>
-                    ))}
-                  </div>
+                  <button
+                    key={cat.label}
+                    type="button"
+                    onClick={() => {
+                      setArMode("clothing");
+                      setSubtype(cat.subtype as ArSubtype);
+                      setRichChart((prev) => ({ ...prev, productType: cat.type as ClothingProductType }));
+                    }}
+                    className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium border transition-colors ${
+                      active
+                        ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                        : "border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]"
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
                 );
-              })()}
+              })}
             </div>
-          )}
-
-          {/* Try-On Methods Configuration */}
-          <div className="mt-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-            <div className="text-sm font-semibold text-ink">Try-On Methods</div>
-            <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-              <span>AI Photo Try-On (Primary — works on all devices)</span>
-              <input type="checkbox" checked={aiEnabled} onChange={(e) => setAiEnabled(e.target.checked)} className="h-4 w-4" />
-            </label>
-            {arMode !== "furniture" && (
-              <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-                <span>Live 2D Camera Try-On (uses transparent PNG/WebP overlay)</span>
-                <input type="checkbox" checked={liveEnabled} onChange={(e) => setLiveEnabled(e.target.checked)} className="h-4 w-4" />
-              </label>
-            )}
           </div>
 
-          {/* Category-Specific Physical Dimensions */}
-          <div className="mt-4 p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
-            <div className="text-sm font-semibold text-ink flex items-center gap-2">
-              <Sliders size={15} className="text-primary" />
-              <span>Physical Dimensions & Calibration</span>
-            </div>
-            {arMode === "eyewear" && (
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="text-[11px] text-muted">Frame Width (mm)</label>
-                  <input type="number" className="input-base mt-1 text-sm" value={frameWidthMm} onChange={(e) => setFrameWidthMm(e.target.value)} placeholder="140" />
-                </div>
-                <div>
-                  <label className="text-[11px] text-muted">Bridge (mm)</label>
-                  <input type="number" className="input-base mt-1 text-sm" value={bridgeWidthMm} onChange={(e) => setBridgeWidthMm(e.target.value)} placeholder="18" />
-                </div>
-                <div>
-                  <label className="text-[11px] text-muted">Temple (mm)</label>
-                  <input type="number" className="input-base mt-1 text-sm" value={templeLengthMm} onChange={(e) => setTempleLengthMm(e.target.value)} placeholder="145" />
-                </div>
-              </div>
-            )}
-            {arMode === "furniture" && (
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="text-[11px] text-muted">Width (cm)</label>
-                  <input type="number" className="input-base mt-1 text-sm" value={dimWidth} onChange={(e) => setDimWidth(e.target.value)} placeholder="85" />
-                </div>
-                <div>
-                  <label className="text-[11px] text-muted">Height (cm)</label>
-                  <input type="number" className="input-base mt-1 text-sm" value={dimHeight} onChange={(e) => setDimHeight(e.target.value)} placeholder="78" />
-                </div>
-                <div>
-                  <label className="text-[11px] text-muted">Depth (cm)</label>
-                  <input type="number" className="input-base mt-1 text-sm" value={dimDepth} onChange={(e) => setDimDepth(e.target.value)} placeholder="80" />
-                </div>
-              </div>
-            )}
-            {arMode === "jewellery" && subtype === "ring" && (
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[11px] text-muted">Inner Diameter (mm)</label>
-                  <input type="number" step="0.1" className="input-base mt-1 text-sm" value={ringSizeMm} onChange={(e) => setRingSizeMm(e.target.value)} placeholder="17.3" />
-                </div>
-                <div>
-                  <label className="text-[11px] text-muted">Default Finger</label>
-                  <select className="input-base mt-1 text-sm" value={ringFinger} onChange={(e) => setRingFinger(e.target.value as typeof ringFinger)}>
-                    <option value="ring">Ring finger</option>
-                    <option value="index">Index finger</option>
-                    <option value="middle">Middle finger</option>
-                    <option value="pinky">Pinky finger</option>
-                  </select>
-                </div>
-              </div>
-            )}
-            {arMode === "clothing" && preview && (
-              <div className="space-y-2">
-                <div className="text-xs text-slate-600">
-                  Mode A Live Pose Anchors: select a pin and click on the garment photo to place shoulder & hem points.
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(["leftShoulder", "rightShoulder", "leftHip", "rightHip"] as const).map((pin) => (
-                    <button
-                      key={pin}
-                      type="button"
-                      onClick={() => setActivePin(pin)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
-                        activePin === pin ? "bg-[#155EEF] text-white border-[#155EEF]" : "bg-slate-50 text-slate-700 border-slate-200"
-                      }`}
-                    >
-                      {pin.replace(/([A-Z])/g, " $1")}
-                    </button>
-                  ))}
-                </div>
-                <div
-                  ref={anchorCanvasRef}
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const x = Math.max(0, Math.min(1, Number(((e.clientX - rect.left) / rect.width).toFixed(3))));
-                    const y = Math.max(0, Math.min(1, Number(((e.clientY - rect.top) / rect.height).toFixed(3))));
-                    setClothingAnchors((prev) => ({ ...prev, [activePin]: [x, y] }));
-                  }}
-                  className="relative w-full max-w-[260px] mx-auto rounded-xl overflow-hidden border border-slate-200 cursor-crosshair bg-slate-50"
-                >
-                  <img src={preview} alt="Anchor pin canvas" className="w-full h-auto block select-none pointer-events-none" />
-                  {(["leftShoulder", "rightShoulder", "leftHip", "rightHip"] as const).map((pin) => {
-                    const [px, py] = clothingAnchors[pin];
-                    return (
-                      <span
-                        key={pin}
-                        title={pin}
-                        className={`absolute w-3.5 h-3.5 -ml-1.5 -mt-1.5 rounded-full border-2 border-white shadow ${
-                          activePin === pin ? "bg-[#155EEF] scale-125" : "bg-emerald-500"
-                        }`}
-                        style={{ left: `${px * 100}%`, top: `${py * 100}%` }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {true && (
-            <div className="mt-5 p-4 rounded-xl bg-[#F8FAFC] border border-[#E4E4E7]">
-              <div className="text-sm font-semibold text-ink">Extra angles (optional · max 4)</div>
-              <p className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>
-                Add back, side or detail photos. The more angles you upload, the more accurate the AI try-on / placement will look.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {extraPreviews.map((src, i) => (
-                  <div key={src} className="relative w-20 h-20 rounded-xl overflow-hidden border" style={{ borderColor: "var(--border)" }}>
-                    <img src={src} alt={`angle ${i + 1}`} className="w-full h-full object-cover" />
-                    <button type="button" onClick={() => removeExtra(i)}
-                      className="absolute -top-1 -right-1 h-5 px-1.5 rounded-full bg-black text-white grid place-items-center text-[9px]">Remove</button>
-                  </div>
-                ))}
-                {extraFiles.length < 4 && (
-                  <label className="w-20 h-20 rounded-xl border-2 border-dashed grid place-items-center cursor-pointer text-primary"
-                    style={{ borderColor: "var(--primary)" }}>
-                    <span className="text-xs font-semibold">Add</span>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => onExtraFiles(e.target.files)} />
-                  </label>
-                )}
-              </div>
-            </div>
-          )}
-
-
-
-          <div className="mt-6 space-y-4">
-            {aiTypeSuggestion && (
-              <div className="rounded-xl border border-[#DBEAFE] bg-[#EEF4FF] p-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                <div>
-                  <strong className="text-[#09090B]">AI Product Recognition:</strong>{" "}
-                  <span className="text-[#52525B]">Detected {aiTypeSuggestion.label}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRichChart((prev) => ({ ...prev, productType: aiTypeSuggestion.productType }));
-                    toast.success(`Confirmed clothing type: ${aiTypeSuggestion.label}`);
-                  }}
-                  className="rounded-lg bg-[#155EEF] px-3 py-1 text-[11.5px] font-semibold text-white hover:bg-[#1149C7]"
-                >
-                  Confirm {CLOTHING_TYPE_SPECS[aiTypeSuggestion.productType].label.split("/")[0].trim()}
-                </button>
-              </div>
-            )}
+          {/* STEP 2 — PRODUCT INFORMATION */}
+          <div className="pt-5 border-t border-[#E4E4E7] space-y-4">
+            <h4 className="text-ink m-0">2. Product Information</h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-muted uppercase tracking-wide">Product name</label>
+                <label className="text-xs text-muted uppercase tracking-wide">Product Name</label>
                 <input className="input-base mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tailored Linen Overshirt" />
               </div>
               <div>
                 <label className="text-xs text-muted uppercase tracking-wide">Brand (optional)</label>
                 <input className="input-base mt-1" value={productBrand} onChange={(e) => setProductBrand(e.target.value)} placeholder="Easibie Studio" />
               </div>
-            </div>
-
-            <div>
-              <label className="text-xs text-muted uppercase tracking-wide">Description (optional)</label>
-              <textarea
-                rows={2}
-                value={productDescription}
-                onChange={(e) => setProductDescription(e.target.value)}
-                placeholder="Breathable organic linen overshirt with relaxed shoulders."
-                className="input-base mt-1"
-              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1140,284 +886,208 @@ function UploadPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 space-y-2">
-              <Toggle label="Enable Smart Size & Size Guard" checked={enableSizeGuard} onChange={setEnableSizeGuard} hint="Let shoppers check fit and get size warnings during try-on." />
-              <Toggle label="Save as Draft (hide from storefront)" checked={isDraftStatus} onChange={setIsDraftStatus} hint="Keep product private until sizing and images are finalized." />
-            </div>
-
-            {/* Collapsible Customer Preview Visibility */}
-            <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setShowVisibilityPanel((v) => !v)}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 text-left text-[12.5px] font-semibold text-[#09090B] hover:bg-[#FAFAFA]"
-              >
-                <span>Customer Preview Visibility (Optional)</span>
-                <span className="text-[11px] font-medium text-[#155EEF]">{showVisibilityPanel ? "Hide" : "Customize"}</span>
-              </button>
-              {showVisibilityPanel && (
-                <div className="border-t border-[#E4E4E7] px-3.5 py-3 space-y-2 bg-[#FAFAFA]">
-                  <p className="text-[11.5px] text-[#71717A] m-0">
-                    Choose which sections appear on the customer Try-On page. Disabled sections are completely hidden.
-                  </p>
-                  {([
-                    { key: "aiPhotoTryOn", label: "AI Photo Try-On" },
-                    { key: "liveCameraTryOn", label: "Live Camera 2D Try-On" },
-                    { key: "beforeAfter", label: "Before & After Comparison" },
-                    { key: "smartSize", label: "Smart Size" },
-                    { key: "sizeGuard", label: "Size Guard" },
-                    { key: "completeYourLook", label: "Complete Your Look" },
-                    { key: "reviews", label: "Customer Reviews" },
-                    { key: "shareCard", label: "Share Card & Video" },
-                    { key: "cart", label: "Add to Cart & Cart Drawer" },
-                  ] as const).map(({ key, label }) => (
-                    <Toggle
-                      key={key}
-                      label={label}
-                      checked={featureVisibility[key]}
-                      onChange={(checked) => setFeatureVisibility((prev) => ({ ...prev, [key]: checked }))}
+            {/* Product Image Upload or URL */}
+            <div className="space-y-3">
+              <label className="text-xs text-muted uppercase tracking-wide block">Product Image</label>
+              <label className="block">
+                <div
+                  className="border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-colors hover:border-[#155EEF] bg-[#FAFAFA]"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0] ?? null); }}
+                >
+                  {analyzingImage ? (
+                    <div className="py-6 text-sm text-slate-600">Analyzing image &amp; preparing AR cutout…</div>
+                  ) : (useTransparentCutout && autoPipeline?.processedPreviewUrl) || preview || validateSafeProductUrl(imageUrlInput) ? (
+                    <img
+                      src={
+                        useTransparentCutout && autoPipeline?.processedPreviewUrl
+                          ? autoPipeline.processedPreviewUrl
+                          : preview || validateSafeProductUrl(imageUrlInput)!
+                      }
+                      alt="Product preview"
+                      className="max-h-56 mx-auto object-contain rounded-lg bg-[#F8FAFC]"
                     />
-                  ))}
+                  ) : (
+                    <>
+                      <UploadCloud size={36} className="mx-auto text-[#155EEF]" />
+                      <div className="mt-2 font-semibold text-sm text-[#09090B]">Click or drop a product photo here</div>
+                      <p className="text-xs text-[#71717A] mt-1">JPG, PNG, or WebP up to 10 MB</p>
+                    </>
+                  )}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
                 </div>
-              )}
-            </div>
-
-            {/* Available Colors */}
-            <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 space-y-2.5">
-              <div className="text-[12px] font-semibold text-[#09090B]">Available Colors (optional)</div>
-              <div className="flex flex-wrap items-center gap-2">
-                {colors.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setColors((prev) => prev.filter((x) => x !== c))}
-                    title={`Remove ${c}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-mono text-[#09090B]"
-                  >
-                    <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: c }} />
-                    {c} ×
-                  </button>
-                ))}
-                <div className="inline-flex items-center gap-1.5">
-                  <input
-                    type="color"
-                    value={newColor}
-                    onChange={(e) => setNewColor(e.target.value)}
-                    aria-label="Pick product color"
-                    className="w-7 h-7 rounded border border-[#E4E4E7] bg-white cursor-pointer"
-                  />
-                  <button
-                    type="button"
-                    onClick={addColor}
-                    className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
-                  >
-                    + Add color
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Category-Based Size Chart Builder */}
-          <div className="mt-6 pt-6 border-t border-[#E4E4E7]">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h4 className="text-ink m-0">Size Chart &amp; Fit Configuration</h4>
-              <button
-                type="button"
-                onClick={() => setSizeWizardOpen(true)}
-                className="rounded-lg bg-[#EEF4FF] px-3 py-1.5 text-[12px] font-semibold text-[#155EEF] hover:bg-[#DBEAFE]"
-              >
-                Paste / Upload Image / Saved Library
-              </button>
-            </div>
-            <SizeChartBuilder value={richChart} onChange={setRichChart} showFitConfig />
-          </div>
-
-          {/* Available colors removed — variants live on the product page */}
-        </div>
-
-        {/* Right: button customization + live preview */}
-        <div className="bg-card rounded-2xl p-6 glow-card">
-          <h4 className="text-ink">3. Customize Button &amp; Live Preview</h4>
-          <div className="mt-4 space-y-4">
-            <div>
-              <label className="text-xs text-muted uppercase tracking-wide">Button label</label>
-              <input className="input-base mt-1" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <ColorControl label="Background" value={bg} onChange={setBg} />
-              <ColorControl label="Text color" value={fg} onChange={setFg} />
-            </div>
-
-            <div>
-              <label className="text-xs text-muted uppercase tracking-wide flex justify-between">
-                <span>Border radius</span><span>{radius}px</span>
               </label>
-              <input type="range" min={0} max={30} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full mt-2 accent-[#155EEF]" />
+
+              <div>
+                <label className="text-xs text-muted uppercase tracking-wide">Or Product Image URL</label>
+                <input
+                  className="input-base mt-1"
+                  type="url"
+                  value={imageUrlInput}
+                  onChange={(e) => {
+                    setImageUrlInput(e.target.value);
+                    if (e.target.value.trim()) setFile(null);
+                  }}
+                  placeholder="https://cdn.yourstore.com/product.png"
+                />
+              </div>
             </div>
+
             <div>
-              <label className="text-xs text-muted uppercase tracking-wide">Size</label>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {(["small", "medium", "large"] as const).map((s) => (
-                  <button key={s} onClick={() => setSize(s)} className="px-3 py-2 rounded-lg text-sm font-medium capitalize border"
-                    style={{ borderColor: size === s ? "var(--primary)" : "var(--border)", background: size === s ? "rgba(2,132,199,.08)" : "#fff", color: size === s ? "var(--primary)" : "var(--ink)" }}>
-                    {s}
-                  </button>
-                ))}
-              </div>
+              <label className="text-xs text-muted uppercase tracking-wide">Description (optional)</label>
+              <textarea
+                rows={2}
+                value={productDescription}
+                onChange={(e) => setProductDescription(e.target.value)}
+                placeholder="Breathable organic linen overshirt with relaxed shoulders."
+                className="input-base mt-1"
+              />
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E4E4E7]">
-              <Toggle label='Show "Powered by Easibie"' checked={showBranding} onChange={setShowBranding} hint="Controls the viewer and store button badge." />
-            </div>
-
-            {/* Try-On Page customization */}
-            <div className="p-4 rounded-xl space-y-4 bg-[#F8FAFC] border border-[#E4E4E7]">
-              <div className="flex items-center justify-between">
-                <div className="text-sm font-semibold text-ink flex items-center gap-2">Try-On Page Customization</div>
-              </div>
-              <div className="grid grid-cols-1 gap-3">
-                <ColorControl label="Page background" value={pageBg} onChange={setPageBg} />
-                <ColorControl label="Font color" value={fontColor} onChange={setFontColor} />
-                <ColorControl label="Accent" value={accentColor} onChange={setAccentColor} />
-                <ColorControl label="Overlay UI" value={overlayColor} onChange={setOverlayColor} allowAlpha />
-              </div>
-              <div>
-                <label className="text-xs text-muted uppercase tracking-wide">Font family</label>
-                <select className="input-base mt-1" value={fontFamily} onChange={(e) => setFontFamily(e.target.value)}>
-                  {FONT_OPTIONS.map((font) => <option key={font} value={font}>{font}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs text-muted uppercase tracking-wide flex justify-between"><span>Try-On button radius</span><span>{arButtonRadius}px</span></label>
-                <input type="range" min={0} max={32} value={arButtonRadius} onChange={(e) => setArButtonRadius(Number(e.target.value))} className="w-full mt-2 accent-sky-500" />
-              </div>
-              <div>
-                <label className="text-xs text-muted uppercase tracking-wide">Custom button text</label>
-                <input className="input-base mt-1" value={customButtonText} onChange={(e) => setCustomButtonText(e.target.value)} maxLength={40} placeholder="View in Your Space" />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs text-muted uppercase tracking-wide">Header title (opt)</label>
-                  <input className="input-base mt-1" value={headerTitle} onChange={(e) => setHeaderTitle(e.target.value)} maxLength={50} placeholder="Virtual Fitting Room" />
-                </div>
-                <div>
-                  <label className="text-xs text-muted uppercase tracking-wide">Header subtitle (opt)</label>
-                  <input className="input-base mt-1" value={headerSubtitle} onChange={(e) => setHeaderSubtitle(e.target.value)} maxLength={80} placeholder="Upload a photo to preview" />
-                </div>
-              </div>
-              <div>
-                <label className="text-xs text-muted uppercase tracking-wide">Status badge text (opt)</label>
-                <input className="input-base mt-1" value={arBadge} onChange={(e) => setArBadge(e.target.value)} maxLength={24} placeholder="LIVE TRY-ON" />
-              </div>
-              <div>
-                <label className="text-xs text-muted uppercase tracking-wide">Default camera</label>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {(["back", "front"] as const).map((c) => (
-                    <button key={c} onClick={() => setDefaultCamera(c)} className="px-3 py-2 rounded-lg text-sm font-medium capitalize border"
-                      style={{ borderColor: defaultCamera === c ? "var(--primary)" : "var(--border)", background: defaultCamera === c ? "rgba(2,132,199,.08)" : "#fff", color: defaultCamera === c ? "var(--primary)" : "var(--ink)" }}>
-                      {c} camera
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <Toggle label="Try-On button shadow" checked={arButtonShadow} onChange={setArButtonShadow} />
-              <Toggle label="Show product name on Try-On page" checked={showProductName} onChange={setShowProductName} />
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2">
+              <Toggle label="Save as Draft (hide from storefront)" checked={isDraftStatus} onChange={setIsDraftStatus} hint="Keep product private until ready." />
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="text-[11px] uppercase tracking-wider font-semibold text-muted">
-                Live Interactive Preview
-              </div>
-              <div className="flex items-center gap-1.5">
-                {cutoutPreview && (
-                  <button
-                    type="button"
-                    onClick={() => setPreviewCutoutMode((v) => !v)}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-white text-ink hover:bg-slate-100"
-                  >
-                    {previewCutoutMode ? "2D Cutout" : "Original"}
-                  </button>
-                )}
-                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewDevice("mobile")}
-                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium ${previewDevice === "mobile" ? "bg-[#155EEF] text-white" : "text-slate-600"}`}
-                  >
-                    <Smartphone size={12} /> Mobile
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewDevice("desktop")}
-                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium ${previewDevice === "desktop" ? "bg-[#155EEF] text-white" : "text-slate-600"}`}
-                  >
-                    <Monitor size={12} /> Desktop
-                  </button>
-                </div>
+          {/* STEP 3 — AVAILABLE COLORS */}
+          <div className="pt-5 border-t border-[#E4E4E7] space-y-2.5">
+            <h4 className="text-ink m-0">3. Available Colors</h4>
+            <div className="flex flex-wrap items-center gap-2">
+              {colors.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setColors((prev) => prev.filter((x) => x !== c))}
+                  title={`Remove ${c}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-mono text-[#09090B]"
+                >
+                  <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: c }} />
+                  {c} ×
+                </button>
+              ))}
+              <div className="inline-flex items-center gap-1.5">
+                <input
+                  type="color"
+                  value={newColor}
+                  onChange={(e) => setNewColor(e.target.value)}
+                  aria-label="Pick product color"
+                  className="w-8 h-8 rounded border border-[#E4E4E7] bg-white cursor-pointer"
+                />
+                <button
+                  type="button"
+                  onClick={addColor}
+                  className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+                >
+                  + Add color
+                </button>
               </div>
             </div>
+          </div>
 
-            {/* Storefront Button Mockup */}
-            <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-ink truncate">{name || "Your product"}</div>
-                <div className="text-[11px] text-slate-500">
-                  {productPrice || "$89.00"} · {MODE_INFO[arMode].label}
-                </div>
+          {/* STEP 4 — AVAILABLE SIZES (Select Existing Size Chart Only) */}
+          <div className="pt-5 border-t border-[#E4E4E7] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-ink m-0">4. Available Sizes</h4>
+                <p className="text-xs text-[#71717A] mt-0.5 m-0">
+                  Select an existing size chart from Commerce &amp; Sizing.
+                </p>
               </div>
-              <button
-                type="button"
-                style={{
-                  background: btnBg,
-                  color: fg,
-                  borderRadius: `${radius}px`,
-                  padding: sizePad,
-                  fontSize: sizeFs,
-                  fontWeight: 600,
-                }}
-                className="shrink-0 shadow-sm transition-transform hover:scale-[1.02]"
+              <Link
+                to="/dashboard/commerce"
+                className="text-[12px] font-semibold text-[#155EEF] hover:underline"
               >
-                {label || "View Try-On"}
-              </button>
+                Manage in Commerce &amp; Sizing →
+              </Link>
             </div>
 
-            <ArLivePreview
-              productImage={previewCutoutMode && cutoutPreview ? cutoutPreview : preview}
-              productName={name || "Your product"}
-              brandName={productBrand || null}
-              price={productPrice || null}
-              description={productDescription || null}
-              category={arMode}
-              subtype={subtype}
-              destinationUrl={destinationUrl || null}
-              whatsappUrl={whatsappUrl || null}
-              buttonLabel={label || "View Try-On"}
-              buttonBg={btnBg}
-              buttonFg={fg}
-              buttonRadius={radius}
-              accent={accentColor}
-              showBranding={showBranding}
-              fontFamily={fontFamily}
-              featureVisibility={featureVisibility}
-              sizeChart={toSmartSizeChart(richChart)}
-              sizeGuardEnabled={enableSizeGuard}
-              defaultCam={defaultCamera}
-              device={previewDevice}
-              onDeviceChange={setPreviewDevice}
-            />
+            {savedCharts.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-4 text-[12.5px] text-[#52525B] flex flex-wrap items-center justify-between gap-2">
+                <span>No saved size charts yet. Create one in Commerce &amp; Sizing.</span>
+                <Link
+                  to="/dashboard/commerce"
+                  className="rounded-lg bg-[#155EEF] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1149C7]"
+                >
+                  Go to Commerce &amp; Sizing
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs text-muted uppercase tracking-wide">Select Existing Size Chart</label>
+                  <select
+                    value={selectedChartId}
+                    onChange={(e) => {
+                      const cid = e.target.value;
+                      setSelectedChartId(cid);
+                      const found = savedCharts.find((sc) => sc.id === cid);
+                      if (found) {
+                        setRichChart(found.chart);
+                        setSelectedSizes(found.chart.rows.map((r) => r.size).filter(Boolean));
+                      } else {
+                        setSelectedSizes([]);
+                      }
+                    }}
+                    className="input-base mt-1"
+                  >
+                    <option value="">No size chart selected</option>
+                    {savedCharts.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.name} ({sc.chart.rows.map((r) => r.size).join(", ")})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {selectedChartId && (
+                  <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 space-y-2.5">
+                    <div className="text-[12px] font-semibold text-[#09090B]">
+                      Select Available Sizes for this Product
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {richChart.rows.map((r) => {
+                        const active = selectedSizes.includes(r.size);
+                        return (
+                          <button
+                            key={r.id}
+                            type="button"
+                            onClick={() =>
+                              setSelectedSizes((prev) =>
+                                prev.includes(r.size) ? prev.filter((s) => s !== r.size) : [...prev, r.size],
+                              )
+                            }
+                            className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold border transition-colors ${
+                              active
+                                ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                                : "border-[#E4E4E7] bg-white text-[#71717A]"
+                            }`}
+                          >
+                            {r.size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <Toggle
+                      label="Enable Smart Size & Size Guard"
+                      checked={enableSizeGuard}
+                      onChange={setEnableSizeGuard}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-
-          <button onClick={upload} disabled={!file || busy || !!createdId} className="btn-primary w-full mt-6">
-            {busy ? step || "Working..." : createdId ? "Created" : "Create Try-On Product"}
+          <button
+            onClick={upload}
+            disabled={(!file && !validateSafeProductUrl(imageUrlInput)) || busy || !!createdId}
+            className="btn-primary w-full"
+          >
+            {busy ? step || "Working..." : createdId ? "Product Saved" : "Save Product"}
           </button>
 
           {(busy || createdId || logs.length > 0) && (
-            <div className="mt-5 grid grid-cols-1 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-3">
               <UploadTimeline steps={timeline} />
               <UploadDiagnostics items={logs} />
             </div>
@@ -1426,11 +1096,11 @@ function UploadPage() {
       </div>
 
       {createdId && (
-        <div className="mt-6 bg-card rounded-2xl p-6 glow-card">
+        <div className="max-w-3xl mx-auto mt-6 bg-card rounded-2xl p-6 glow-card">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h4 className="text-ink">4. Preview &amp; Embed</h4>
-              <p className="text-sm">Test your live customer try-on experience or paste this snippet into your storefront.</p>
+              <h4 className="text-ink">Product Created &amp; Ready</h4>
+              <p className="text-sm">Open your customer Try-On page, customize in Storefront, or embed on your site.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <a
@@ -1441,11 +1111,8 @@ function UploadPage() {
               >
                 Open Live Try-On <ExternalLink size={14} />
               </a>
-              <Link to="/dashboard/products/$id/customize" params={{ id: createdId }} className="btn-ghost text-sm">
-                Edit Try-On Settings →
-              </Link>
-              <Link to="/dashboard/commerce" className="btn-ghost text-sm">
-                Size Studio →
+              <Link to="/dashboard/storefront" className="btn-ghost text-sm">
+                Customize in Storefront →
               </Link>
               <Link to="/dashboard/products" className="btn-ghost text-sm">Products</Link>
             </div>
@@ -1461,22 +1128,6 @@ function UploadPage() {
       )}
       </>
       )}
-      <SizeChartWizardModal
-        open={sizeWizardOpen}
-        onClose={() => setSizeWizardOpen(false)}
-        initialChart={richChart}
-        initialName={name ? `${name} Size Chart` : "Clothing Size Chart"}
-        savedCharts={savedCharts}
-        onSaveChart={(saved) => {
-          if (user) {
-            const next = [saved, ...savedCharts.filter((c) => c.id !== saved.id)];
-            setSavedCharts(next);
-            saveMerchantSizeCharts(user.id, next);
-          }
-          setRichChart(saved.chart);
-          toast.success(`Applied "${saved.name}"`);
-        }}
-      />
     </DashboardShell>
   );
 }

@@ -61,6 +61,7 @@ const NAV_CORE = [
 ] as const;
 
 const NAV_STOREFRONT = [
+  { to: "/dashboard/storefront", label: "Storefront", tKey: "nav.storefront_workspace", icon: Palette },
   { to: "/dashboard/commerce", label: "Commerce & Sizing", tKey: "nav.commerce_sizing", icon: Ruler },
   { to: "/dashboard/embed", label: "Embed & Share", tKey: "nav.embed_share", icon: LinkIcon },
   { to: "/dashboard/shopify", label: "Store Integration", tKey: "nav.store_integration", icon: ShoppingBag },
