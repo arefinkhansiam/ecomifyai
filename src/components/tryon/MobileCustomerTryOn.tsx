@@ -797,7 +797,11 @@ export function MobileCustomerTryOn({
 
             {/* Live Camera / Upload Photo Segmented Control */}
             {(vis.liveCameraTryOn || vis.aiPhotoTryOn) && (
-              <div className="rounded-full bg-white p-1 border border-[#E4E4E7] shadow-xs grid grid-cols-2 gap-1">
+              <div
+                className={`rounded-full bg-white p-1 border border-[#E4E4E7] shadow-xs grid gap-1 ${
+                  vis.liveCameraTryOn && vis.aiPhotoTryOn ? "grid-cols-2" : "grid-cols-1"
+                }`}
+              >
                 {vis.liveCameraTryOn && (
                   <button
                     type="button"
@@ -806,11 +810,12 @@ export function MobileCustomerTryOn({
                       if (camStatus !== "live") startCamera();
                     }}
                     style={modeTab === "live" ? { background: primaryColor, color: "#fff" } : undefined}
-                    className={`min-h-[40px] rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-semibold transition ${
+                    className={`w-full min-w-0 min-h-[40px] px-2.5 py-2 rounded-full inline-flex items-center justify-center gap-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition ${
                       modeTab === "live" ? "shadow-xs" : "text-[#09090B] hover:bg-[#FAFAFA]"
                     }`}
                   >
-                    <Camera size={15} /> Live Camera
+                    <Camera size={14} className="shrink-0" />
+                    <span className="truncate">Live Camera</span>
                   </button>
                 )}
                 {vis.aiPhotoTryOn && (
@@ -821,11 +826,12 @@ export function MobileCustomerTryOn({
                       if (!aiResultUrl) fileInputRef.current?.click();
                     }}
                     style={modeTab === "upload" ? { background: primaryColor, color: "#fff" } : undefined}
-                    className={`min-h-[40px] rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-semibold transition ${
+                    className={`w-full min-w-0 min-h-[40px] px-2.5 py-2 rounded-full inline-flex items-center justify-center gap-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition ${
                       modeTab === "upload" ? "shadow-xs" : "text-[#09090B] hover:bg-[#FAFAFA]"
                     }`}
                   >
-                    <ImageIcon size={15} /> Upload Photo
+                    <ImageIcon size={14} className="shrink-0" />
+                    <span className="truncate">Upload Photo</span>
                   </button>
                 )}
               </div>
