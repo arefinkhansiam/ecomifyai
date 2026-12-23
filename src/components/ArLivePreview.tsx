@@ -155,47 +155,55 @@ export function ArLivePreview({
         </div>
       </div>
 
-      {/* Preview Viewport */}
-      <div className="rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5]/70 p-3 sm:p-4 flex justify-center overflow-hidden">
+      {/* Preview Viewport (Non-clickable visual preview) */}
+      <div className="rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5]/70 p-3 sm:p-5 flex justify-center overflow-hidden">
         {stage === "tryon" && (
           <div
-            className={`bg-white border border-[#E4E4E7] shadow-lg overflow-hidden transition-all ${
+            className={`bg-white border border-[#E4E4E7] shadow-xl overflow-hidden transition-all ${
               device === "mobile"
-                ? "w-full max-w-[390px] rounded-[28px] max-h-[680px] overflow-y-auto"
+                ? "w-full max-w-[375px] rounded-[34px] ring-4 ring-[#09090B]/5 max-h-[680px] overflow-y-auto"
                 : "w-full rounded-xl max-h-[680px] overflow-y-auto"
             }`}
           >
-            <MobileCustomerTryOn
-              productId={productId}
-              merchantId="preview-merchant"
-              productName={productName || "Untitled Product"}
-              brandName={brandName}
-              category={category}
-              subtype={subtype}
-              imageUrl={productImage}
-              price={price}
-              destinationUrl={destinationUrl}
-              whatsappUrl={whatsappUrl}
-              sizeChart={sizeChart}
-              sizeGuardEnabled={sizeGuardEnabled}
-              storeName={storeName || "Easibie"}
-              storeLogoUrl={storeLogoUrl || "/easibie-icon.svg"}
-              isPaidMerchant={isPaidMerchant}
-              accentColor={primaryColor}
-              showBranding={showBranding}
-              defaultCam={defaultCam}
-              featureVisibility={featureVisibility}
-              enabledCompareModes={beforeAfterModes}
-              previewMode={true}
-              sessionId="preview-session"
-            />
+            {device === "mobile" && (
+              <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm pt-2.5 pb-1 flex justify-center border-b border-[#F4F4F5]">
+                <div className="w-20 h-1.5 rounded-full bg-[#E4E4E7]" />
+              </div>
+            )}
+            <div className="pointer-events-none select-none">
+              <MobileCustomerTryOn
+                productId={productId}
+                merchantId="preview-merchant"
+                productName={productName || "Untitled Product"}
+                brandName={brandName}
+                category={category}
+                subtype={subtype}
+                imageUrl={productImage}
+                price={price}
+                destinationUrl={destinationUrl}
+                whatsappUrl={whatsappUrl}
+                sizeChart={sizeChart}
+                sizeGuardEnabled={sizeGuardEnabled}
+                storeName={storeName || "Easibie"}
+                storeLogoUrl={storeLogoUrl || "/easibie-icon.svg"}
+                isPaidMerchant={isPaidMerchant}
+                accentColor={primaryColor}
+                showBranding={showBranding}
+                defaultCam={defaultCam}
+                featureVisibility={featureVisibility}
+                enabledCompareModes={beforeAfterModes}
+                previewMode={true}
+                forceMobileLayout={device === "mobile"}
+                sessionId="preview-session"
+              />
+            </div>
           </div>
         )}
 
         {stage === "compare" && !compareDisabled && (
           <div
-            className={`bg-white border border-[#E4E4E7] shadow-lg p-4 transition-all ${
-              device === "mobile" ? "w-full max-w-[390px] rounded-[24px]" : "w-full rounded-xl"
+            className={`bg-white border border-[#E4E4E7] shadow-xl p-4 transition-all pointer-events-none select-none ${
+              device === "mobile" ? "w-full max-w-[375px] rounded-[30px]" : "w-full rounded-xl"
             }`}
           >
             <div className="mb-3 flex items-center justify-between">
@@ -234,8 +242,8 @@ export function ArLivePreview({
 
         {stage === "storefront" && (
           <div
-            className={`bg-white border border-[#E4E4E7] shadow-lg overflow-hidden transition-all ${
-              device === "mobile" ? "w-full max-w-[390px] rounded-[24px]" : "w-full rounded-xl"
+            className={`bg-white border border-[#E4E4E7] shadow-xl overflow-hidden transition-all pointer-events-none select-none ${
+              device === "mobile" ? "w-full max-w-[375px] rounded-[30px]" : "w-full rounded-xl"
             }`}
           >
             {/* Browser / Storefront Top Bar */}

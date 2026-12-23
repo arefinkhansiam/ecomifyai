@@ -87,6 +87,7 @@ export interface MobileCustomerTryOnProps {
   featureVisibility?: FeatureVisibilityConfig;
   enabledCompareModes?: Array<"slider" | "side_by_side" | "toggle">;
   previewMode?: boolean;
+  forceMobileLayout?: boolean;
   sessionId: string;
 }
 
@@ -126,6 +127,7 @@ export function MobileCustomerTryOn({
   featureVisibility = {},
   enabledCompareModes,
   previewMode = false,
+  forceMobileLayout = false,
   sessionId,
 }: MobileCustomerTryOnProps) {
   const primaryColor = isPaidMerchant && accentColor ? accentColor : "#155EEF";
@@ -532,8 +534,20 @@ export function MobileCustomerTryOn({
       </header>
 
       {/* Responsive Desktop (2-col) & Mobile (1-col) Main Content */}
-      <main className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-4 lg:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-10 items-start">
+      <main
+        className={
+          forceMobileLayout
+            ? "mx-auto px-3.5 py-4"
+            : "mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-4 lg:py-8"
+        }
+      >
+        <div
+          className={
+            forceMobileLayout
+              ? "grid grid-cols-1 gap-4 items-start"
+              : "grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-10 items-start"
+          }
+        >
           {/* LEFT COLUMN: Camera / Before & After Comparison Stage */}
           <div className="space-y-3.5">
             {aiResultUrl && modeTab === "upload" ? (
@@ -578,15 +592,38 @@ export function MobileCustomerTryOn({
                 </div>
               )
             ) : (
-              <div className="relative w-full aspect-[3/4] max-h-[680px] rounded-[24px] overflow-hidden bg-[#09090B] shadow-md">
-                <video
-                  ref={videoRef}
-                  playsInline
-                  autoPlay
-                  muted
-                  className="absolute inset-0 w-full h-full object-cover"
-                  style={{ transform: facing === "user" ? "scaleX(-1)" : undefined }}
-                />
+              <div
+                className={`relative w-full aspect-[3/4] max-h-[680px] rounded-[24px] overflow-hidden shadow-md ${
+                  previewMode
+                    ? "bg-gradient-to-b from-[#27272A] via-[#18181B] to-[#09090B]"
+                    : "bg-[#09090B]"
+                }`}
+              >
+                {previewMode ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    {imageUrl ? (
+                      <img
+                        src={imageUrl}
+                        alt={productName}
+                        className="max-h-[68%] max-w-[68%] object-contain drop-shadow-2xl opacity-95"
+                      />
+                    ) : (
+                      <Camera size={36} className="text-white/40" />
+                    )}
+                    <span className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/80 backdrop-blur-xs">
+                      Live Camera Preview
+                    </span>
+                  </div>
+                ) : (
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    autoPlay
+                    muted
+                    className="absolute inset-0 w-full h-full object-cover"
+                    style={{ transform: facing === "user" ? "scaleX(-1)" : undefined }}
+                  />
+                )}
                 <canvas ref={canvasRef} className="hidden" />
 
                 {/* Top Live Pill & Camera Flip */}
@@ -621,7 +658,7 @@ export function MobileCustomerTryOn({
                 <button
                   type="button"
                   onClick={() => setSizePromptOpen(true)}
-                  className="lg:hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-[108px] rounded-2xl bg-white/95 backdrop-blur-md p-2 text-left shadow-lg border border-white/60"
+                  className={`${forceMobileLayout ? "block" : "lg:hidden"} absolute right-3 top-1/2 -translate-y-1/2 z-20 w-[108px] rounded-2xl bg-white/95 backdrop-blur-md p-2 text-left shadow-lg border border-white/60`}
                 >
                   <div className="w-full h-20 rounded-xl bg-[#F4F5F7] overflow-hidden flex items-center justify-center p-1">
                     {imageUrl ? (
@@ -792,7 +829,7 @@ export function MobileCustomerTryOn({
           {/* RIGHT COLUMN: Product Details, Smart Size, Complete Your Look, Reviews & Add to Cart */}
           <div className="space-y-4">
             {/* Desktop Product Summary Card */}
-            <div className="hidden lg:flex items-center gap-4 rounded-2xl border border-[#E4E4E7] bg-white p-4">
+            <div className={`${forceMobileLayout ? "hidden" : "hidden lg:flex"} items-center gap-4 rounded-2xl border border-[#E4E4E7] bg-white p-4`}>
               <div className="w-20 h-20 rounded-xl bg-[#FAFAFA] border border-[#E4E4E7] flex items-center justify-center p-2 shrink-0">
                 {imageUrl ? (
                   <img src={imageUrl} alt={productName} className="max-h-full max-w-full object-contain" />
