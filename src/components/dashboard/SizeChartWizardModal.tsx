@@ -34,6 +34,7 @@ type SourceOption = "paste" | "image" | "existing" | "template";
 interface Props {
   open: boolean;
   onClose: () => void;
+  inline?: boolean;
   initialChart?: RichSizeChart;
   initialName?: string;
   initialSourceMode?: SourceOption;
@@ -44,6 +45,7 @@ interface Props {
 export function SizeChartWizardModal({
   open,
   onClose,
+  inline = false,
   initialChart,
   initialName = "",
   initialSourceMode = "paste",
@@ -170,17 +172,27 @@ export function SizeChartWizardModal({
 
   const activeFields = getActiveFieldsForChart(chart);
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      onClick={onClose}
+      className={
+        inline
+          ? "w-full rounded-2xl border border-[#E4E4E7] bg-white flex flex-col overflow-hidden"
+          : "w-full max-w-5xl max-h-[92vh] rounded-2xl border border-[#E4E4E7] bg-white shadow-2xl flex flex-col overflow-hidden"
+      }
+      onClick={inline ? undefined : (e) => e.stopPropagation()}
     >
-      <div
-        className="w-full max-w-5xl max-h-[92vh] rounded-2xl border border-[#E4E4E7] bg-white shadow-2xl flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-[#E4E4E7] bg-[#FAFAFA] flex items-center justify-between gap-4">
+      {/* Header */}
+      <div className="px-6 py-4 border-b border-[#E4E4E7] bg-[#FAFAFA] flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          {inline && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+            >
+              ← Back
+            </button>
+          )}
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#155EEF]">
               Size Chart Wizard
@@ -193,21 +205,23 @@ export function SizeChartWizardModal({
                   : "3. Preview customer-facing size chart"}
             </h3>
           </div>
-          <div className="flex items-center gap-2">
-            {(["source", "edit", "preview"] as const).map((s, idx) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStep(s)}
-                className={`rounded-lg px-3 py-1.5 text-[12px] font-medium border ${
-                  step === s
-                    ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
-                    : "border-[#E4E4E7] bg-white text-[#52525B]"
-                }`}
-              >
-                {idx + 1}. {s === "source" ? "Source" : s === "edit" ? "Edit" : "Preview"}
-              </button>
-            ))}
+        </div>
+        <div className="flex items-center gap-2">
+          {(["source", "edit", "preview"] as const).map((s, idx) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStep(s)}
+              className={`rounded-lg px-3 py-1.5 text-[12px] font-medium border ${
+                step === s
+                  ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                  : "border-[#E4E4E7] bg-white text-[#52525B]"
+              }`}
+            >
+              {idx + 1}. {s === "source" ? "Source" : s === "edit" ? "Edit" : "Preview"}
+            </button>
+          ))}
+          {!inline && (
             <button
               type="button"
               onClick={onClose}
@@ -216,8 +230,9 @@ export function SizeChartWizardModal({
             >
               <X size={16} />
             </button>
-          </div>
+          )}
         </div>
+      </div>
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
@@ -627,6 +642,16 @@ export function SizeChartWizardModal({
           </div>
         </div>
       </div>
+  );
+
+  if (inline) return content;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      {content}
     </div>
   );
 }

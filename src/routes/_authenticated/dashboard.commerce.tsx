@@ -425,6 +425,18 @@ function CommerceSizingPage() {
 
   return (
     <DashboardShell title="Commerce & Sizing">
+      {wizardOpen ? (
+        <SizeChartWizardModal
+          inline
+          open={wizardOpen}
+          onClose={() => setWizardOpen(false)}
+          initialChart={richChart}
+          initialSourceMode={wizardMode}
+          savedCharts={savedCharts}
+          onSaveChart={handleWizardSave}
+        />
+      ) : (
+        <>
       <PageHeader
         title={t("commerce.title", "Commerce & Sizing")}
         description={t("commerce.desc", "Create size charts and assign them to your clothing products.")}
@@ -1142,15 +1154,8 @@ function CommerceSizingPage() {
           </div>
         </div>
       )}
-
-      <SizeChartWizardModal
-        open={wizardOpen}
-        onClose={() => setWizardOpen(false)}
-        initialChart={richChart}
-        initialSourceMode={wizardMode}
-        savedCharts={savedCharts}
-        onSaveChart={handleWizardSave}
-      />
+        </>
+      )}
     </DashboardShell>
   );
 }
