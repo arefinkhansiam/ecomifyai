@@ -426,11 +426,11 @@ function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () =
               </a>
             ) : (
               <Link
-                to="/dashboard/products/$id/calibrate"
+                to="/dashboard/products/$id/customize"
                 params={{ id: p.id }}
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#155EEF] px-2.5 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#1149C7] transition-colors"
               >
-                <Sliders size={12} /> Calibrate
+                <Settings2 size={12} /> Configure
               </Link>
             )}
             <Link
@@ -442,14 +442,7 @@ function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () =
             </Link>
           </div>
 
-          <div className="flex items-center justify-between gap-1 text-[11px] text-[#71717A]">
-            <Link
-              to="/dashboard/products/$id/calibrate"
-              params={{ id: p.id }}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-[#F4F4F5] hover:text-[#09090B]"
-            >
-              <Sliders size={11} /> Calibrate
-            </Link>
+          <div className="flex items-center justify-end gap-1 text-[11px] text-[#71717A]">
             <div className="flex items-center gap-1">
               {(p.status === "ready" || p.status === "published") && (
                 <ShareDialog product={p} viewerUrl={viewerUrl} />
@@ -519,9 +512,6 @@ function ProductRow({ p, onRequestDelete }: { p: Product; onRequestDelete: () =>
           <a href={viewerUrl} target="_blank" rel="noreferrer" className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
             Preview
           </a>
-          <Link to="/dashboard/products/$id/calibrate" params={{ id: p.id }} className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
-            Calibrate
-          </Link>
           <Link to="/dashboard/products/$id/customize" params={{ id: p.id }} className="rounded-md border border-[#E4E4E7] px-2 py-1 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]">
             Edit
           </Link>

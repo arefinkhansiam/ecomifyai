@@ -113,11 +113,9 @@ export function computeProductReadiness(product: {
             : "Landmark calibration",
       status: isCalibrated ? "complete" : "needs_attention",
       detail: isCalibrated
-        ? "2D alignment and scale calibrated."
-        : category === "clothing"
-          ? "Calibrate shoulder and hip anchors to enable Live 2D Camera."
-          : "Fine-tune offset, scale, and rotation in Calibration Studio.",
-      fixTo: `/dashboard/products/${product.id}/calibrate`,
+        ? "2D alignment and scale ready."
+        : "Review Try-On settings to enable Live 2D Camera.",
+      fixTo: `/dashboard/products/${product.id}/customize`,
     });
   }
 

@@ -296,7 +296,7 @@ describe("Smart Product Readiness System", () => {
     });
     expect(rep.status).toBe("needs_attention");
     expect(rep.liveStatus).toBe("needs_calibration");
-    expect(rep.recommendedAction?.to).toBe("/dashboard/products/22222222-2222-4222-8222-222222222222/calibrate");
+    expect(rep.recommendedAction?.to).toBe("/dashboard/products/22222222-2222-4222-8222-222222222222/customize");
   });
 
   it("marks furniture as AI Photo Try-On ready and Live Camera not_applicable", () => {

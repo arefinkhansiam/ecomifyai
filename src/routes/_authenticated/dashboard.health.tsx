@@ -262,7 +262,7 @@ function StoreHealthPage() {
                   </span>
                 </div>
                 <Link
-                  to="/dashboard/products/$id/calibrate"
+                  to="/dashboard/products/$id/customize"
                   params={{ id: err.product_id }}
                   className="text-[12px] font-medium text-[#155EEF] hover:underline"
                 >

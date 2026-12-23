@@ -262,12 +262,12 @@ function UploadPage() {
   const [headerSubtitle, setHeaderSubtitle] = useState("");
   const [arBadge, setArBadge] = useState("");
 
-  // 2D Overlay Positioning & Transform Controls
-  const [offsetX, setOffsetX] = useState(0);
-  const [offsetY, setOffsetY] = useState(0);
-  const [scale2d, setScale2d] = useState(1);
-  const [rotationDeg, setRotationDeg] = useState(0);
-  const [overlayOpacity, setOverlayOpacity] = useState(1);
+  // Internal default 2D transform values for automatic Live Camera alignment
+  const offsetX = 0;
+  const offsetY = 0;
+  const scale2d = 1;
+  const rotationDeg = 0;
+  const overlayOpacity = 1;
 
   const isPaid = plan !== "free";
 
@@ -1220,83 +1220,6 @@ function UploadPage() {
             </div>
           </div>
 
-          {/* 2D Overlay Positioning & Transform Controls */}
-          <div className="mt-6 pt-6 border-t border-[#E4E4E7] space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h4 className="text-ink m-0">2D Overlay Positioning &amp; Calibration</h4>
-                <p className="text-[12px] text-[#71717A] mt-0.5 m-0">
-                  Fine-tune how the garment overlay sits on the live camera or preview frame.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setOffsetX(0);
-                  setOffsetY(0);
-                  setScale2d(1);
-                  setRotationDeg(0);
-                  setOverlayOpacity(1);
-                }}
-                className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#52525B] hover:bg-[#FAFAFA]"
-              >
-                Reset
-              </button>
-            </div>
-
-            {preview && (
-              <div className="relative mx-auto w-full max-w-[320px] aspect-[4/3] rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] overflow-hidden flex items-center justify-center p-4">
-                <img
-                  src={previewCutoutMode && cutoutPreview ? cutoutPreview : preview}
-                  alt="2D positioning preview"
-                  className="max-h-full max-w-full object-contain transition-transform"
-                  style={{
-                    transform: `translate(${offsetX * 120}px, ${offsetY * 120}px) scale(${scale2d}) rotate(${rotationDeg}deg)`,
-                    opacity: overlayOpacity,
-                  }}
-                />
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
-              <div>
-                <label className="flex justify-between text-[#52525B] mb-1">
-                  <span>Horizontal Offset (X)</span>
-                  <span className="font-mono text-[#09090B]">{offsetX.toFixed(2)}</span>
-                </label>
-                <input type="range" min={-0.5} max={0.5} step={0.01} value={offsetX} onChange={(e) => setOffsetX(Number(e.target.value))} className="w-full accent-[#155EEF]" />
-              </div>
-              <div>
-                <label className="flex justify-between text-[#52525B] mb-1">
-                  <span>Vertical Offset (Y)</span>
-                  <span className="font-mono text-[#09090B]">{offsetY.toFixed(2)}</span>
-                </label>
-                <input type="range" min={-0.5} max={0.5} step={0.01} value={offsetY} onChange={(e) => setOffsetY(Number(e.target.value))} className="w-full accent-[#155EEF]" />
-              </div>
-              <div>
-                <label className="flex justify-between text-[#52525B] mb-1">
-                  <span>Scale</span>
-                  <span className="font-mono text-[#09090B]">{scale2d.toFixed(2)}×</span>
-                </label>
-                <input type="range" min={0.4} max={2} step={0.02} value={scale2d} onChange={(e) => setScale2d(Number(e.target.value))} className="w-full accent-[#155EEF]" />
-              </div>
-              <div>
-                <label className="flex justify-between text-[#52525B] mb-1">
-                  <span>Rotation</span>
-                  <span className="font-mono text-[#09090B]">{rotationDeg}°</span>
-                </label>
-                <input type="range" min={-45} max={45} step={1} value={rotationDeg} onChange={(e) => setRotationDeg(Number(e.target.value))} className="w-full accent-[#155EEF]" />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="flex justify-between text-[#52525B] mb-1">
-                  <span>Overlay Opacity</span>
-                  <span className="font-mono text-[#09090B]">{Math.round(overlayOpacity * 100)}%</span>
-                </label>
-                <input type="range" min={0.2} max={1} step={0.05} value={overlayOpacity} onChange={(e) => setOverlayOpacity(Number(e.target.value))} className="w-full accent-[#155EEF]" />
-              </div>
-            </div>
-          </div>
-
           {/* Category-Based Size Chart Builder */}
           <div className="mt-6 pt-6 border-t border-[#E4E4E7]">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1508,8 +1431,8 @@ function UploadPage() {
         <div className="mt-6 bg-card rounded-2xl p-6 glow-card">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h4 className="text-ink">4. Preview, Calibrate &amp; Embed</h4>
-              <p className="text-sm">Test your live customer try-on experience, fine-tune 2D anchors, or paste this snippet into your storefront.</p>
+              <h4 className="text-ink">4. Preview &amp; Embed</h4>
+              <p className="text-sm">Test your live customer try-on experience or paste this snippet into your storefront.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <a
@@ -1520,11 +1443,11 @@ function UploadPage() {
               >
                 Open Live Try-On <ExternalLink size={14} />
               </a>
-              <Link to="/dashboard/products/$id/calibrate" params={{ id: createdId }} className="btn-ghost text-sm">
-                2D Calibration Studio →
+              <Link to="/dashboard/products/$id/customize" params={{ id: createdId }} className="btn-ghost text-sm">
+                Edit Try-On Settings →
               </Link>
               <Link to="/dashboard/commerce" className="btn-ghost text-sm">
-                Size Chart &amp; Upsells →
+                Size Studio →
               </Link>
               <Link to="/dashboard/products" className="btn-ghost text-sm">Products</Link>
             </div>
