@@ -35,6 +35,7 @@ import { Route as AuthenticatedDashboardGalleryRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardHealthRouteImport } from './routes/_authenticated/dashboard.health'
 import { Route as AuthenticatedDashboardIntelligenceRouteImport } from './routes/_authenticated/dashboard.intelligence'
 import { Route as AuthenticatedDashboardModelLabRouteImport } from './routes/_authenticated/dashboard.model-lab'
+import { Route as AuthenticatedDashboardPlansRouteImport } from './routes/_authenticated/dashboard.plans'
 import { Route as AuthenticatedDashboardPlaygroundRouteImport } from './routes/_authenticated/dashboard.playground'
 import { Route as AuthenticatedDashboardProductsRouteImport } from './routes/_authenticated/dashboard.products'
 import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_authenticated/dashboard.reviews'
@@ -203,6 +204,12 @@ const AuthenticatedDashboardModelLabRoute =
   AuthenticatedDashboardModelLabRouteImport.update({
     id: '/dashboard/model-lab',
     path: '/dashboard/model-lab',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardPlansRoute =
+  AuthenticatedDashboardPlansRouteImport.update({
+    id: '/dashboard/plans',
+    path: '/dashboard/plans',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardPlaygroundRoute =
@@ -374,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/health': typeof AuthenticatedDashboardHealthRoute
   '/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
   '/dashboard/model-lab': typeof AuthenticatedDashboardModelLabRoute
+  '/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/dashboard/playground': typeof AuthenticatedDashboardPlaygroundRoute
   '/dashboard/products': typeof AuthenticatedDashboardProductsRouteWithChildren
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
@@ -427,6 +435,7 @@ export interface FileRoutesByTo {
   '/dashboard/health': typeof AuthenticatedDashboardHealthRoute
   '/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
   '/dashboard/model-lab': typeof AuthenticatedDashboardModelLabRoute
+  '/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/dashboard/playground': typeof AuthenticatedDashboardPlaygroundRoute
   '/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
@@ -481,6 +490,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/health': typeof AuthenticatedDashboardHealthRoute
   '/_authenticated/dashboard/intelligence': typeof AuthenticatedDashboardIntelligenceRoute
   '/_authenticated/dashboard/model-lab': typeof AuthenticatedDashboardModelLabRoute
+  '/_authenticated/dashboard/plans': typeof AuthenticatedDashboardPlansRoute
   '/_authenticated/dashboard/playground': typeof AuthenticatedDashboardPlaygroundRoute
   '/_authenticated/dashboard/products': typeof AuthenticatedDashboardProductsRouteWithChildren
   '/_authenticated/dashboard/reviews': typeof AuthenticatedDashboardReviewsRoute
@@ -536,6 +546,7 @@ export interface FileRouteTypes {
     | '/dashboard/health'
     | '/dashboard/intelligence'
     | '/dashboard/model-lab'
+    | '/dashboard/plans'
     | '/dashboard/playground'
     | '/dashboard/products'
     | '/dashboard/reviews'
@@ -589,6 +600,7 @@ export interface FileRouteTypes {
     | '/dashboard/health'
     | '/dashboard/intelligence'
     | '/dashboard/model-lab'
+    | '/dashboard/plans'
     | '/dashboard/playground'
     | '/dashboard/reviews'
     | '/dashboard/settings'
@@ -642,6 +654,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/health'
     | '/_authenticated/dashboard/intelligence'
     | '/_authenticated/dashboard/model-lab'
+    | '/_authenticated/dashboard/plans'
     | '/_authenticated/dashboard/playground'
     | '/_authenticated/dashboard/products'
     | '/_authenticated/dashboard/reviews'
@@ -886,6 +899,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardModelLabRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/plans': {
+      id: '/_authenticated/dashboard/plans'
+      path: '/dashboard/plans'
+      fullPath: '/dashboard/plans'
+      preLoaderRoute: typeof AuthenticatedDashboardPlansRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/playground': {
       id: '/_authenticated/dashboard/playground'
       path: '/dashboard/playground'
@@ -1106,6 +1126,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardHealthRoute: typeof AuthenticatedDashboardHealthRoute
   AuthenticatedDashboardIntelligenceRoute: typeof AuthenticatedDashboardIntelligenceRoute
   AuthenticatedDashboardModelLabRoute: typeof AuthenticatedDashboardModelLabRoute
+  AuthenticatedDashboardPlansRoute: typeof AuthenticatedDashboardPlansRoute
   AuthenticatedDashboardPlaygroundRoute: typeof AuthenticatedDashboardPlaygroundRoute
   AuthenticatedDashboardProductsRoute: typeof AuthenticatedDashboardProductsRouteWithChildren
   AuthenticatedDashboardReviewsRoute: typeof AuthenticatedDashboardReviewsRoute
@@ -1132,6 +1153,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardIntelligenceRoute:
     AuthenticatedDashboardIntelligenceRoute,
   AuthenticatedDashboardModelLabRoute: AuthenticatedDashboardModelLabRoute,
+  AuthenticatedDashboardPlansRoute: AuthenticatedDashboardPlansRoute,
   AuthenticatedDashboardPlaygroundRoute: AuthenticatedDashboardPlaygroundRoute,
   AuthenticatedDashboardProductsRoute:
     AuthenticatedDashboardProductsRouteWithChildren,
