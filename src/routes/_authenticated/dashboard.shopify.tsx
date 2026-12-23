@@ -109,9 +109,6 @@ function ShopifyPage() {
       <div className="max-w-5xl mx-auto space-y-6 py-6">
         <div>
           <h1 className="text-3xl font-semibold text-[var(--ink)]">Store Integration</h1>
-          <p className="text-[var(--ink-soft)] mt-1">
-            Connect your Shopify store to automatically sync products and enable Easibie virtual try-on inside your product pages.
-          </p>
         </div>
 
         {/* Connection Summary & Status Bar */}

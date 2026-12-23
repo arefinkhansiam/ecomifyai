@@ -716,9 +716,6 @@ function UploadPage() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-semibold text-[#09090B] m-0">New Try-On</h1>
-          <p className="text-[13px] text-[#71717A] mt-0.5 m-0">
-            Create a clothing product with category-based sizing, or test AI Photo &amp; 2D Live Camera Try-On.
-          </p>
         </div>
         <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-white p-1">
           <button
