@@ -331,7 +331,7 @@ function TryOnStudioPage() {
                   />
                 </div>
               ) : (
-                <div className="h-[360px] bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] flex items-center justify-center p-6">
+                <div className="h-[360px] bg-[#FAFAFA] flex items-center justify-center p-6">
                   {imageUrl ? (
                     <img
                       src={imageUrl}

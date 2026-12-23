@@ -13,12 +13,9 @@ export const Route = createFileRoute("/_authenticated/dashboard/billing")({
   component: BillingPage,
 });
 
-const GRAD = "linear-gradient(135deg, #0B1220 0%, #0369A1 50%, #38BDF8 100%)";
+const GRAD = "#155EEF";
 const GRAD_TEXT: React.CSSProperties = {
-  background: "linear-gradient(135deg,#0B1220 0%,#0369A1 50%,#0EA5E9 100%)",
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  color: "transparent",
+  color: "#09090B",
 };
 
 const ICONS: Record<Plan["id"], typeof Sparkles> = { free: Sparkles, starter: Zap, growth: Crown, pro: Gem };
@@ -161,7 +158,7 @@ function ChangePlanModal({ current, onClose, onChanged }: { current: Plan["id"];
                 onClick={() => setSelected(p.id)}
                 className="text-left rounded-xl p-4 transition relative"
                 style={{
-                  background: isSelected ? "linear-gradient(180deg,#F0F9FF,#FFFFFF)" : "#fff",
+                  background: isSelected ? "#EEF4FF" : "#FFFFFF",
                   border: isSelected ? "2px solid #0EA5E9" : "1px solid #E2E8F0",
                   boxShadow: isSelected ? "0 12px 30px -12px rgba(14,165,233,0.4)" : "none",
                 }}

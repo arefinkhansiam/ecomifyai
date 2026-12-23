@@ -71,11 +71,11 @@ function EmbedPage() {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-2xl p-6" style={{ background: "#fff", border: "1px solid rgba(2,132,199,0.18)", boxShadow: "0 10px 30px -18px rgba(2,132,199,0.45)" }}>
-          <h3 className="text-base font-semibold m-0" style={{ background: "linear-gradient(135deg,#0B1220,#0369A1,#0EA5E9)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>QR code</h3>
+          <h3 className="text-base font-semibold m-0 text-[#09090B]">QR code</h3>
           {qrData ? (
             <>
-              <img src={qrData} alt="QR" className="mt-4 w-56 h-56 rounded-xl p-3" style={{ background: "linear-gradient(135deg,#0B1220,#0369A1)" }} />
-              <a href={qrData} download={`easibie-qr.png`} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md text-white" style={{ background: "linear-gradient(135deg,#0369A1,#38BDF8)" }}><Download size={12} /> Download PNG</a>
+              <img src={qrData} alt="QR" className="mt-4 w-56 h-56 rounded-xl p-3 bg-[#F8FAFC] border border-[#E4E4E7]" />
+              <a href={qrData} download={`easibie-qr.png`} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md text-white bg-[#155EEF] hover:bg-[#1149C7]"><Download size={12} /> Download PNG</a>
             </>
           ) : <div className="mt-4 w-56 h-56 rounded-xl bg-slate-100 animate-pulse" />}
         </div>
@@ -94,11 +94,11 @@ function EmbedPage() {
 function Block({ title, hint, value, onCopy, multiline }: { title: string; hint?: string; value: string; onCopy: () => void; multiline?: boolean }) {
   return (
     <div>
-      <h3 className="text-[13px] font-bold m-0" style={{ background: "linear-gradient(135deg,#0B1220,#0369A1,#0EA5E9)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{title}</h3>
+      <h3 className="text-[13px] font-bold m-0 text-[#09090B]">{title}</h3>
       {hint && <p className="text-[11px] mt-1" style={{ color: "#64748B" }}>{hint}</p>}
-      <div className="mt-2 rounded-lg p-3 flex items-start gap-2" style={{ background: "linear-gradient(135deg,#0B1220 0%,#0C2A4A 60%,#0369A1 100%)", border: "1px solid rgba(56,189,248,0.25)" }}>
+      <div className="mt-2 rounded-lg p-3 flex items-start gap-2 bg-[#09090B] border border-[#27272A]">
         <code className={`text-[11.5px] font-mono flex-1 ${multiline ? "whitespace-pre-wrap break-all" : "truncate"}`} style={{ color: "#E0F2FE" }}>{value}</code>
-        <button onClick={onCopy} className="flex-shrink-0 w-7 h-7 grid place-items-center rounded" style={{ background: "linear-gradient(135deg,#0EA5E9,#38BDF8)", color: "#fff" }} title="Copy">
+        <button onClick={onCopy} className="flex-shrink-0 w-7 h-7 grid place-items-center rounded bg-[#155EEF] text-white hover:bg-[#1149C7]" title="Copy">
           <Copy size={12} />
         </button>
       </div>

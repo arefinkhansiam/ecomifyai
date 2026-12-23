@@ -250,7 +250,7 @@ function AssetStudioPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#E4E4E7] bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:16px_16px] p-4">
+              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">
                   {draftPreviewUrl ? "Prepared Overlay (Pending Approval)" : "Current Active Overlay"}
                 </div>

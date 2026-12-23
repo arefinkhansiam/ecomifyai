@@ -320,7 +320,7 @@ function ExperienceBuilderPage() {
                     <button
                       type="button"
                       style={{
-                        background: useGradient ? `linear-gradient(135deg, ${buttonBg}, ${gradientTo})` : buttonBg,
+                        background: buttonBg,
                         color: buttonText,
                         borderRadius: `${buttonRadius}px`,
                       }}

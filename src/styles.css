@@ -121,8 +121,8 @@
   .text-lavender { color: var(--primary-light); }
   .text-primary { color: var(--primary); }
   .text-white { color: #ffffff; }
-  .bg-ocean { background: var(--gradient-ocean); }
-  .bg-soft { background: var(--gradient-soft); }
+  .bg-ocean { background: #155EEF; }
+  .bg-soft { background: #F8FAFC; }
   .bg-lav { background: var(--bg); }
 
   .card-soft {

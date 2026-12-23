@@ -438,7 +438,7 @@ function CalibrationStudioPage() {
                   </div>
                 </div>
               ) : imageSignedUrl ? (
-                <div className="relative mx-auto w-full max-w-[420px] aspect-square rounded-xl border border-[#E8EBF0] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] overflow-hidden flex items-center justify-center p-6">
+                <div className="relative mx-auto w-full max-w-[420px] aspect-square rounded-xl border border-[#E8EBF0] bg-[#FAFAFA] overflow-hidden flex items-center justify-center p-6">
                   <img
                     src={imageSignedUrl}
                     alt={product?.product_name || "2D product overlay"}

@@ -181,7 +181,7 @@ function AnalyticsPage() {
                     <span style={{ color: "#64748B" }}>{f.count.toLocaleString()} {dropPct !== null && <span className="ml-2" style={{ color: dropPct > 60 ? "#10B981" : dropPct > 25 ? "#F59E0B" : "#EF4444" }}>{dropPct}% retained</span>}</span>
                   </div>
                   <div className="h-7 rounded-md overflow-hidden" style={{ background: "#F1F5F9" }}>
-                    <div className="h-full rounded-md flex items-center px-2 text-[10px] font-bold text-white" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${f.color}, ${f.color}cc)` }}>
+                    <div className="h-full rounded-md flex items-center px-2 text-[10px] font-bold text-white" style={{ width: `${pct}%`, background: f.color }}>
                       {pct >= 12 ? f.stage : ""}
                     </div>
                   </div>
@@ -217,7 +217,7 @@ function AnalyticsPage() {
                     <span className="text-[12px] font-semibold w-6" style={{ color: "#475569" }}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="text-[12px] flex-1" style={{ color: "#0B1220" }}>{c}</span>
                     <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "#F1F5F9" }}>
-                      <div className="h-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#0369A1,#38BDF8)" }} />
+                      <div className="h-full" style={{ width: `${pct}%`, background: "#155EEF" }} />
                     </div>
                     <span className="text-[12px] font-semibold w-12 text-right" style={{ color: "#0B1220" }}>{n}</span>
                   </li>
@@ -271,7 +271,7 @@ function AnalyticsPage() {
                     <td className="text-right py-2.5">{p.likes.toLocaleString()}</td>
                     <td className="text-right py-2.5">{p.shares.toLocaleString()}</td>
                     <td className="text-right py-2.5">
-                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ background: `linear-gradient(135deg,#0369A1,#38BDF8)` }}>{p.score}</span>
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ background: "#155EEF" }}>{p.score}</span>
                     </td>
                   </tr>
                 ))}
@@ -287,7 +287,7 @@ function AnalyticsPage() {
             {topAlts.map(([aid, n], i) => (
               <li key={aid} className="py-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 grid place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: "linear-gradient(135deg,#7C3AED,#0EA5E9)" }}>{i + 1}</span>
+                  <span className="w-7 h-7 grid place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: "#155EEF" }}>{i + 1}</span>
                   <span className="text-[13px] font-semibold" style={{ color: "#0B1220" }}>{productMap[aid] || aid.slice(0, 8)}</span>
                 </div>
                 <span className="text-[12px] font-bold" style={{ color: "#0EA5E9" }}>{n} picks</span>

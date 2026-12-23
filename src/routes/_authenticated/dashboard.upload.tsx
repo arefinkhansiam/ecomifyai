@@ -561,7 +561,7 @@ function UploadPage() {
 
   const sizePad = useMemo(() => size === "small" ? "10px 18px" : size === "large" ? "18px 36px" : "14px 28px", [size]);
   const sizeFs = useMemo(() => size === "small" ? "13px" : size === "large" ? "17px" : "15px", [size]);
-  const btnBg = useGradient ? `linear-gradient(135deg, ${bg} 0%, ${bg2} 100%)` : bg;
+  const btnBg = bg;
 
   const copy = async (text: string, key: string) => {
     await navigator.clipboard.writeText(text);
@@ -571,7 +571,7 @@ function UploadPage() {
 
   return (
     <DashboardShell title="New Try-On Product">
-      <div className="mb-6 rounded-2xl p-4 text-white" style={{ background: "linear-gradient(135deg,#0369A1,#38BDF8)", boxShadow: "0 18px 40px -18px rgba(2,132,199,0.55)" }}>
+      <div className="mb-6 rounded-xl p-4 text-white bg-[#155EEF]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: "rgba(255,255,255,0.15)" }}><Sparkles size={18} /></div>
           <div className="flex-1">
@@ -584,8 +584,7 @@ function UploadPage() {
         {/* Left: image upload + colors */}
         <div className="bg-card rounded-2xl p-6 glow-card">
           {modeLocked ? (
-            <div className="p-3 rounded-xl flex items-center justify-between gap-3"
-              style={{ background: "linear-gradient(135deg, rgba(2,132,199,0.08), rgba(56,189,248,0.04))", border: "1px solid rgba(2,132,199,0.18)" }}>
+            <div className="p-3 rounded-xl flex items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E4E4E7]">
               <div className="text-sm">
                 <div className="font-semibold text-ink">{MODE_INFO[arMode].label}{subtype ? ` · ${subtype}` : ""}</div>
                 <div className="text-[11px]" style={{ color: "var(--ink-soft)" }}>{MODE_INFO[arMode].desc}</div>
@@ -619,9 +618,8 @@ function UploadPage() {
                       }}
                       className="text-left p-3 rounded-xl border transition-all"
                       style={{
-                        borderColor: active ? "var(--primary)" : "var(--border)",
-                        background: active ? "linear-gradient(135deg, rgba(2,132,199,0.10), rgba(56,189,248,0.06))" : "#fff",
-                        boxShadow: active ? "0 8px 24px -12px rgba(2,132,199,0.45)" : "none",
+                        borderColor: active ? "#155EEF" : "#E4E4E7",
+                        background: active ? "#EEF4FF" : "#FFFFFF",
                       }}
                     >
                       <div className="flex items-center gap-2 text-ink">
@@ -662,12 +660,7 @@ function UploadPage() {
                 <img
                   src={useTransparentCutout && autoPipeline?.processedPreviewUrl ? autoPipeline.processedPreviewUrl : preview!}
                   alt="preview"
-                  className="max-h-56 mx-auto object-contain rounded-lg"
-                  style={
-                    useTransparentCutout && autoPipeline?.processedPreviewUrl
-                      ? { backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)", backgroundSize: "12px 12px" }
-                      : undefined
-                  }
+                  className="max-h-56 mx-auto object-contain rounded-lg bg-[#F8FAFC]"
                 />
               ) : (
                 <>
@@ -847,7 +840,7 @@ function UploadPage() {
           </div>
 
           {true && (
-            <div className="mt-5 p-4 rounded-2xl" style={{ background: "linear-gradient(135deg, rgba(124,58,237,0.05), rgba(56,189,248,0.05))", border: "1px solid rgba(124,58,237,0.18)" }}>
+            <div className="mt-5 p-4 rounded-xl bg-[#F8FAFC] border border-[#E4E4E7]">
               <div className="text-sm font-semibold text-ink">Extra angles (optional · max 4)</div>
               <p className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>
                 Add back, side or detail photos. The more angles you upload, the more accurate the AI try-on / placement will look.
@@ -905,35 +898,16 @@ function UploadPage() {
               <input className="input-base mt-1" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} />
             </div>
 
-            <div className="p-4 rounded-xl" style={{ background: "linear-gradient(135deg, rgba(2,132,199,0.06), rgba(56,189,248,0.06))", border: "1px solid rgba(2,132,199,0.15)" }}>
-              <Toggle label="Use gradient" checked={useGradient} onChange={setUseGradient} hint="Blend two colors smoothly." />
-
-              {useGradient && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {GRADIENT_PRESETS.map((g) => (
-                    <button key={g.name} type="button" onClick={() => { setBg(g.from); setBg2(g.to); }}
-                      className="w-9 h-9 rounded-full border-2 transition-transform hover:scale-110"
-                      title={g.name}
-                      style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})`, borderColor: bg === g.from && bg2 === g.to ? "var(--primary)" : "rgba(255,255,255,0.7)" }} />
-                  ))}
-                </div>
-              )}
-            </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <ColorControl label={useGradient ? "Gradient start" : "Background"} value={bg} onChange={setBg} />
-              {useGradient
-                ? <ColorControl label="Gradient end" value={bg2} onChange={setBg2} />
-                : <ColorControl label="Text color" value={fg} onChange={setFg} />
-              }
+              <ColorControl label="Background" value={bg} onChange={setBg} />
+              <ColorControl label="Text color" value={fg} onChange={setFg} />
             </div>
-            {useGradient && <ColorControl label="Text color" value={fg} onChange={setFg} />}
 
             <div>
               <label className="text-xs text-muted uppercase tracking-wide flex justify-between">
                 <span>Border radius</span><span>{radius}px</span>
               </label>
-              <input type="range" min={0} max={30} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full mt-2 accent-sky-500" />
+              <input type="range" min={0} max={30} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full mt-2 accent-[#155EEF]" />
             </div>
             <div>
               <label className="text-xs text-muted uppercase tracking-wide">Size</label>
@@ -947,12 +921,12 @@ function UploadPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-xl" style={{ background: "linear-gradient(135deg, rgba(2,132,199,0.06), rgba(56,189,248,0.06))", border: "1px solid rgba(2,132,199,0.15)" }}>
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E4E4E7]">
               <Toggle label='Show "Powered by Easibie"' checked={showBranding} onChange={setShowBranding} hint="Controls the viewer and store button badge." />
             </div>
 
             {/* Try-On Page customization */}
-            <div className="p-4 rounded-xl space-y-4" style={{ background: "linear-gradient(135deg, rgba(124,58,237,0.05), rgba(56,189,248,0.05))", border: "1px solid rgba(124,58,237,0.18)" }}>
+            <div className="p-4 rounded-xl space-y-4 bg-[#F8FAFC] border border-[#E4E4E7]">
               <div className="flex items-center justify-between">
                 <div className="text-sm font-semibold text-ink flex items-center gap-2">Try-On Page Customization</div>
               </div>

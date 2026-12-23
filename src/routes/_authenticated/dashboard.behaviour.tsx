@@ -179,7 +179,7 @@ function BehaviourPage() {
                         <span className="text-[12px] font-semibold w-6" style={{ color: "#475569" }}>{String(i + 1).padStart(2, "0")}</span>
                         <span className="text-[12px] flex-1" style={{ color: "#0B1220" }}>{c.name}</span>
                         <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "#F1F5F9" }}>
-                          <div className="h-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#0369A1,#38BDF8)" }} />
+                          <div className="h-full" style={{ width: `${pct}%`, background: "#155EEF" }} />
                         </div>
                         <span className="text-[12px] font-semibold w-12 text-right" style={{ color: "#0B1220" }}>{c.value}</span>
                       </li>
