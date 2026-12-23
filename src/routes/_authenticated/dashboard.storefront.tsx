@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { useLanguage } from "@/lib/i18n";
 import { PageHeader, SectionCard } from "@/components/dashboard/SaasPrimitives";
+import { ProductSelector } from "@/components/dashboard/ProductSelector";
 import { ExternalLink, Eye, Palette, Save } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/storefront")({
@@ -34,6 +35,7 @@ function StorefrontWorkspacePage() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [products, setProducts] = useState<any[]>([]);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [selectedId, setSelectedId] = useState<string>("");
   const [thumb, setThumb] = useState<string | null>(null);
   const [plan, setPlan] = useState<string>("free");
@@ -76,6 +78,23 @@ function StorefrontWorkspacePage() {
       const list = prodList ?? [];
       setProducts(list);
       if (!selectedId && list.length > 0) setSelectedId(list[0].id);
+
+      const nextThumbs: Record<string, string> = {};
+      await Promise.all(
+        list.map(async (p: any) => {
+          const raw = p.processed_image_url || p.original_image_url;
+          if (!raw) return;
+          if (/^https?:\/\//i.test(raw)) {
+            nextThumbs[p.id] = raw;
+          } else {
+            const { data: signed } = await supabase.storage
+              .from("product-images")
+              .createSignedUrl(raw, 3600);
+            if (signed?.signedUrl) nextThumbs[p.id] = signed.signedUrl;
+          }
+        }),
+      );
+      setThumbs(nextThumbs);
 
       setPlan((planRow as any)?.plan || "free");
       const resolvedStoreName =
@@ -214,15 +233,20 @@ function StorefrontWorkspacePage() {
         actions={
           selectedProduct ? (
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <ProductSelector
+                products={products.map((p) => ({
+                  id: p.id,
+                  product_name: p.product_name,
+                  imageUrl: thumbs[p.id] ?? null,
+                  category: p.ar_customization?.ar_meta?.category || p.ar_mode || "clothing",
+                  subtype: p.ar_subtype,
+                  price: p.ar_customization?.commerce?.price || null,
+                  status: p.status,
+                }))}
                 value={selectedId}
-                onChange={(e) => setSelectedId(e.target.value)}
-                className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12.5px] font-medium text-[#09090B] max-w-[220px]"
-              >
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>{p.product_name}</option>
-                ))}
-              </select>
+                onChange={setSelectedId}
+                className="w-[280px] sm:w-[320px]"
+              />
               <a
                 href={`/ar/view/${selectedProduct.id}`}
                 target="_blank"

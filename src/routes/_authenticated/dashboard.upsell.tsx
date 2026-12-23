@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/use-auth";
 import { useLanguage } from "@/lib/i18n";
 import type { UpsellMode } from "@/lib/commerce/upsell";
 import { PageHeader, SectionCard } from "@/components/dashboard/SaasPrimitives";
+import { ProductSelector } from "@/components/dashboard/ProductSelector";
 import {
   Save,
   ArrowUp,
@@ -183,15 +184,19 @@ function UpsellDashboardPage() {
                 <label className="block text-[11.5px] font-semibold uppercase tracking-wider text-[#71717A] mb-1.5">
                   {t("upsell.main_product", "1. Select Main Product")}
                 </label>
-                <select
+                <ProductSelector
+                  products={products.map((p) => ({
+                    id: p.id,
+                    product_name: p.product_name,
+                    imageUrl: thumbs[p.id] ?? null,
+                    category: p.ar_customization?.ar_meta?.category || p.ar_mode || "clothing",
+                    subtype: p.ar_subtype,
+                    price: p.ar_customization?.commerce?.price || null,
+                    status: p.status,
+                  }))}
                   value={selectedId}
-                  onChange={(e) => setSelectedId(e.target.value)}
-                  className="w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[13px] font-medium text-[#09090B]"
-                >
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>{p.product_name}</option>
-                  ))}
-                </select>
+                  onChange={setSelectedId}
+                />
               </div>
 
               {/* Enable / Disable Toggle */}
