@@ -42,14 +42,14 @@ const FONT_OPTIONS = [
 
 const DEFAULTS = {
   label: "Try it on",
-  bg: "#0369A1",
+  bg: "#155EEF",
   fg: "#FFFFFF",
   radius: 14,
   useGradient: false,
-  gradient: { stops: [{ color: "#0369A1", position: 0 }, { color: "#38BDF8", position: 100 }], direction: "diagonal" as const, angle: 135 } as GradientValue,
+  gradient: { stops: [{ color: "#155EEF", position: 0 }, { color: "#1D4ED8", position: 100 }], direction: "diagonal" as const, angle: 135 } as GradientValue,
   pageBg: "#0B1220",
   fontColor: "#FFFFFF",
-  accent: "#38BDF8",
+  accent: "#155EEF",
   overlay: "rgba(255,255,255,0.14)",
   arRadius: 14,
   arText: "View in Your Space",
@@ -164,7 +164,7 @@ function CustomizePage() {
       setProductBrand(comm.brand ?? "");
       setProductDescription(comm.description ?? "");
       setProductPrice(comm.price ?? "");
-      setDestinationUrl(comm.destinationUrl ?? "");
+      setDestinationUrl(comm.destinationUrl || comm.whatsappUrl || "");
       setWhatsappUrl(comm.whatsappUrl ?? "");
       if (comm.richSizeChart) setRichChart(comm.richSizeChart);
       setSmartSizeEnabled(comm.smartSizeEnabled !== false);
@@ -621,25 +621,17 @@ function CustomizePage() {
           )}
 
           {activeTab === "links" && (
-            <Section title="Product Links & WhatsApp Checkout">
-              <Field label="Store product URL (Buy / View in Store)">
+            <Section title="Product Link">
+              <Field label="Product Link">
                 <input
                   className="input-base"
                   type="url"
                   value={destinationUrl}
                   onChange={(e) => { setDestinationUrl(e.target.value); setIsDirty(true); }}
-                  placeholder="https://yourstore.com/products/linen-overshirt"
-                />
-              </Field>
-              <Field label="WhatsApp Order Link or Number (optional)">
-                <input
-                  className="input-base"
-                  value={whatsappUrl}
-                  onChange={(e) => { setWhatsappUrl(e.target.value); setIsDirty(true); }}
-                  placeholder="+8801712345678 or https://wa.me/8801712345678"
+                  placeholder="https://yourstore.com/products/linen-overshirt or https://wa.me/..."
                 />
                 <p className="mt-1 text-[11px] text-[#71717A] m-0">
-                  Customers can send their cart &amp; selected sizes directly to your WhatsApp with pre-filled order details.
+                  Enter the destination where customers can view or order this product (Shopify, external store, or WhatsApp URL).
                 </p>
               </Field>
             </Section>
@@ -716,7 +708,7 @@ function CustomizePage() {
                   </>
                 )}
                 <Field label={`Radius · ${radius}px`}>
-                  <input type="range" min={0} max={30} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full accent-sky-500" />
+                  <input type="range" min={0} max={30} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full accent-[#155EEF]" />
                 </Field>
                 <Toggle label="Button shadow" on={buttonShadow} onChange={setButtonShadow} />
                 <Toggle label="Glowing button (animated halo)" on={buttonGlow} onChange={setButtonGlow} />
@@ -736,7 +728,7 @@ function CustomizePage() {
                     </select>
                   </Field>
                   <Field label={`Font size · ${fontSize}px`}>
-                    <input type="range" min={12} max={22} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="w-full accent-sky-500" />
+                    <input type="range" min={12} max={22} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="w-full accent-[#155EEF]" />
                   </Field>
                 </div>
 
@@ -765,7 +757,7 @@ function CustomizePage() {
                   <ColorControl label="Overlay" value={overlay} onChange={setOverlay} allowAlpha />
                 </div>
                 <Field label={`Try-On button radius · ${arRadius}px`}>
-                  <input type="range" min={0} max={32} value={arRadius} onChange={(e) => setArRadius(Number(e.target.value))} className="w-full accent-sky-500" />
+                  <input type="range" min={0} max={32} value={arRadius} onChange={(e) => setArRadius(Number(e.target.value))} className="w-full accent-[#155EEF]" />
                 </Field>
                 <Field label="Try-On button text">
                   <input className="input-base" value={arText} maxLength={40} onChange={(e) => setArText(e.target.value)} />
@@ -791,7 +783,7 @@ function CustomizePage() {
                   </div>
                 </Field>
                 <Field label={`Opacity · ${watermarkOpacity}%`}>
-                  <input type="range" min={0} max={100} value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(Number(e.target.value))} className="w-full accent-sky-500" />
+                  <input type="range" min={0} max={100} value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(Number(e.target.value))} className="w-full accent-[#155EEF]" />
                 </Field>
                 <Toggle label='Show "Powered by Easibie" watermark' on={showPlatformWatermark} onChange={setShowPlatformWatermark} />
                 <Toggle label='Show "Powered by Easibie" badge on viewer' on={showBranding} onChange={setShowBranding} />

@@ -57,7 +57,7 @@ const NAV_CORE = [
   { to: "/dashboard", label: "Overview", tKey: "nav.overview", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/products", label: "Products", tKey: "nav.products", icon: Box },
   { to: "/dashboard/upload", label: "New Try-On", tKey: "nav.new_tryon", icon: Upload },
-  { to: "/dashboard/upsell", label: "Upsell", tKey: "nav.upsell", icon: Sparkles },
+  { to: "/dashboard/upsell", label: "Upsell", tKey: "nav.upsell", icon: null },
 ] as const;
 
 const NAV_STOREFRONT = [
@@ -187,11 +187,15 @@ export function DashboardShell({ title, children }: { title: string; children: R
                   : "text-[#52525B] hover:bg-[#F4F4F5]/80 hover:text-[#09090B]"
               } ${isCollapsed ? "justify-center px-0" : ""}`}
             >
-              <Icon
-                size={16}
-                strokeWidth={active ? 2.1 : 1.75}
-                className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
-              />
+              {Icon ? (
+                <Icon
+                  size={16}
+                  strokeWidth={active ? 2.1 : 1.75}
+                  className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
+                />
+              ) : (
+                <span className="w-4 shrink-0" />
+              )}
               {!isCollapsed && <span className="truncate">{localizedLabel}</span>}
             </Link>
           );

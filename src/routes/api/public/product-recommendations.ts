@@ -120,11 +120,15 @@ export const Route = createFileRoute("/api/public/product-recommendations")({
               return {
                 id: p.id,
                 name: p.product_name,
+                product_name: p.product_name,
                 category: resolved.category,
                 subtype: resolved.subtype ?? null,
+                brand: pCommerce.brand || null,
                 imageUrl,
+                image_url: imageUrl,
                 price: pCommerce.price || null,
                 destinationUrl: validateSafeProductUrl(pCommerce.destinationUrl),
+                destination_url: validateSafeProductUrl(pCommerce.destinationUrl),
                 tryOnUrl: `/ar/view/${p.id}`,
                 matchReason: p.matchReason,
               };

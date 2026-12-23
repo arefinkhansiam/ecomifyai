@@ -236,12 +236,12 @@ function UploadPage() {
   const modeLocked = !!search.mode;
 
   const [colors, setColors] = useState<string[]>([]);
-  const [newColor, setNewColor] = useState("#0EA5E9");
+  const [newColor, setNewColor] = useState("#155EEF");
 
   const [label, setLabel] = useState("View Try-On");
   const [useGradient, setUseGradient] = useState(false);
-  const [bg, setBg] = useState("#0369A1");
-  const [bg2, setBg2] = useState("#38BDF8");
+  const [bg, setBg] = useState("#155EEF");
+  const [bg2, setBg2] = useState("#1D4ED8");
   const [fg, setFg] = useState("#FFFFFF");
   const [radius, setRadius] = useState(14);
   const [size, setSize] = useState<Size>("medium");
@@ -250,7 +250,7 @@ function UploadPage() {
   // Try-On Page customization (paid)
   const [pageBg, setPageBg] = useState("#000000");
   const [fontColor, setFontColor] = useState("#FFFFFF");
-  const [accentColor, setAccentColor] = useState("#38BDF8");
+  const [accentColor, setAccentColor] = useState("#155EEF");
   const [overlayColor, setOverlayColor] = useState("rgba(255,255,255,0.14)");
   const [arButtonRadius, setArButtonRadius] = useState(14);
   const [arButtonShadow, setArButtonShadow] = useState(true);
@@ -1127,19 +1127,17 @@ function UploadPage() {
                 <input className="input-base mt-1" value={productPrice} onChange={(e) => setProductPrice(e.target.value)} placeholder="$89.00" />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-xs text-muted uppercase tracking-wide">Product Destination URL (optional)</label>
-                <input className="input-base mt-1" value={destinationUrl} onChange={(e) => setDestinationUrl(e.target.value)} placeholder="https://yourstore.com/products/..." />
+                <label className="text-xs text-muted uppercase tracking-wide">Product Link (optional)</label>
+                <input
+                  className="input-base mt-1"
+                  value={destinationUrl}
+                  onChange={(e) => setDestinationUrl(e.target.value)}
+                  placeholder="https://yourstore.com/products/... or https://wa.me/..."
+                />
+                <p className="mt-1 text-[11px] text-[#71717A] m-0">
+                  Enter the destination where customers can view or order this product.
+                </p>
               </div>
-            </div>
-
-            <div>
-              <label className="text-xs text-muted uppercase tracking-wide">WhatsApp Order Link or Number (optional)</label>
-              <input
-                className="input-base mt-1"
-                value={whatsappUrl}
-                onChange={(e) => setWhatsappUrl(e.target.value)}
-                placeholder="+8801712345678 or https://wa.me/8801712345678"
-              />
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 space-y-2">

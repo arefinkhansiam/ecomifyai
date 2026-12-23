@@ -49,11 +49,18 @@ const loadPublicProductData = createServerFn({ method: "GET" })
       .eq("user_id", (data as any).user_id)
       .maybeSingle();
 
-    const { data: planRow } = await (client as any)
-      .from("user_plans")
-      .select("plan")
-      .eq("user_id", (data as any).user_id)
-      .maybeSingle();
+    const [{ data: planRow }, { data: profileRow }] = await Promise.all([
+      (client as any)
+        .from("user_plans")
+        .select("plan")
+        .eq("user_id", (data as any).user_id)
+        .maybeSingle(),
+      (client as any)
+        .from("profiles")
+        .select("business_name, store_name, website_url")
+        .eq("id", (data as any).user_id)
+        .maybeSingle(),
+    ]);
 
     const resolvedLogoUrl = branding?.logo_url ? await resolveAssetUrl(branding.logo_url) : null;
 
@@ -64,6 +71,7 @@ const loadPublicProductData = createServerFn({ method: "GET" })
       usdzUrl,
       branding: branding ? { ...branding, resolved_logo_url: resolvedLogoUrl } : null,
       merchantPlan: (planRow?.plan as string) || "free",
+      merchantProfile: profileRow || null,
     };
   });
 
@@ -207,7 +215,7 @@ function TopBar({ name, showName, overlay, fontColor, accent, onClose, badge }: 
 }
 
 function ARRouter() {
-  const { product, imageUrl, branding, merchantPlan } = Route.useLoaderData();
+  const { product, imageUrl, branding, merchantPlan, merchantProfile } = Route.useLoaderData() as any;
   const cust = useCustomization(product, branding);
   const custObj = (product.ar_customization || {}) as Record<string, any>;
   const meta = (custObj.ar_meta || {}) as Record<string, any>;
@@ -249,11 +257,11 @@ function ARRouter() {
       subtype={resolved.subtype}
       imageUrl={imageUrl}
       price={commerceCfg.price || null}
-      destinationUrl={commerceCfg.destinationUrl || null}
+      destinationUrl={commerceCfg.destinationUrl || merchantProfile?.website_url || null}
       whatsappUrl={commerceCfg.whatsappUrl || null}
       sizeChart={commerceCfg.sizeChart || null}
       sizeGuardEnabled={commerceCfg.sizeGuardEnabled !== false}
-      storeName={isPaidMerchant && branding?.store_name ? branding.store_name : "Easibie"}
+      storeName={isPaidMerchant ? (branding?.store_name || merchantProfile?.business_name || merchantProfile?.store_name || "Easibie") : "Easibie"}
       storeLogoUrl={isPaidMerchant ? branding?.resolved_logo_url || null : "/easibie-icon.svg"}
       isPaidMerchant={isPaidMerchant}
       accentColor={isPaidMerchant && cust.accent ? cust.accent : "#155EEF"}

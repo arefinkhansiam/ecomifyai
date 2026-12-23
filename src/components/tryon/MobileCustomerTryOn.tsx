@@ -281,7 +281,18 @@ export function MobileCustomerTryOn({
       fetch(`/api/public/product-recommendations?productId=${encodeURIComponent(productId)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
-          if (Array.isArray(d?.recommendations)) setRecommendations(d.recommendations);
+          if (Array.isArray(d?.recommendations)) {
+            setRecommendations(
+              d.recommendations.map((rec: any) => ({
+                id: rec.id,
+                product_name: rec.product_name ?? rec.name ?? "Product",
+                image_url: rec.image_url ?? rec.imageUrl ?? null,
+                price: rec.price ?? null,
+                brand: rec.brand ?? null,
+                destination_url: rec.destination_url ?? rec.destinationUrl ?? null,
+              })),
+            );
+          }
         })
         .catch(() => {});
     }
@@ -290,11 +301,21 @@ export function MobileCustomerTryOn({
       fetch(`/api/public/reviews?productId=${encodeURIComponent(productId)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
-          if (Array.isArray(d?.reviews)) setReviews(d.reviews);
+          if (Array.isArray(d?.reviews)) {
+            setReviews(
+              d.reviews.map((rev: any) => ({
+                id: rev.id,
+                customer_name: rev.customer_name ?? rev.authorName ?? "Customer",
+                rating: Number(rev.rating ?? 5),
+                review_text: rev.review_text ?? rev.comment ?? "",
+                tryon_photo_url: rev.tryon_photo_url ?? rev.photoUrl ?? null,
+              })),
+            );
+          }
         })
         .catch(() => {});
     }
-  }, [productId, vis.completeYourLook, vis.reviews]);
+  }, [productId, vis.completeYourLook, vis.reviews, previewMode]);
 
   useEffect(() => {
     if (!processing) return;
@@ -913,57 +934,63 @@ export function MobileCustomerTryOn({
                   </div>
                 ) : (
                   <div className="flex gap-2.5 overflow-x-auto pb-1">
-                    {recommendations.map((rec) => (
-                      <div
-                        key={rec.id}
-                        className="w-[126px] shrink-0 rounded-2xl bg-white border border-[#E4E4E7] p-2.5 shadow-xs flex flex-col justify-between"
-                      >
-                        <a
-                          href={`/ar/view/${rec.id}`}
-                          onClick={() => logEvent("mix_match_click", { targetProductId: rec.id })}
-                          className="block"
+                    {recommendations.map((rec) => {
+                      const recHref = validateSafeProductUrl(rec.destination_url) || `/ar/view/${rec.id}`;
+                      const isExternal = /^https?:\/\//i.test(recHref);
+                      return (
+                        <div
+                          key={rec.id}
+                          className="w-[136px] shrink-0 rounded-2xl bg-white border border-[#E4E4E7] p-2.5 shadow-xs flex flex-col justify-between"
                         >
-                          <div className="w-full h-20 rounded-xl bg-[#FAFAFA] overflow-hidden flex items-center justify-center p-1">
-                            {rec.image_url ? (
-                              <img
-                                src={rec.image_url}
-                                alt={rec.product_name}
-                                className="max-h-full max-w-full object-contain"
-                              />
-                            ) : (
-                              <Shirt size={20} className="text-[#A1A1AA]" />
-                            )}
-                          </div>
-                          <div className="mt-1.5 text-[11px] font-medium text-[#09090B] truncate">
-                            {rec.product_name}
-                          </div>
-                        </a>
-                        <div className="mt-1.5 flex items-center justify-between gap-1">
-                          <span className="text-[12px] font-bold text-[#09090B] truncate">
-                            {rec.price || "View"}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleAddToCart({
-                                id: rec.id,
-                                name: rec.product_name,
-                                brand: rec.brand ?? storeName ?? null,
-                                price: rec.price ?? null,
-                                imageUrl: rec.image_url,
-                                destinationUrl: validateSafeProductUrl(rec.destination_url),
-                                requireSize: false,
-                              })
-                            }
-                            aria-label={`Add ${rec.product_name} to cart`}
-                            style={{ color: primaryColor }}
-                            className="w-7 h-7 rounded-full bg-[#EEF4FF] grid place-items-center shrink-0 hover:bg-[#DBEAFE]"
+                          <a
+                            href={recHref}
+                            target={isExternal ? "_blank" : undefined}
+                            rel={isExternal ? "noopener noreferrer" : undefined}
+                            onClick={() => logEvent("mix_match_click", { targetProductId: rec.id })}
+                            className="block group"
                           >
-                            <Plus size={14} />
-                          </button>
+                            <div className="w-full h-24 rounded-xl bg-[#FAFAFA] overflow-hidden flex items-center justify-center p-1.5 border border-[#F4F4F5]">
+                              {rec.image_url ? (
+                                <img
+                                  src={rec.image_url}
+                                  alt={rec.product_name}
+                                  className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform"
+                                />
+                              ) : (
+                                <Shirt size={22} className="text-[#A1A1AA]" />
+                              )}
+                            </div>
+                            <div className="mt-2 text-[12px] font-semibold text-[#09090B] truncate">
+                              {rec.product_name}
+                            </div>
+                          </a>
+                          <div className="mt-1.5 flex items-center justify-between gap-1">
+                            <span className="text-[12px] font-bold text-[#09090B] truncate">
+                              {rec.price || "View"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAddToCart({
+                                  id: rec.id,
+                                  name: rec.product_name,
+                                  brand: rec.brand ?? storeName ?? null,
+                                  price: rec.price ?? null,
+                                  imageUrl: rec.image_url,
+                                  destinationUrl: validateSafeProductUrl(rec.destination_url),
+                                  requireSize: false,
+                                })
+                              }
+                              aria-label={`Add ${rec.product_name} to cart`}
+                              style={{ color: primaryColor }}
+                              className="w-7 h-7 rounded-full bg-[#EEF4FF] grid place-items-center shrink-0 hover:bg-[#DBEAFE]"
+                            >
+                              <Plus size={14} />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1235,9 +1262,31 @@ export function MobileCustomerTryOn({
                             {item.brand}
                           </div>
                         )}
-                        <div className="text-[13px] font-semibold text-[#09090B] truncate">
-                          {item.name}
-                        </div>
+                        {(() => {
+                          const rawItemUrl = validateSafeProductUrl(item.destinationUrl) || itemWa;
+                          const itemHref = rawItemUrl
+                            ? buildWhatsAppHref(
+                                rawItemUrl,
+                                item,
+                                typeof window !== "undefined" ? window.location.href : "",
+                              ) || rawItemUrl
+                            : null;
+                          return itemHref ? (
+                            <a
+                              href={itemHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: "#09090B" }}
+                              className="block text-[13px] font-semibold truncate hover:underline"
+                            >
+                              {item.name}
+                            </a>
+                          ) : (
+                            <div className="text-[13px] font-semibold text-[#09090B] truncate">
+                              {item.name}
+                            </div>
+                          );
+                        })()}
                         <div className="text-[11.5px] text-[#52525B]">
                           {item.size ? `Size ${item.size}` : "Standard"}
                           {item.price ? ` · ${item.price}` : ""}

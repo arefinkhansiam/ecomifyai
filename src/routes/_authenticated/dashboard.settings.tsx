@@ -5,7 +5,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { useLanguage } from "@/lib/i18n";
-import { Loader2, Camera, User as UserIcon, Crown, Shield, Bell, Plug, Gift, Copy, Trash2, Mail, ChevronRight, Check, Globe } from "lucide-react";
+import { Loader2, Camera, User as UserIcon, Crown, Shield, Bell, Plug, Gift, Copy, Trash2, Mail, ChevronRight, Check, Globe, Store } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   component: ProfilePage,
@@ -44,20 +44,27 @@ function Toggle({ checked, onChange, label, desc }: { checked: boolean; onChange
 
 function ProfilePage() {
   const { user } = useAuth();
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
-  // Profile fields
+  // Personal Profile fields
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [website, setWebsite] = useState("");
   const [country, setCountry] = useState("");
   const [timezone, setTimezone] = useState("UTC");
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
+
+  // Store Information fields (central store identity)
+  const storeLogoRef = useRef<HTMLInputElement>(null);
+  const [storeName, setStoreName] = useState("");
+  const [storeUrl, setStoreUrl] = useState("");
+  const [storeOrderUrl, setStoreOrderUrl] = useState("");
+  const [storeLogoUrl, setStoreLogoUrl] = useState<string | null>(null);
+  const [uploadingStoreLogo, setUploadingStoreLogo] = useState(false);
+  const [savingStore, setSavingStore] = useState(false);
 
   // Notifications
   const [notifyScan, setNotifyScan] = useState(true);
@@ -76,8 +83,8 @@ function ProfilePage() {
       const d: any = data;
       setFullName(d.full_name ?? "");
       setPhone(d.phone ?? "");
-      setBusinessName(d.business_name ?? d.store_name ?? "");
-      setWebsite(d.website_url ?? "");
+      setStoreName(d.business_name ?? d.store_name ?? "");
+      setStoreUrl(d.website_url ?? "");
       setCountry(d.country ?? "");
       setTimezone(d.timezone ?? "UTC");
       setNotifyScan(d.notify_on_scan ?? true);
@@ -87,6 +94,21 @@ function ProfilePage() {
       if (d.avatar_url) {
         const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(d.avatar_url, 3600);
         setAvatarUrl(signed?.signedUrl ?? null);
+      }
+    });
+    supabase.from("tryon_branding").select("*").eq("user_id", user.id).maybeSingle().then(async ({ data }: any) => {
+      if (!data) return;
+      if (data.store_name) setStoreName((prev) => data.store_name || prev);
+      if (data.header_subtitle && /^https?:\/\//i.test(data.header_subtitle)) {
+        setStoreOrderUrl(data.header_subtitle);
+      }
+      if (data.logo_url) {
+        if (/^https?:\/\//i.test(data.logo_url)) {
+          setStoreLogoUrl(data.logo_url);
+        } else {
+          const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(data.logo_url, 3600);
+          if (signed?.signedUrl) setStoreLogoUrl(signed.signedUrl);
+        }
       }
     });
     supabase.rpc("get_user_dashboard_stats", { uid: user.id }).then(({ data }) => setStats(data));
@@ -115,10 +137,58 @@ function ProfilePage() {
     if (!user) return;
     setBusy(true);
     const { error } = await supabase.from("profiles").update({
-      full_name: fullName, phone, business_name: businessName, website_url: website, country, timezone,
+      full_name: fullName, phone, country, timezone,
     } as any).eq("id", user.id);
     setBusy(false);
-    if (error) toast.error(error.message); else toast.success("Profile saved");
+    if (error) toast.error(error.message); else toast.success(t("settings.personal_saved", "Personal account information saved"));
+  };
+
+  const onStoreLogo = async (f: File | null) => {
+    if (!f || !user) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { toast.error("Use JPG, PNG or WebP"); return; }
+    if (f.size > 4 * 1024 * 1024) { toast.error("Max 4MB"); return; }
+    setUploadingStoreLogo(true);
+    try {
+      const ext = f.name.split(".").pop();
+      const path = `${user.id}/store-logo-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("avatars").upload(path, f, { upsert: true });
+      if (error) throw error;
+      await supabase.from("tryon_branding").upsert({
+        user_id: user.id,
+        logo_url: path,
+      } as any, { onConflict: "user_id" });
+      const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(path, 3600);
+      setStoreLogoUrl(signed?.signedUrl ?? null);
+      toast.success(t("settings.logo_updated", "Store logo updated"));
+    } catch (e: any) { toast.error(e.message ?? "Upload failed"); }
+    finally { setUploadingStoreLogo(false); }
+  };
+
+  const saveStoreInfo = async () => {
+    if (!user) return;
+    setSavingStore(true);
+    try {
+      const cleanDest = storeOrderUrl.trim() || storeUrl.trim();
+      const [{ error: pErr }, { error: bErr }] = await Promise.all([
+        supabase.from("profiles").update({
+          business_name: storeName.trim(),
+          store_name: storeName.trim(),
+          website_url: cleanDest || null,
+        } as any).eq("id", user.id),
+        supabase.from("tryon_branding").upsert({
+          user_id: user.id,
+          store_name: storeName.trim() || null,
+          header_subtitle: storeOrderUrl.trim() || null,
+        } as any, { onConflict: "user_id" }),
+      ]);
+      if (pErr) throw pErr;
+      if (bErr) throw bErr;
+      toast.success(t("settings.store_saved", "Store information saved"));
+    } catch (e: any) {
+      toast.error(e?.message || "Could not save store information");
+    } finally {
+      setSavingStore(false);
+    }
   };
 
   const saveNotifications = async () => {
@@ -159,8 +229,8 @@ function ProfilePage() {
   return (
     <DashboardShell title="Profile">
       <div className="max-w-3xl space-y-4">
-        {/* A — Account */}
-        <Card title="Account information" icon={UserIcon}>
+        {/* A — Personal Account Information */}
+        <Card title={t("settings.personal_title", "Personal Account Information")} icon={UserIcon}>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative">
               <div className="w-14 h-14 rounded-full overflow-hidden grid place-items-center text-white font-display font-extrabold text-lg" style={{ background: GRAD }}>
@@ -175,37 +245,123 @@ function ProfilePage() {
             <div className="min-w-0 flex-1">
               <div className="font-display font-bold text-ink text-sm truncate">{fullName || user?.email}</div>
               <div className="text-xs truncate" style={{ color: "var(--ink-soft)" }}>{user?.email}</div>
-              <button onClick={() => fileRef.current?.click()} className="mt-1 text-[11px] font-semibold text-primary">Change photo</button>
+              <button onClick={() => fileRef.current?.click()} className="mt-1 text-[11px] font-semibold text-primary">
+                {t("settings.change_photo", "Change photo")}
+              </button>
             </div>
           </div>
 
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Display name"><input className="input-base" value={fullName} onChange={(e) => setFullName(e.target.value)} /></Field>
-            <Field label="Email">
+            <Field label={t("settings.full_name", "Full name")}><input className="input-base" value={fullName} onChange={(e) => setFullName(e.target.value)} /></Field>
+            <Field label={t("settings.personal_email", "Personal email")}>
               <div className="flex gap-2">
                 <input className="input-base flex-1" value={user?.email ?? ""} disabled />
-                <button onClick={sendChangeEmail} className="btn-ghost text-xs whitespace-nowrap"><Mail size={12} /> Change</button>
+                <button onClick={sendChangeEmail} className="btn-ghost text-xs whitespace-nowrap"><Mail size={12} /> {t("settings.change", "Change")}</button>
               </div>
             </Field>
-            <Field label="Phone"><input className="input-base" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 555 000 0000" /></Field>
-            <Field label="Business name"><input className="input-base" value={businessName} onChange={(e) => setBusinessName(e.target.value)} /></Field>
-            <Field label="Website URL"><input className="input-base" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" /></Field>
-            <Field label="Country">
+            <Field label={t("settings.phone", "Phone")}><input className="input-base" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 555 000 0000" /></Field>
+            <Field label={t("settings.country", "Country")}>
               <select className="input-base" value={country} onChange={(e) => setCountry(e.target.value)}>
-                <option value="">Select…</option>{COUNTRIES.map((c) => <option key={c}>{c}</option>)}
+                <option value="">{t("settings.select", "Select…")}</option>{COUNTRIES.map((c) => <option key={c}>{c}</option>)}
               </select>
             </Field>
-            <Field label="Timezone">
+            <Field label={t("settings.timezone", "Timezone")}>
               <select className="input-base" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
                 {TIMEZONES.map((tz) => <option key={tz}>{tz}</option>)}
               </select>
             </Field>
           </div>
-          <button onClick={saveProfile} disabled={busy} className="btn-primary mt-5">{busy && <Loader2 size={14} className="animate-spin" />} Save profile</button>
+          <button onClick={saveProfile} disabled={busy} className="btn-primary mt-5">
+            {busy && <Loader2 size={14} className="animate-spin" />} {t("settings.save_personal", "Save personal info")}
+          </button>
         </Card>
 
-        {/* B — Plan & Usage */}
-        <Card title="Plan and usage" icon={Crown} accent="#0369A1">
+        {/* B — Store Information (Central Store Identity) */}
+        <Card title={t("settings.store_title", "Store Information")} icon={Store}>
+          <p className="text-xs text-[#71717A] m-0 mb-4">
+            {t("settings.store_desc", "Your central store identity used across the Try-On page, Share Cards, and default checkout links.")}
+          </p>
+          <div className="flex items-center gap-3 flex-wrap mb-5">
+            <div className="relative">
+              <div className="w-14 h-14 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] overflow-hidden grid place-items-center">
+                {storeLogoUrl ? (
+                  <img src={storeLogoUrl} alt={storeName || "Store logo"} className="w-full h-full object-cover" />
+                ) : (
+                  <Store size={20} className="text-[#155EEF]" />
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => storeLogoRef.current?.click()}
+                disabled={uploadingStoreLogo}
+                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full grid place-items-center text-white shadow bg-[#155EEF]"
+              >
+                {uploadingStoreLogo ? <Loader2 size={10} className="animate-spin" /> : <Camera size={10} />}
+              </button>
+              <input
+                ref={storeLogoRef}
+                type="file"
+                hidden
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => onStoreLogo(e.target.files?.[0] ?? null)}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold text-[#09090B] text-sm truncate">
+                {storeName || t("settings.your_store", "Your Store")}
+              </div>
+              <button
+                type="button"
+                onClick={() => storeLogoRef.current?.click()}
+                className="mt-1 text-[11px] font-semibold text-[#155EEF]"
+              >
+                {t("settings.upload_logo", "Upload store logo")}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label={t("settings.store_name", "Store name")}>
+              <input
+                className="input-base"
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
+                placeholder="Easibie Fashion"
+              />
+            </Field>
+            <Field label={t("settings.store_url", "Store URL")}>
+              <input
+                className="input-base"
+                type="url"
+                value={storeUrl}
+                onChange={(e) => setStoreUrl(e.target.value)}
+                placeholder="https://yourstore.com"
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field label={t("settings.store_dest_url", "Store / Order Destination URL")}>
+                <input
+                  className="input-base"
+                  type="url"
+                  value={storeOrderUrl}
+                  onChange={(e) => setStoreOrderUrl(e.target.value)}
+                  placeholder="https://yourstore.com/checkout or https://wa.me/..."
+                />
+              </Field>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={saveStoreInfo}
+            disabled={savingStore}
+            className="btn-primary mt-5"
+          >
+            {savingStore && <Loader2 size={14} className="animate-spin" />} {t("settings.save_store", "Save store info")}
+          </button>
+        </Card>
+
+        {/* C — Plan & Usage */}
+        <Card title="Plan and usage" icon={Crown} accent="#155EEF">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="px-3 py-1 rounded-full text-xs font-bold text-white uppercase tracking-wide" style={{ background: isPaid ? GRAD : "#64748B" }}>
               {plan}

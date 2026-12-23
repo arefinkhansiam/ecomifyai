@@ -22,6 +22,7 @@ import {
   recommendSmartSize,
   type FitPreference,
 } from "@/lib/commerce/smart-size";
+import { useLanguage } from "@/lib/i18n";
 import { SizeChartBuilder, createEmptyRichChart } from "@/components/dashboard/SizeChartBuilder";
 import { PageHeader, SectionCard } from "@/components/dashboard/SaasPrimitives";
 import {
@@ -51,6 +52,7 @@ type AssignmentType = "product-specific" | "universal" | "bulk-assigned";
 
 function CommerceSizingPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [products, setProducts] = useState<any[]>([]);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [savedCharts, setSavedCharts] = useState<SavedSizeChart[]>([]);
@@ -424,15 +426,15 @@ function CommerceSizingPage() {
   return (
     <DashboardShell title="Commerce & Sizing">
       <PageHeader
-        title="Commerce & Sizing"
-        description="Manage product sizing and reusable size charts."
+        title={t("commerce.title", "Commerce & Sizing")}
+        description={t("commerce.desc", "Create size charts and assign them to your clothing products.")}
         actions={
           <div className="inline-flex rounded-xl border border-[#E4E4E7] bg-white p-1">
             {(
               [
-                { id: "products", label: "Product Sizing" },
-                { id: "studio", label: "Size Studio" },
-                { id: "library", label: `Saved Library (${savedCharts.length})` },
+                { id: "products", label: t("commerce.tab_products", "Products") },
+                { id: "studio", label: t("commerce.tab_studio", "Edit Size Chart") },
+                { id: "library", label: `${t("commerce.tab_saved", "Saved Size Charts")} (${savedCharts.length})` },
               ] as const
             ).map((tab) => (
               <button
@@ -452,7 +454,7 @@ function CommerceSizingPage() {
         }
       />
 
-      {/* Prominent 4-Option Size Creation Area (No Create Manually option) */}
+      {/* 4 Simple Size Creation Actions */}
       <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <button
           type="button"
@@ -462,9 +464,9 @@ function CommerceSizingPage() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF]">
             <ClipboardPaste size={18} />
           </div>
-          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">Paste Text</div>
+          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">{t("commerce.paste_title", "Paste Size Chart")}</div>
           <p className="mt-0.5 text-[11.5px] text-[#71717A] m-0">
-            Paste supplier messages, Excel, or Google Sheets tables.
+            {t("commerce.paste_desc", "Paste from Excel, Google Sheets, or supplier messages.")}
           </p>
         </button>
 
@@ -476,9 +478,9 @@ function CommerceSizingPage() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF]">
             <ImageIcon size={18} />
           </div>
-          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">Upload Image</div>
+          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">{t("commerce.upload_title", "Upload Size Chart Image")}</div>
           <p className="mt-0.5 text-[11.5px] text-[#71717A] m-0">
-            Extract JPG, PNG, or WebP size charts with editable OCR.
+            {t("commerce.upload_desc", "Upload a JPG, PNG, or WebP chart image to extract sizes.")}
           </p>
         </button>
 
@@ -490,9 +492,9 @@ function CommerceSizingPage() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF]">
             <Layers size={18} />
           </div>
-          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">Saved Library</div>
+          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">{t("commerce.saved_title", "Saved Size Charts")}</div>
           <p className="mt-0.5 text-[11.5px] text-[#71717A] m-0">
-            Reuse, duplicate, and assign universal or saved charts.
+            {t("commerce.saved_desc", "View, edit, or assign your saved size charts.")}
           </p>
         </button>
 
@@ -504,9 +506,9 @@ function CommerceSizingPage() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF]">
             <FileSpreadsheet size={18} />
           </div>
-          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">Ready-Made Templates</div>
+          <div className="mt-3 text-[13.5px] font-semibold text-[#09090B]">{t("commerce.tpl_title", "Ready-Made Templates")}</div>
           <p className="mt-0.5 text-[11.5px] text-[#71717A] m-0">
-            T-shirt, Shirt, Hoodie, Jeans, Dress, Sportswear, Fit profiles.
+            {t("commerce.tpl_desc", "Start with T-shirts, Shirts, Hoodies, Jeans, Dresses, and more.")}
           </p>
         </button>
       </div>
@@ -993,11 +995,11 @@ function CommerceSizingPage() {
                           setChartName(sc.name);
                           setAssignmentType(sc.scope === "universal" ? "universal" : "product-specific");
                           setActiveTab("studio");
-                          toast.info(`Loaded into Size Studio for ${selectedProduct.product_name}`);
+                          toast.info(`Viewing "${sc.name}" for ${selectedProduct.product_name}`);
                         }}
                         className="rounded-lg bg-[#155EEF] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#1149C7]"
                       >
-                        Open in Size Studio
+                        View / Edit
                       </button>
                     )}
                     <button
@@ -1017,7 +1019,7 @@ function CommerceSizingPage() {
                       }}
                       className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#09090B] hover:bg-[#FAFAFA]"
                     >
-                      Apply to Products
+                      Assign to Products
                     </button>
                     <button
                       type="button"

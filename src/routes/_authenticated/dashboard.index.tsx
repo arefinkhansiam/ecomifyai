@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/lib/use-auth";
+import { useLanguage } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Box,
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 
 function Dashboard() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [stats, setStats] = useState<{
     total_products: number;
     ready_products: number;
@@ -106,10 +108,10 @@ function Dashboard() {
   const doneCount = setupSteps.filter((s) => s.done).length;
 
   return (
-    <DashboardShell title="Overview">
+    <DashboardShell title={t("nav.overview", "Overview")}>
       <PageHeader
-        title={`Welcome back${firstName ? `, ${firstName}` : ""}`}
-        description="Real-time overview of your 2D and AI Virtual Try-On catalog."
+        title={`${t("overview.welcome", "Welcome back")}${firstName ? `, ${firstName}` : ""}`}
+        description={t("overview.subtitle", "Real-time overview of your 2D and AI Virtual Try-On catalog.")}
         actions={
           <>
             <Link
@@ -122,7 +124,7 @@ function Dashboard() {
               to="/dashboard/upload"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7] transition-colors"
             >
-              <Upload size={14} /> New Try-On
+              <Upload size={14} /> {t("topbar.new_tryon", "New Try-On")}
             </Link>
           </>
         }

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
+import { useLanguage } from "@/lib/i18n";
 import { PageHeader, SectionCard, StatusBadge, EmptyState } from "@/components/dashboard/SaasPrimitives";
 import { Star, Check, X, MessageSquare } from "lucide-react";
 
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/reviews")({
 
 function ReviewsModerationPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [products, setProducts] = useState<any[]>([]);
   const [selectedId, setSelectedId] = useState<string>("all");
   const [ratingFilter, setRatingFilter] = useState<string>("all");
@@ -85,16 +87,16 @@ function ReviewsModerationPage() {
   };
 
   return (
-    <DashboardShell title="Customer Reviews">
+    <DashboardShell title={t("nav.reviews", "Customer Reviews")}>
       <PageHeader
-        title="Customer Reviews & Moderation"
-        description="Approve customer reviews, moderate try-on photo attachments, and reply publicly."
+        title={t("reviews.title", "Customer Reviews & Moderation")}
+        description={t("reviews.desc", "Approve customer reviews, moderate try-on photo attachments, and reply publicly.")}
       />
 
       {/* Rating Summary & Distribution */}
       <div className="mb-5 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="rounded-xl border border-[#E4E4E7] bg-white p-4 flex flex-col justify-center">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Average Rating</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">{t("reviews.avg_rating", "Average Rating")}</div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-3xl font-bold text-[#09090B]">{ratingStats.avg}</span>
             <span className="text-amber-500 text-sm">★★★★★</span>
@@ -105,7 +107,7 @@ function ReviewsModerationPage() {
         </div>
 
         <div className="md:col-span-2 rounded-xl border border-[#E4E4E7] bg-white p-4 space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">Rating Distribution</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] mb-2">{t("reviews.distribution", "Rating Distribution")}</div>
           {[5, 4, 3, 2, 1].map((star) => {
             const count = ratingStats.counts[star] || 0;
             const pct = ratingStats.total > 0 ? Math.round((count / ratingStats.total) * 100) : 0;
