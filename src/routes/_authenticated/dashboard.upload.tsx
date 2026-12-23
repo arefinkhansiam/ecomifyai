@@ -24,7 +24,6 @@ import {
   type SavedSizeChart,
 } from "@/lib/commerce/size-chart-parser";
 import type { FeatureVisibilityConfig } from "@/components/tryon/MobileCustomerTryOn";
-import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
 import type { ArCategory, ArSubtype, ClothingAnchorsNorm } from "@/lib/ar/types";
 import {
   UploadCloud,
@@ -727,88 +726,10 @@ function UploadPage() {
 
   return (
     <DashboardShell title="New Try-On">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] font-semibold text-[#09090B] m-0">New Try-On</h1>
-        </div>
-        <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-white p-1">
-          <button
-            type="button"
-            onClick={() => setWorkspaceTab("create")}
-            className={`rounded-md px-3.5 py-1.5 text-[12.5px] font-medium transition ${
-              workspaceTab === "create"
-                ? "bg-[#EEF4FF] text-[#155EEF]"
-                : "text-[#52525B] hover:text-[#09090B]"
-            }`}
-          >
-            Create Clothing Product
-          </button>
-          <button
-            type="button"
-            onClick={() => setWorkspaceTab("test")}
-            className={`rounded-md px-3.5 py-1.5 text-[12.5px] font-medium transition ${
-              workspaceTab === "test"
-                ? "bg-[#EEF4FF] text-[#155EEF]"
-                : "text-[#52525B] hover:text-[#09090B]"
-            }`}
-          >
-            Test AI Try-On
-          </button>
-        </div>
+      <div className="mb-5">
+        <h1 className="text-[22px] font-semibold text-[#09090B] m-0">New Try-On</h1>
       </div>
 
-      {workspaceTab === "test" ? (
-        <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden">
-          <div className="border-b border-[#E4E4E7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA]">
-            <div className="text-[13.5px] font-semibold text-[#09090B]">
-              AI Try-On Tester
-            </div>
-            <select
-              value={testProductId}
-              onChange={(e) => setTestProductId(e.target.value)}
-              className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12.5px] text-[#09090B]"
-            >
-              {existingProducts.length === 0 && <option value="">No products yet</option>}
-              {existingProducts.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.product_name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="min-h-[540px]">
-            {selectedTestProduct && testImageUrl ? (
-              <CustomerTryOnRuntime
-                productId={selectedTestProduct.id}
-                productName={selectedTestProduct.product_name}
-                arMode={selectedTestProduct.ar_customization?.ar_meta?.category || selectedTestProduct.ar_mode}
-                arSubtype={selectedTestProduct.ar_subtype}
-                imageUrl={testImageUrl}
-                overlayUrl={testImageUrl}
-                liveEnabled={false}
-                aiEnabled={selectedTestProduct.ar_customization?.ar_meta?.ai_enabled !== false}
-                calibration={null}
-              />
-            ) : (
-              <div className="h-[420px] flex flex-col items-center justify-center p-6 text-center bg-[#FAFAFA]">
-                <p className="text-[13px] text-[#52525B] m-0">
-                  {selectedTestProduct
-                    ? `No image uploaded for "${selectedTestProduct.product_name}" yet.`
-                    : "Create your first clothing product to test AI Photo Try-On."}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setWorkspaceTab("create")}
-                  className="mt-3 rounded-lg bg-[#155EEF] px-4 py-2 text-[12.5px] font-semibold text-white"
-                >
-                  Create Clothing Product
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-      <>
       <div className="w-full space-y-5">
         {/* Category + Product Details */}
         <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-6">
@@ -1171,8 +1092,6 @@ function UploadPage() {
 
           <button onClick={() => navigate({ to: "/dashboard/upload", reloadDocument: true })} className="btn-ghost mt-5">+ Create another product</button>
         </div>
-      )}
-      </>
       )}
     </DashboardShell>
   );
