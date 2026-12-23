@@ -9,6 +9,7 @@ import { generateAiHeroFromImage } from "@/lib/scan-ai.functions";
 import { createProcessingJob, registerAssetVersion, saveCalibration } from "@/lib/ar-pipeline.functions";
 import type { ProcessedImagePipelineOutput } from "@/lib/ar/image-processor";
 import { suggestInitialCalibration } from "@/lib/ar/auto-pipeline";
+import { validateSafeProductUrl } from "@/lib/commerce/upsell";
 import type { ArCategory, ArSubtype, ClothingAnchorsNorm } from "@/lib/ar/types";
 import { ArLivePreview } from "@/components/ArLivePreview";
 import { ColorControl } from "@/components/ColorControl";
@@ -23,6 +24,9 @@ import {
   CheckCircle2,
   AlertTriangle,
   Sliders,
+  Smartphone,
+  Monitor,
+  ExternalLink,
 } from "lucide-react";
 
 type LegacyMode = "fashion" | "furniture" | "makeup";
@@ -76,8 +80,8 @@ const MODE_INFO: Record<ArCategory, { label: string; desc: string; Icon: typeof 
     hint: "Upload flat-lay or ghost-mannequin garment photo",
   },
   furniture: {
-    label: "Furniture / 3D AR",
-    desc: "Room-scale WebXR / Scene Viewer / Quick Look",
+    label: "Furniture Try-On",
+    desc: "AI Room Placement & Environment Transformation",
     Icon: Sofa,
     accept: "image/jpeg,image/png,image/webp",
     hint: "Upload furniture reference photo for AI Room Placement",
@@ -146,6 +150,12 @@ function UploadPage() {
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [name, setName] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
+  const [cutoutPreview, setCutoutPreview] = useState<string | null>(null);
+  const [previewDevice, setPreviewDevice] = useState<"mobile" | "desktop">("mobile");
+  const [previewCutoutMode, setPreviewCutoutMode] = useState<boolean>(true);
+  const [destinationUrl, setDestinationUrl] = useState("");
+  const [productPrice, setProductPrice] = useState("");
+  const [enableSizeGuard, setEnableSizeGuard] = useState(true);
   const [extraPreviews, setExtraPreviews] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState("");
@@ -242,9 +252,19 @@ function UploadPage() {
         const err = out.validation.checks.find((c) => !c.passed && c.severity === "error");
         toast.error(err?.detail || "Product photo failed quality validation.");
         setAutoPipeline(out);
+      if (out.processedFile) {
+        setCutoutPreview(URL.createObjectURL(out.processedFile));
+      } else {
+        setCutoutPreview(null);
+      }
         return;
       }
       setAutoPipeline(out);
+      if (out.processedFile) {
+        setCutoutPreview(URL.createObjectURL(out.processedFile));
+      } else {
+        setCutoutPreview(null);
+      }
       if (!modeLocked && out.detection.confidence !== "low") {
         setArMode(out.detection.category);
         setSubtype(out.detection.subtype);
@@ -294,6 +314,10 @@ function UploadPage() {
 
   const upload = async () => {
     if (!file || !user) return;
+    if (destinationUrl.trim() && !validateSafeProductUrl(destinationUrl)) {
+      toast.error("Enter a valid https:// or http:// destination product URL.");
+      return;
+    }
     setBusy(true);
     setTimeline(initialTimeline());
     setLogs([]);
@@ -405,6 +429,11 @@ function UploadPage() {
             ai_enabled: aiEnabled,
             dimensionsCm: Object.keys(dimensionsPayload).length ? dimensionsPayload : undefined,
             clothingAnchors: arMode === "clothing" ? clothingAnchors : undefined,
+          },
+          commerce: {
+            destinationUrl: validateSafeProductUrl(destinationUrl) || null,
+            price: productPrice.trim() || null,
+            sizeGuardEnabled: enableSizeGuard,
           },
         },
       };
@@ -573,8 +602,8 @@ function UploadPage() {
             </div>
           ) : (
             <>
-              <h4 className="text-ink">1. Choose AR Category</h4>
-              <p className="text-sm mt-1" style={{ color: "var(--ink-soft)" }}>Each category uses a specialized Live AR / 3D engine.</p>
+              <h4 className="text-ink">1. Choose Try-On Category</h4>
+              <p className="text-sm mt-1" style={{ color: "var(--ink-soft)" }}>Each category uses a specialized 2D Live Camera &amp; AI Photo Try-On engine.</p>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(Object.keys(MODE_INFO) as ArMode[]).map((m) => {
                   const info = MODE_INFO[m];
@@ -844,9 +873,24 @@ function UploadPage() {
 
 
 
-          <div className="mt-6">
-            <label className="text-xs text-muted uppercase tracking-wide">Product name</label>
-            <input className="input-base mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Modern Lounge Chair" />
+          <div className="mt-6 space-y-4">
+            <div>
+              <label className="text-xs text-muted uppercase tracking-wide">Product name</label>
+              <input className="input-base mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Modern Lounge Chair" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-muted uppercase tracking-wide">Price (optional)</label>
+                <input className="input-base mt-1" value={productPrice} onChange={(e) => setProductPrice(e.target.value)} placeholder="$89.00" />
+              </div>
+              <div>
+                <label className="text-xs text-muted uppercase tracking-wide">Product URL (optional)</label>
+                <input className="input-base mt-1" value={destinationUrl} onChange={(e) => setDestinationUrl(e.target.value)} placeholder="https://yourstore.com/products/..." />
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2">
+              <Toggle label="Enable Smart Size & Size Guard" checked={enableSizeGuard} onChange={setEnableSizeGuard} hint="Let shoppers check fit and get size warnings during try-on." />
+            </div>
           </div>
 
           {/* Available colors removed — variants live on the product page */}
@@ -854,7 +898,7 @@ function UploadPage() {
 
         {/* Right: button customization + live preview */}
         <div className="bg-card rounded-2xl p-6 glow-card">
-          <h4 className="text-ink">2. Customize your Try-On button</h4>
+          <h4 className="text-ink">3. Customize Button &amp; Live Preview</h4>
           <div className="mt-4 space-y-4">
             <div>
               <label className="text-xs text-muted uppercase tracking-wide">Button label</label>
@@ -948,10 +992,66 @@ function UploadPage() {
             </div>
           </div>
 
-          <div className="mt-6">
-            <div className="text-[11px] uppercase tracking-wider text-muted mb-3 text-center">Live Try-On preview</div>
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="text-[11px] uppercase tracking-wider font-semibold text-muted">
+                Live Interactive Preview
+              </div>
+              <div className="flex items-center gap-1.5">
+                {cutoutPreview && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewCutoutMode((v) => !v)}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-white text-ink hover:bg-slate-100"
+                  >
+                    {previewCutoutMode ? "2D Cutout" : "Original"}
+                  </button>
+                )}
+                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice("mobile")}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium ${previewDevice === "mobile" ? "bg-[#155EEF] text-white" : "text-slate-600"}`}
+                  >
+                    <Smartphone size={12} /> Mobile
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice("desktop")}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium ${previewDevice === "desktop" ? "bg-[#155EEF] text-white" : "text-slate-600"}`}
+                  >
+                    <Monitor size={12} /> Desktop
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Storefront Button Mockup */}
+            <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-ink truncate">{name || "Your product"}</div>
+                <div className="text-[11px] text-slate-500">
+                  {productPrice || "$89.00"} · {MODE_INFO[arMode].label}
+                </div>
+              </div>
+              <button
+                type="button"
+                style={{
+                  background: btnBg,
+                  color: fg,
+                  borderRadius: `${radius}px`,
+                  padding: sizePad,
+                  fontSize: sizeFs,
+                  fontWeight: 600,
+                }}
+                className="shrink-0 shadow-sm transition-transform hover:scale-[1.02]"
+              >
+                {label || "View Try-On"}
+              </button>
+            </div>
+
             <ArLivePreview
-              productImage={preview}
+              productImage={previewCutoutMode && cutoutPreview ? cutoutPreview : preview}
               productName={name || "Your product"}
               buttonLabel={label || "View Try-On"}
               buttonBg={btnBg}
@@ -967,6 +1067,7 @@ function UploadPage() {
               showProductName={showProductName}
               mode={arMode === "furniture" ? "furniture" : arMode === "eyewear" ? "makeup" : "fashion"}
               fontFamily={fontFamily}
+              device={previewDevice}
             />
           </div>
 
@@ -988,14 +1089,25 @@ function UploadPage() {
         <div className="mt-6 bg-card rounded-2xl p-6 glow-card">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h4 className="text-ink">3. Calibrate & Add to your store</h4>
-              <p className="text-sm">Fine-tune anchors in the Calibration Studio or paste this snippet into your storefront.</p>
+              <h4 className="text-ink">4. Preview, Calibrate &amp; Embed</h4>
+              <p className="text-sm">Test your live customer try-on experience, fine-tune 2D anchors, or paste this snippet into your storefront.</p>
             </div>
-            <div className="flex items-center gap-2">
-              <Link to="/dashboard/products/$id/calibrate" params={{ id: createdId }} className="btn-primary text-sm">
-                Open Calibration & 3D Editor →
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`/ar/view/${createdId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary text-sm inline-flex items-center gap-1.5"
+              >
+                Open Live Try-On <ExternalLink size={14} />
+              </a>
+              <Link to="/dashboard/products/$id/calibrate" params={{ id: createdId }} className="btn-ghost text-sm">
+                2D Calibration Studio →
               </Link>
-              <Link to="/dashboard/products" className="btn-ghost">Go to products →</Link>
+              <Link to="/dashboard/commerce" className="btn-ghost text-sm">
+                Size Chart &amp; Upsells →
+              </Link>
+              <Link to="/dashboard/products" className="btn-ghost text-sm">Products</Link>
             </div>
           </div>
 
