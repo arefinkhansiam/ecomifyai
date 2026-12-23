@@ -1,11 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/i18n";
-import { BarChart2, Activity, Sparkles, ShieldCheck } from "lucide-react";
+import { BarChart2, Activity, TrendingUp, ShieldCheck } from "lucide-react";
 
 const TABS = [
   { to: "/dashboard/analytics", label: "Performance", tKey: "analytics.performance", icon: BarChart2 },
   { to: "/dashboard/behaviour", label: "Session Logs", tKey: "nav.session_logs", icon: Activity },
-  { to: "/dashboard/intelligence", label: "Product Intelligence", tKey: "nav.product_intelligence", icon: Sparkles },
+  { to: "/dashboard/intelligence", label: "Product Intelligence", tKey: "nav.product_intelligence", icon: TrendingUp },
   { to: "/dashboard/health", label: "Store Health", tKey: "nav.store_health", icon: ShieldCheck },
 ] as const;
 
