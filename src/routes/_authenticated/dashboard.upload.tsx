@@ -809,8 +809,8 @@ function UploadPage() {
         </div>
       ) : (
       <>
-      <div className="w-full grid grid-cols-1 xl:grid-cols-[1.15fr_0.85fr] gap-6 items-start">
-        {/* LEFT COLUMN: Category + Product Details */}
+      <div className="w-full space-y-5">
+        {/* Category + Product Details */}
         <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-6">
           {/* STEP 1 — TRY-ON CATEGORY & SUBCATEGORY */}
           <div className="space-y-4">
@@ -946,10 +946,8 @@ function UploadPage() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Product Image + Colors + Sizes + Save */}
-        <div className="space-y-5">
-          {/* Product Image Upload or URL */}
-          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-3">
+        {/* Product Image Upload or URL */}
+        <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-3">
             <h4 className="text-[15px] font-semibold text-[#09090B] m-0">Product Image</h4>
             <label className="block">
               <div
@@ -1141,7 +1139,6 @@ function UploadPage() {
               </div>
             )}
           </div>
-        </div>
       </div>
 
       {createdId && (
