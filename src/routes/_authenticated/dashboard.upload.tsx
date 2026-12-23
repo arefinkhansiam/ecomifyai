@@ -795,20 +795,12 @@ function UploadPage() {
         </div>
       ) : (
       <>
-      <div className="mb-6 rounded-xl p-4 text-white bg-[#155EEF]">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: "rgba(255,255,255,0.15)" }}><Sparkles size={18} /></div>
-          <div className="flex-1">
-            <div className="text-sm font-bold">Tip — upload multiple angles for best results</div>
-            <div className="text-xs opacity-80">Front, back, side and detail photos help our AI generate accurate try-ons.</div>
-          </div>
-        </div>
-      </div>
-      <div className="max-w-3xl mx-auto">
-        <div className="bg-card rounded-2xl p-6 glow-card space-y-6">
+      <div className="w-full grid grid-cols-1 xl:grid-cols-[1.15fr_0.85fr] gap-6 items-start">
+        {/* LEFT COLUMN: Category + Product Details */}
+        <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-6">
           {/* STEP 1 — TRY-ON CATEGORY */}
           <div>
-            <h4 className="text-ink m-0">1. Try-On Category</h4>
+            <h4 className="text-[15px] font-semibold text-[#09090B] m-0">1. Try-On Category</h4>
             <p className="text-xs text-[#71717A] mt-1 mb-3">
               Select the clothing category for this product.
             </p>
@@ -851,7 +843,7 @@ function UploadPage() {
 
           {/* STEP 2 — PRODUCT INFORMATION */}
           <div className="pt-5 border-t border-[#E4E4E7] space-y-4">
-            <h4 className="text-ink m-0">2. Product Information</h4>
+            <h4 className="text-[15px] font-semibold text-[#09090B] m-0">2. Product Information</h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -883,57 +875,10 @@ function UploadPage() {
               </div>
             </div>
 
-            {/* Product Image Upload or URL */}
-            <div className="space-y-3">
-              <label className="text-xs text-muted uppercase tracking-wide block">Product Image</label>
-              <label className="block">
-                <div
-                  className="border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-colors hover:border-[#155EEF] bg-[#FAFAFA]"
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0] ?? null); }}
-                >
-                  {analyzingImage ? (
-                    <div className="py-6 text-sm text-slate-600">Analyzing image &amp; preparing AR cutout…</div>
-                  ) : (useTransparentCutout && autoPipeline?.processedPreviewUrl) || preview || validateSafeProductUrl(imageUrlInput) ? (
-                    <img
-                      src={
-                        useTransparentCutout && autoPipeline?.processedPreviewUrl
-                          ? autoPipeline.processedPreviewUrl
-                          : preview || validateSafeProductUrl(imageUrlInput)!
-                      }
-                      alt="Product preview"
-                      className="max-h-56 mx-auto object-contain rounded-lg bg-[#F8FAFC]"
-                    />
-                  ) : (
-                    <>
-                      <UploadCloud size={36} className="mx-auto text-[#155EEF]" />
-                      <div className="mt-2 font-semibold text-sm text-[#09090B]">Click or drop a product photo here</div>
-                      <p className="text-xs text-[#71717A] mt-1">JPG, PNG, or WebP up to 10 MB</p>
-                    </>
-                  )}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
-                </div>
-              </label>
-
-              <div>
-                <label className="text-xs text-muted uppercase tracking-wide">Or Product Image URL</label>
-                <input
-                  className="input-base mt-1"
-                  type="url"
-                  value={imageUrlInput}
-                  onChange={(e) => {
-                    setImageUrlInput(e.target.value);
-                    if (e.target.value.trim()) setFile(null);
-                  }}
-                  placeholder="https://cdn.yourstore.com/product.png"
-                />
-              </div>
-            </div>
-
             <div>
               <label className="text-xs text-muted uppercase tracking-wide">Description (optional)</label>
               <textarea
-                rows={2}
+                rows={3}
                 value={productDescription}
                 onChange={(e) => setProductDescription(e.target.value)}
                 placeholder="Breathable organic linen overshirt with relaxed shoulders."
@@ -941,159 +886,212 @@ function UploadPage() {
               />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2">
+            <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2">
               <Toggle label="Save as Draft (hide from storefront)" checked={isDraftStatus} onChange={setIsDraftStatus} hint="Keep product private until ready." />
             </div>
           </div>
+        </div>
 
-          {/* STEP 3 — AVAILABLE COLORS */}
-          <div className="pt-5 border-t border-[#E4E4E7] space-y-2.5">
-            <h4 className="text-ink m-0">3. Available Colors</h4>
-            <div className="flex flex-wrap items-center gap-2">
-              {colors.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setColors((prev) => prev.filter((x) => x !== c))}
-                  title={`Remove ${c}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-mono text-[#09090B]"
-                >
-                  <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: c }} />
-                  {c} ×
-                </button>
-              ))}
-              <div className="inline-flex items-center gap-1.5">
-                <input
-                  type="color"
-                  value={newColor}
-                  onChange={(e) => setNewColor(e.target.value)}
-                  aria-label="Pick product color"
-                  className="w-8 h-8 rounded border border-[#E4E4E7] bg-white cursor-pointer"
-                />
-                <button
-                  type="button"
-                  onClick={addColor}
-                  className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
-                >
-                  + Add color
-                </button>
+        {/* RIGHT COLUMN: Product Image + Colors + Sizes + Save */}
+        <div className="space-y-5">
+          {/* Product Image Upload or URL */}
+          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-3">
+            <h4 className="text-[15px] font-semibold text-[#09090B] m-0">Product Image</h4>
+            <label className="block">
+              <div
+                className="border-2 border-dashed border-[#E4E4E7] rounded-2xl p-6 text-center cursor-pointer transition-colors hover:border-[#155EEF] bg-[#FAFAFA]"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0] ?? null); }}
+              >
+                {analyzingImage ? (
+                  <div className="py-6 text-sm text-slate-600">Analyzing image &amp; preparing AR cutout…</div>
+                ) : (useTransparentCutout && autoPipeline?.processedPreviewUrl) || preview || validateSafeProductUrl(imageUrlInput) ? (
+                  <img
+                    src={
+                      useTransparentCutout && autoPipeline?.processedPreviewUrl
+                        ? autoPipeline.processedPreviewUrl
+                        : preview || validateSafeProductUrl(imageUrlInput)!
+                    }
+                    alt="Product preview"
+                    className="max-h-52 mx-auto object-contain rounded-lg bg-[#F8FAFC]"
+                  />
+                ) : (
+                  <>
+                    <UploadCloud size={32} className="mx-auto text-[#155EEF]" />
+                    <div className="mt-2 font-semibold text-sm text-[#09090B]">Click or drop a product photo here</div>
+                    <p className="text-xs text-[#71717A] mt-1 m-0">JPG, PNG, or WebP up to 10 MB</p>
+                  </>
+                )}
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
               </div>
+            </label>
+
+            <div>
+              <label className="text-xs text-muted uppercase tracking-wide">Or Product Image URL</label>
+              <input
+                className="input-base mt-1"
+                type="url"
+                value={imageUrlInput}
+                onChange={(e) => {
+                  setImageUrlInput(e.target.value);
+                  if (e.target.value.trim()) setFile(null);
+                }}
+                placeholder="https://cdn.yourstore.com/product.png"
+              />
             </div>
           </div>
 
-          {/* STEP 4 — AVAILABLE SIZES (Select Existing Size Chart Only) */}
-          <div className="pt-5 border-t border-[#E4E4E7] space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 className="text-ink m-0">4. Available Sizes</h4>
-                <p className="text-xs text-[#71717A] mt-0.5 m-0">
-                  Select an existing size chart from Commerce &amp; Sizing.
-                </p>
+          {/* STEP 3 & 4 — COLORS, SIZES & SAVE */}
+          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-5">
+            {/* STEP 3 — AVAILABLE COLORS */}
+            <div className="space-y-2.5">
+              <h4 className="text-[15px] font-semibold text-[#09090B] m-0">3. Available Colors</h4>
+              <div className="flex flex-wrap items-center gap-2">
+                {colors.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setColors((prev) => prev.filter((x) => x !== c))}
+                    title={`Remove ${c}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-mono text-[#09090B]"
+                  >
+                    <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: c }} />
+                    {c} ×
+                  </button>
+                ))}
+                <div className="inline-flex items-center gap-1.5">
+                  <input
+                    type="color"
+                    value={newColor}
+                    onChange={(e) => setNewColor(e.target.value)}
+                    aria-label="Pick product color"
+                    className="w-8 h-8 rounded border border-[#E4E4E7] bg-white cursor-pointer"
+                  />
+                  <button
+                    type="button"
+                    onClick={addColor}
+                    className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+                  >
+                    + Add color
+                  </button>
+                </div>
               </div>
-              <Link
-                to="/dashboard/commerce"
-                className="text-[12px] font-semibold text-[#155EEF] hover:underline"
-              >
-                Manage in Commerce &amp; Sizing →
-              </Link>
             </div>
 
-            {savedCharts.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-4 text-[12.5px] text-[#52525B] flex flex-wrap items-center justify-between gap-2">
-                <span>No saved size charts yet. Create one in Commerce &amp; Sizing.</span>
+            {/* STEP 4 — AVAILABLE SIZES (Select Existing Size Chart Only) */}
+            <div className="pt-5 border-t border-[#E4E4E7] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-[15px] font-semibold text-[#09090B] m-0">4. Available Sizes</h4>
+                  <p className="text-xs text-[#71717A] mt-0.5 m-0">
+                    Select an existing size chart from Commerce &amp; Sizing.
+                  </p>
+                </div>
                 <Link
                   to="/dashboard/commerce"
-                  className="rounded-lg bg-[#155EEF] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1149C7]"
+                  className="text-[12px] font-semibold text-[#155EEF] hover:underline"
                 >
-                  Go to Commerce &amp; Sizing
+                  Manage in Commerce &amp; Sizing →
                 </Link>
               </div>
-            ) : (
-              <div className="space-y-3">
-                <div>
-                  <label className="text-xs text-muted uppercase tracking-wide">Select Existing Size Chart</label>
-                  <select
-                    value={selectedChartId}
-                    onChange={(e) => {
-                      const cid = e.target.value;
-                      setSelectedChartId(cid);
-                      const found = savedCharts.find((sc) => sc.id === cid);
-                      if (found) {
-                        setRichChart(found.chart);
-                        setSelectedSizes(found.chart.rows.map((r) => r.size).filter(Boolean));
-                      } else {
-                        setSelectedSizes([]);
-                      }
-                    }}
-                    className="input-base mt-1"
-                  >
-                    <option value="">No size chart selected</option>
-                    {savedCharts.map((sc) => (
-                      <option key={sc.id} value={sc.id}>
-                        {sc.name} ({sc.chart.rows.map((r) => r.size).join(", ")})
-                      </option>
-                    ))}
-                  </select>
-                </div>
 
-                {selectedChartId && (
-                  <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 space-y-2.5">
-                    <div className="text-[12px] font-semibold text-[#09090B]">
-                      Select Available Sizes for this Product
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {richChart.rows.map((r) => {
-                        const active = selectedSizes.includes(r.size);
-                        return (
-                          <button
-                            key={r.id}
-                            type="button"
-                            onClick={() =>
-                              setSelectedSizes((prev) =>
-                                prev.includes(r.size) ? prev.filter((s) => s !== r.size) : [...prev, r.size],
-                              )
-                            }
-                            className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold border transition-colors ${
-                              active
-                                ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
-                                : "border-[#E4E4E7] bg-white text-[#71717A]"
-                            }`}
-                          >
-                            {r.size}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <Toggle
-                      label="Enable Smart Size & Size Guard"
-                      checked={enableSizeGuard}
-                      onChange={setEnableSizeGuard}
-                    />
+              {savedCharts.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-4 text-[12.5px] text-[#52525B] flex flex-wrap items-center justify-between gap-2">
+                  <span>No saved size charts yet. Create one in Commerce &amp; Sizing.</span>
+                  <Link
+                    to="/dashboard/commerce"
+                    className="rounded-lg bg-[#155EEF] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#1149C7]"
+                  >
+                    Go to Commerce &amp; Sizing
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-xs text-muted uppercase tracking-wide">Select Existing Size Chart</label>
+                    <select
+                      value={selectedChartId}
+                      onChange={(e) => {
+                        const cid = e.target.value;
+                        setSelectedChartId(cid);
+                        const found = savedCharts.find((sc) => sc.id === cid);
+                        if (found) {
+                          setRichChart(found.chart);
+                          setSelectedSizes(found.chart.rows.map((r) => r.size).filter(Boolean));
+                        } else {
+                          setSelectedSizes([]);
+                        }
+                      }}
+                      className="input-base mt-1"
+                    >
+                      <option value="">No size chart selected</option>
+                      {savedCharts.map((sc) => (
+                        <option key={sc.id} value={sc.id}>
+                          {sc.name} ({sc.chart.rows.map((r) => r.size).join(", ")})
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                )}
+
+                  {selectedChartId && (
+                    <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 space-y-2.5">
+                      <div className="text-[12px] font-semibold text-[#09090B]">
+                        Select Available Sizes for this Product
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {richChart.rows.map((r) => {
+                          const active = selectedSizes.includes(r.size);
+                          return (
+                            <button
+                              key={r.id}
+                              type="button"
+                              onClick={() =>
+                                setSelectedSizes((prev) =>
+                                  prev.includes(r.size) ? prev.filter((s) => s !== r.size) : [...prev, r.size],
+                                )
+                              }
+                              className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold border transition-colors ${
+                                active
+                                  ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                                  : "border-[#E4E4E7] bg-white text-[#71717A]"
+                              }`}
+                            >
+                              {r.size}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <Toggle
+                        label="Enable Smart Size & Size Guard"
+                        checked={enableSizeGuard}
+                        onChange={setEnableSizeGuard}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={upload}
+              disabled={(!file && !validateSafeProductUrl(imageUrlInput)) || busy || !!createdId}
+              className="btn-primary w-full"
+            >
+              {busy ? step || "Working..." : createdId ? "Product Saved" : "Save Product"}
+            </button>
+
+            {(busy || createdId || logs.length > 0) && (
+              <div className="mt-4 grid grid-cols-1 gap-3">
+                <UploadTimeline steps={timeline} />
+                <UploadDiagnostics items={logs} />
               </div>
             )}
           </div>
-
-          <button
-            onClick={upload}
-            disabled={(!file && !validateSafeProductUrl(imageUrlInput)) || busy || !!createdId}
-            className="btn-primary w-full"
-          >
-            {busy ? step || "Working..." : createdId ? "Product Saved" : "Save Product"}
-          </button>
-
-          {(busy || createdId || logs.length > 0) && (
-            <div className="mt-4 grid grid-cols-1 gap-3">
-              <UploadTimeline steps={timeline} />
-              <UploadDiagnostics items={logs} />
-            </div>
-          )}
         </div>
       </div>
 
       {createdId && (
-        <div className="max-w-3xl mx-auto mt-6 bg-card rounded-2xl p-6 glow-card">
+        <div className="w-full mt-6 rounded-2xl border border-[#E4E4E7] bg-white p-6">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <h4 className="text-ink">Product Created &amp; Ready</h4>
