@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,6 +65,19 @@ function AnalyticsPage() {
   const tryonRate = totalViews ? Math.round((totalTryons / totalViews) * 100) : 0;
   const likeRate = totalTryons ? Math.round((totalLikes / totalTryons) * 100) : 0;
 
+  const commerceSignals = useMemo(() => {
+    const count = (t: string) => events.filter((e) => e.event_type === t).length;
+    return {
+      smartSize: count("smart_size_used"),
+      sizeGuardWarnings: count("size_guard_warning"),
+      mixMatchClicks: count("mix_match_click"),
+      upsellClicks: count("upsell_click"),
+      productLinkClicks: count("product_link_click"),
+      shareCards: count("share_card_created"),
+      reviews: count("review_submitted"),
+    };
+  }, [events]);
+
   const byDay = Array.from({ length: range.days }, (_, i) => {
     const d = new Date(Date.now() - (range.days - 1 - i) * 86400000);
     const key = d.toISOString().slice(0, 10);
@@ -123,13 +136,24 @@ function AnalyticsPage() {
           <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: "#1A1A1A" }}>Performance</h1>
           <p className="text-[13px] mt-1" style={{ color: "#6B7280" }}>Shopper behaviour, try-on funnel, and product winners.</p>
         </div>
-        <div className="inline-flex rounded-md overflow-hidden" style={{ background: "#fff", border: "1px solid #E1E3E5" }}>
-          {RANGES.map((r) => (
-            <button key={r.key} onClick={() => setRange(r)} className="text-[12px] px-3 py-1.5 font-semibold transition"
-              style={{ background: range.key === r.key ? "#1A1A1A" : "transparent", color: range.key === r.key ? "#fff" : "#4A4A4A" }}>
-              {r.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/dashboard/behaviour" className="px-3 py-1.5 rounded-lg text-[12px] font-medium border border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]">
+            Session Logs
+          </Link>
+          <Link to="/dashboard/intelligence" className="px-3 py-1.5 rounded-lg text-[12px] font-medium border border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]">
+            Product Intelligence
+          </Link>
+          <Link to="/dashboard/health" className="px-3 py-1.5 rounded-lg text-[12px] font-medium border border-[#E4E4E7] bg-white text-[#09090B] hover:bg-[#FAFAFA]">
+            Store Health
+          </Link>
+          <div className="inline-flex rounded-md overflow-hidden" style={{ background: "#fff", border: "1px solid #E1E3E5" }}>
+            {RANGES.map((r) => (
+              <button key={r.key} onClick={() => setRange(r)} className="text-[12px] px-3 py-1.5 font-semibold transition"
+                style={{ background: range.key === r.key ? "#1A1A1A" : "transparent", color: range.key === r.key ? "#fff" : "#4A4A4A" }}>
+                {r.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -144,6 +168,23 @@ function AnalyticsPage() {
         <Kpi label="Alt-picks" value={altPicks} hint="Recommended product chosen" icon={ShoppingBag} />
       </div>
 
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-4">
+        {[
+          ["Smart Size Used", commerceSignals.smartSize],
+          ["Size Guard Alerts", commerceSignals.sizeGuardWarnings],
+          ["Mix & Match Clicks", commerceSignals.mixMatchClicks],
+          ["Upsell Clicks", commerceSignals.upsellClicks],
+          ["Product Link Clicks", commerceSignals.productLinkClicks],
+          ["Share Cards", commerceSignals.shareCards],
+          ["Reviews Submitted", commerceSignals.reviews],
+        ].map(([lbl, val]) => (
+          <div key={String(lbl)} className="rounded-xl border border-[#E4E4E7] bg-white p-3">
+            <div className="text-[11px] text-[#71717A]">{lbl}</div>
+            <div className="text-[20px] font-bold text-[#09090B] mt-0.5">{val}</div>
+          </div>
+        ))}
+      </div>
 
       <Card title="Engagement trend" subtitle={`Views, try-ons, likes & shares over the last ${range.label}`} className="mt-4">
         <div className="h-72">

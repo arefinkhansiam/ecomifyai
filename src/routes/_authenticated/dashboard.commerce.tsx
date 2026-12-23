@@ -1,40 +1,64 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
-import type { ProductSizeChart, SizeChartRow, SizingSystem } from "@/lib/commerce/smart-size";
+import {
+  toSmartSizeChart,
+  validateSizeChart,
+  type RichSizeChart,
+} from "@/lib/commerce/clothing-sizing";
+import {
+  evaluateSizeGuard,
+  recommendSmartSize,
+  type FitPreference,
+} from "@/lib/commerce/smart-size";
 import { validateSafeProductUrl, type UpsellMode } from "@/lib/commerce/upsell";
+import { SizeChartBuilder, createEmptyRichChart } from "@/components/dashboard/SizeChartBuilder";
 import { PageHeader, SectionCard } from "@/components/dashboard/SaasPrimitives";
-import { Plus, Save, Trash2 } from "lucide-react";
+import {
+  Ruler,
+  Sparkles,
+  Palette,
+  Save,
+  Search,
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/commerce")({
   component: CommerceConfigPage,
 });
 
-const DEFAULT_ROWS: SizeChartRow[] = [
-  { size: "S", chestCm: [88, 94], waistCm: [72, 78], hipsCm: [88, 94] },
-  { size: "M", chestCm: [95, 101], waistCm: [79, 85], hipsCm: [95, 101] },
-  { size: "L", chestCm: [102, 108], waistCm: [86, 92], hipsCm: [102, 108] },
-  { size: "XL", chestCm: [109, 116], waistCm: [93, 100], hipsCm: [109, 116] },
-];
+type TabId = "size_studio" | "upsells" | "widget";
 
 function CommerceConfigPage() {
   const { user } = useAuth();
   const [products, setProducts] = useState<any[]>([]);
   const [selectedId, setSelectedId] = useState("");
+  const [activeTab, setActiveTab] = useState<TabId>("size_studio");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [onlyIncomplete, setOnlyIncomplete] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [destinationUrl, setDestinationUrl] = useState("");
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
+  const [smartSizeEnabled, setSmartSizeEnabled] = useState(true);
   const [sizeGuardEnabled, setSizeGuardEnabled] = useState(true);
-  const [sizingSystem, setSizingSystem] = useState<SizingSystem>("XS-XXL");
-  const [rows, setRows] = useState<SizeChartRow[]>(DEFAULT_ROWS);
+  const [richChart, setRichChart] = useState<RichSizeChart>(() => createEmptyRichChart("tshirt"));
   const [upsellMode, setUpsellMode] = useState<UpsellMode>("hybrid");
   const [upsellHeading, setUpsellHeading] = useState("Complete Your Look");
   const [manualUpsellIds, setManualUpsellIds] = useState<string[]>([]);
+
+  // Live Smart Size & Size Guard customer preview state
+  const [testHeight, setTestHeight] = useState("175");
+  const [testChest, setTestChest] = useState("98");
+  const [testWaist, setTestWaist] = useState("82");
+  const [testFit, setTestFit] = useState<FitPreference>("regular");
+  const [testSelectedSize, setTestSelectedSize] = useState("S");
 
   const load = async () => {
     if (!user) return;
@@ -53,7 +77,22 @@ function CommerceConfigPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const selected = useMemo(() => products.find((p) => p.id === selectedId) ?? null, [products, selectedId]);
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      if (q && !p.product_name.toLowerCase().includes(q)) return false;
+      if (onlyIncomplete) {
+        const rc = p.ar_customization?.commerce?.richSizeChart as RichSizeChart | undefined;
+        if (rc && validateSizeChart(rc).status === "ready") return false;
+      }
+      return true;
+    });
+  }, [products, searchQuery, onlyIncomplete]);
+
+  const selected = useMemo(
+    () => products.find((p) => p.id === selectedId) ?? null,
+    [products, selectedId],
+  );
 
   useEffect(() => {
     if (!selected) return;
@@ -61,9 +100,13 @@ function CommerceConfigPage() {
     setDestinationUrl(c.destinationUrl || "");
     setPrice(c.price || "");
     setDescription(c.description || "");
+    setSmartSizeEnabled(c.smartSizeEnabled !== false);
     setSizeGuardEnabled(c.sizeGuardEnabled !== false);
-    setSizingSystem(c.sizeChart?.system || "XS-XXL");
-    setRows(Array.isArray(c.sizeChart?.rows) && c.sizeChart.rows.length > 0 ? c.sizeChart.rows : DEFAULT_ROWS);
+    if (c.richSizeChart) {
+      setRichChart(c.richSizeChart as RichSizeChart);
+    } else {
+      setRichChart(createEmptyRichChart("tshirt"));
+    }
     setUpsellMode(c.upsell?.mode || "hybrid");
     setUpsellHeading(c.upsell?.heading || "Complete Your Look");
     setManualUpsellIds(Array.isArray(c.upsell?.manualProductIds) ? c.upsell.manualProductIds : []);
@@ -72,24 +115,32 @@ function CommerceConfigPage() {
   const handleSave = async () => {
     if (!selected || !user) return;
     if (destinationUrl.trim() && !validateSafeProductUrl(destinationUrl)) {
-      toast.error("Enter a valid https:// or http:// product URL (unsafe schemes like javascript: are blocked).");
+      toast.error("Enter a valid https:// or http:// product URL.");
+      return;
+    }
+    const validation = validateSizeChart(richChart);
+    if (validation.errors.length > 0) {
+      toast.error(validation.errors[0]);
       return;
     }
     setSaving(true);
     try {
       const prevCust = selected.ar_customization || {};
-      const sizeChart: ProductSizeChart = { system: sizingSystem, unit: "cm", rows };
+      const smartChart = toSmartSizeChart(richChart);
       const { error } = await supabase
         .from("ar_products")
         .update({
           ar_customization: {
             ...prevCust,
             commerce: {
+              ...(prevCust.commerce || {}),
               destinationUrl: destinationUrl.trim() || null,
               price: price.trim() || null,
               description: description.trim() || null,
+              smartSizeEnabled,
               sizeGuardEnabled,
-              sizeChart,
+              richSizeChart: richChart,
+              sizeChart: smartChart,
               upsell: {
                 mode: upsellMode,
                 aiEnabled: upsellMode !== "merchant",
@@ -102,7 +153,7 @@ function CommerceConfigPage() {
         .eq("id", selected.id)
         .eq("user_id", user.id);
       if (error) throw error;
-      toast.success("Commerce, Smart Size & Upsell settings saved");
+      toast.success("Size chart, Smart Size & Commerce settings saved");
       await load();
     } catch (e: any) {
       toast.error(e?.message || "Failed to save commerce configuration");
@@ -111,272 +162,416 @@ function CommerceConfigPage() {
     }
   };
 
+  const smartPreviewChart = useMemo(() => toSmartSizeChart(richChart), [richChart]);
+  const testProfile = useMemo(
+    () => ({
+      heightCm: testHeight ? Number(testHeight) : undefined,
+      chestCm: testChest ? Number(testChest) : undefined,
+      waistCm: testWaist ? Number(testWaist) : undefined,
+      preferredFit: testFit,
+    }),
+    [testHeight, testChest, testWaist, testFit],
+  );
+  const testRec = useMemo(
+    () => recommendSmartSize(testProfile, smartPreviewChart),
+    [testProfile, smartPreviewChart],
+  );
+  const testGuard = useMemo(
+    () => evaluateSizeGuard(testSelectedSize, testProfile, smartPreviewChart),
+    [testSelectedSize, testProfile, smartPreviewChart],
+  );
+
   const otherProducts = products.filter((p) => p.id !== selectedId);
 
   return (
     <DashboardShell title="Commerce & Sizing">
       <PageHeader
-        title="Product Links, Smart Size & Upselling"
-        description="Configure destination URLs, product-specific size charts, Size Guard, and same-vendor upsell recommendations."
+        title="Commerce & Sizing"
+        description="Manage product size charts, Smart Size & Size Guard rules, Mix & Match upsells, and storefront widget styling."
         actions={
           selected && (
             <button
               type="button"
-              disabled={saving}
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7]"
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7] disabled:opacity-50"
             >
-              <Save size={14} /> {saving ? "Saving…" : "Save Configuration"}
+              <Save size={14} /> {saving ? "Saving…" : "Save Changes"}
             </button>
           )
         }
       />
 
-      {selected && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-5 space-y-4">
-            <SectionCard title="Product & Destination URL">
-              <div className="space-y-3 text-[12.5px]">
-                <label className="block">
-                  <span className="font-medium text-[#09090B]">Select Product</span>
-                  <select
-                    value={selectedId}
-                    onChange={(e) => setSelectedId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2"
-                  >
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>{p.product_name}</option>
-                    ))}
-                  </select>
-                </label>
+      {/* Section Tabs */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-white p-1">
+          {(
+            [
+              ["size_studio", "Size Studio", Ruler],
+              ["upsells", "Mix & Match & Upsells", Sparkles],
+              ["widget", "Storefront Widget", Palette],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActiveTab(id)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition ${
+                activeTab === id
+                  ? "bg-[#EEF4FF] text-[#155EEF]"
+                  : "text-[#52525B] hover:text-[#09090B]"
+              }`}
+            >
+              <Icon size={14} /> {label}
+            </button>
+          ))}
+        </div>
 
-                <label className="block">
-                  <span className="font-medium text-[#09090B]">Product Destination URL (Shopify or any HTTPS store)</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#71717A]" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter products..."
+              className="rounded-lg border border-[#E4E4E7] bg-white pl-8 pr-3 py-1.5 text-[12.5px] text-[#09090B]"
+            />
+          </div>
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12px] text-[#52525B] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyIncomplete}
+              onChange={(e) => setOnlyIncomplete(e.target.checked)}
+              className="accent-[#155EEF]"
+            />
+            Incomplete charts only
+          </label>
+          <select
+            value={selectedId}
+            onChange={(e) => setSelectedId(e.target.value)}
+            aria-label="Select product"
+            className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#09090B] max-w-[220px]"
+          >
+            {filteredProducts.length === 0 && <option value="">No matching products</option>}
+            {filteredProducts.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.product_name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {!selected ? (
+        <SectionCard>
+          <p className="text-[13px] text-[#71717A] m-0">
+            Select or create a clothing product in New Try-On to configure sizing and upsells.
+          </p>
+        </SectionCard>
+      ) : activeTab === "size_studio" ? (
+        <div className="space-y-5">
+          <SectionCard
+            title={`Size Studio — ${selected.product_name}`}
+            actions={
+              <div className="flex items-center gap-4 text-[12px]">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#09090B]">
                   <input
-                    type="url"
-                    placeholder="https://yourstore.com/products/classic-tee"
-                    value={destinationUrl}
-                    onChange={(e) => setDestinationUrl(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2"
+                    type="checkbox"
+                    checked={smartSizeEnabled}
+                    onChange={(e) => setSmartSizeEnabled(e.target.checked)}
+                    className="accent-[#155EEF]"
                   />
+                  Smart Size
                 </label>
-
-                <label className="block">
-                  <span className="font-medium text-[#09090B]">Display Price</span>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#09090B]">
                   <input
-                    placeholder="$49.00"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2"
+                    type="checkbox"
+                    checked={sizeGuardEnabled}
+                    onChange={(e) => setSizeGuardEnabled(e.target.checked)}
+                    className="accent-[#155EEF]"
                   />
-                </label>
-
-                <label className="block">
-                  <span className="font-medium text-[#09090B]">Short Description</span>
-                  <textarea
-                    rows={2}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2"
-                  />
+                  Size Guard
                 </label>
               </div>
-            </SectionCard>
+            }
+          >
+            <SizeChartBuilder value={richChart} onChange={setRichChart} showFitConfig />
+          </SectionCard>
 
-            <SectionCard title="Same-Vendor Upsell & Mix & Match">
-              <div className="space-y-3 text-[12.5px]">
-                <label className="block">
-                  <span className="font-medium text-[#09090B]">Recommendation Mode</span>
-                  <select
-                    value={upsellMode}
-                    onChange={(e) => setUpsellMode(e.target.value as UpsellMode)}
-                    className="mt-1 w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2"
-                  >
-                    <option value="hybrid">Hybrid (Merchant Priority + AI Mix & Match)</option>
-                    <option value="merchant">Merchant Selected Only</option>
-                    <option value="ai">AI Complementary Matching Only</option>
-                  </select>
-                </label>
-
-                <label className="block">
-                  <span className="font-medium text-[#09090B]">Section Heading</span>
-                  <input
-                    value={upsellHeading}
-                    onChange={(e) => setUpsellHeading(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2"
-                  />
-                </label>
-
+          {/* Customer Smart Size & Size Guard Live Preview */}
+          <SectionCard title="Customer Smart Size & Size Guard Preview">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#52525B] mb-1">
+                      Height (cm)
+                    </label>
+                    <input
+                      type="number"
+                      value={testHeight}
+                      onChange={(e) => setTestHeight(e.target.value)}
+                      className="w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 text-[12.5px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#52525B] mb-1">
+                      Chest (cm)
+                    </label>
+                    <input
+                      type="number"
+                      value={testChest}
+                      onChange={(e) => setTestChest(e.target.value)}
+                      className="w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 text-[12.5px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#52525B] mb-1">
+                      Waist (cm)
+                    </label>
+                    <input
+                      type="number"
+                      value={testWaist}
+                      onChange={(e) => setTestWaist(e.target.value)}
+                      className="w-full rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 text-[12.5px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#52525B] mb-1">
+                      Preferred Fit
+                    </label>
+                    <select
+                      value={testFit}
+                      onChange={(e) => setTestFit(e.target.value as FitPreference)}
+                      className="w-full rounded-lg border border-[#E4E4E7] bg-white px-2 py-1.5 text-[12.5px]"
+                    >
+                      <option value="slim">Slim</option>
+                      <option value="regular">Regular</option>
+                      <option value="oversized">Oversized</option>
+                    </select>
+                  </div>
+                </div>
                 <div>
-                  <span className="font-medium text-[#09090B] block mb-1.5">
-                    Curated Same-Store Products ({manualUpsellIds.length} selected)
-                  </span>
-                  <div className="max-h-40 overflow-y-auto rounded-lg border border-[#E4E4E7] divide-y divide-[#F4F4F5]">
+                  <label className="block text-[11px] font-medium text-[#52525B] mb-1">
+                    Test Size Guard with customer-selected size
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {richChart.rows
+                      .filter((r) => r.size.trim())
+                      .map((r) => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => setTestSelectedSize(r.size)}
+                          className={`rounded-md px-3 py-1 text-[12px] font-semibold border ${
+                            testSelectedSize === r.size
+                              ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                              : "border-[#E4E4E7] bg-white text-[#09090B]"
+                          }`}
+                        >
+                          {r.size}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 space-y-3">
+                {testRec ? (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-[11px] text-[#71717A]">Smart Size Recommendation</div>
+                        <div className="text-[20px] font-bold text-[#09090B]">
+                          Size {testRec.recommendedSize}
+                          {testRec.alternativeSize && (
+                            <span className="ml-2 text-[12px] font-normal text-[#71717A]">
+                              (Alt: {testRec.alternativeSize})
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <span className="rounded-md bg-[#EEF4FF] px-2.5 py-1 text-[11px] font-semibold text-[#155EEF] capitalize">
+                        {testRec.confidence} confidence
+                      </span>
+                    </div>
+                    <p className="text-[12px] text-[#52525B] m-0">{testRec.explanation}</p>
+                    <div
+                      className={`rounded-lg p-2.5 text-[12px] flex items-start gap-2 ${
+                        testGuard.status === "warning"
+                          ? "bg-amber-50 border border-amber-200 text-amber-900"
+                          : "bg-white border border-[#E4E4E7] text-[#09090B]"
+                      }`}
+                    >
+                      {testGuard.status === "warning" ? (
+                        <AlertTriangle size={14} className="text-amber-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                      )}
+                      <div>
+                        <div className="font-semibold">
+                          Size Guard ({testSelectedSize}): {testGuard.status.replace("_", " ")}
+                        </div>
+                        <div className="mt-0.5">{testGuard.warnings[0] || testGuard.explanation}</div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-[12.5px] text-[#71717A] m-0">
+                    Add measurements to your size chart above to preview live Smart Size and Size
+                    Guard recommendations.
+                  </p>
+                )}
+              </div>
+            </div>
+          </SectionCard>
+        </div>
+      ) : activeTab === "upsells" ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <SectionCard title="Product Destination & Details">
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11.5px] font-medium text-[#52525B] mb-1">
+                  Product Destination URL (HTTPS / Shopify / Custom Store)
+                </label>
+                <input
+                  value={destinationUrl}
+                  onChange={(e) => setDestinationUrl(e.target.value)}
+                  placeholder="https://yourstore.com/products/linen-overshirt"
+                  className="w-full rounded-lg border border-[#E4E4E7] px-3 py-2 text-[13px] text-[#09090B]"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11.5px] font-medium text-[#52525B] mb-1">
+                    Display Price (optional)
+                  </label>
+                  <input
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="$89.00"
+                    className="w-full rounded-lg border border-[#E4E4E7] px-3 py-2 text-[13px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-medium text-[#52525B] mb-1">
+                    Short Description (optional)
+                  </label>
+                  <input
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Relaxed linen overshirt"
+                    className="w-full rounded-lg border border-[#E4E4E7] px-3 py-2 text-[13px]"
+                  />
+                </div>
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Same-Vendor Mix & Match & Upselling">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-[11.5px] font-medium text-[#52525B] mb-1">
+                  Recommendation Mode (Same-Store Only)
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      ["merchant", "Merchant Selected"],
+                      ["ai", "AI Auto"],
+                      ["hybrid", "Hybrid"],
+                    ] as const
+                  ).map(([m, lbl]) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setUpsellMode(m)}
+                      className={`rounded-lg border px-2.5 py-2 text-[12px] font-medium ${
+                        upsellMode === m
+                          ? "border-[#155EEF] bg-[#EEF4FF] text-[#155EEF]"
+                          : "border-[#E4E4E7] bg-white text-[#52525B]"
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11.5px] font-medium text-[#52525B] mb-1">
+                  Section Heading
+                </label>
+                <input
+                  value={upsellHeading}
+                  onChange={(e) => setUpsellHeading(e.target.value)}
+                  className="w-full rounded-lg border border-[#E4E4E7] px-3 py-2 text-[13px]"
+                />
+              </div>
+
+              {upsellMode !== "ai" && (
+                <div>
+                  <label className="block text-[11.5px] font-medium text-[#52525B] mb-1.5">
+                    Select complementary items from your catalog
+                  </label>
+                  <div className="max-h-44 overflow-y-auto rounded-lg border border-[#E4E4E7] divide-y divide-[#E4E4E7]">
                     {otherProducts.length === 0 ? (
-                      <div className="p-3 text-[#71717A]">Add more products to configure upsells.</div>
+                      <div className="p-3 text-[12px] text-[#71717A]">
+                        Upload more products to pair items.
+                      </div>
                     ) : (
                       otherProducts.map((op) => {
                         const checked = manualUpsellIds.includes(op.id);
                         return (
-                          <label key={op.id} className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-[#FAFAFA]">
+                          <label
+                            key={op.id}
+                            className="flex items-center justify-between px-3 py-2 text-[12.5px] cursor-pointer hover:bg-[#FAFAFA]"
+                          >
+                            <span className="text-[#09090B] truncate">{op.product_name}</span>
                             <input
                               type="checkbox"
                               checked={checked}
-                              onChange={(e) =>
+                              onChange={(e) => {
                                 setManualUpsellIds((prev) =>
-                                  e.target.checked ? [...prev, op.id] : prev.filter((x) => x !== op.id),
-                                )
-                              }
+                                  e.target.checked
+                                    ? [...prev, op.id]
+                                    : prev.filter((id) => id !== op.id),
+                                );
+                              }}
+                              className="accent-[#155EEF]"
                             />
-                            <span className="truncate">{op.product_name}</span>
                           </label>
                         );
                       })
                     )}
                   </div>
                 </div>
-              </div>
-            </SectionCard>
-          </div>
-
-          <div className="lg:col-span-7">
-            <SectionCard
-              title="Smart Size Chart & Size Guard"
-              actions={
-                <label className="inline-flex items-center gap-2 text-[12px] text-[#09090B] cursor-pointer">
-                  <input type="checkbox" checked={sizeGuardEnabled} onChange={(e) => setSizeGuardEnabled(e.target.checked)} />
-                  Enable Size Guard
-                </label>
-              }
-            >
-              <div className="space-y-3 text-[12px]">
-                <div className="flex items-center justify-between gap-3">
-                  <select
-                    value={sizingSystem}
-                    onChange={(e) => setSizingSystem(e.target.value as SizingSystem)}
-                    className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5"
-                  >
-                    <option value="XS-XXL">XS–XXL</option>
-                    <option value="numeric">Numeric</option>
-                    <option value="EU">EU</option>
-                    <option value="US">US</option>
-                    <option value="UK">UK</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => setRows((r) => [...r, { size: "XXL", chestCm: [117, 124], waistCm: [101, 108] }])}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E7] px-2.5 py-1.5 font-medium"
-                  >
-                    <Plus size={12} /> Add Size Row
-                  </button>
-                </div>
-
-                <div className="overflow-x-auto rounded-lg border border-[#E4E4E7]">
-                  <table className="w-full text-left">
-                    <thead className="bg-[#FAFAFA] border-b border-[#E4E4E7] text-[#71717A]">
-                      <tr>
-                        <th className="px-3 py-2">Size</th>
-                        <th className="px-3 py-2">Chest Min–Max (cm)</th>
-                        <th className="px-3 py-2">Waist Min–Max (cm)</th>
-                        <th className="px-3 py-2" />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E4E4E7]">
-                      {rows.map((row, idx) => (
-                        <tr key={idx}>
-                          <td className="px-3 py-2">
-                            <input
-                              value={row.size}
-                              onChange={(e) =>
-                                setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, size: e.target.value } : r)))
-                              }
-                              className="w-16 rounded border border-[#E4E4E7] px-2 py-1"
-                            />
-                          </td>
-                          <td className="px-3 py-2">
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="number"
-                                value={row.chestCm?.[0] ?? ""}
-                                onChange={(e) =>
-                                  setRows((prev) =>
-                                    prev.map((r, i) =>
-                                      i === idx
-                                        ? { ...r, chestCm: [Number(e.target.value) || 0, r.chestCm?.[1] ?? 0] }
-                                        : r,
-                                    ),
-                                  )
-                                }
-                                className="w-16 rounded border border-[#E4E4E7] px-2 py-1"
-                              />
-                              <span>–</span>
-                              <input
-                                type="number"
-                                value={row.chestCm?.[1] ?? ""}
-                                onChange={(e) =>
-                                  setRows((prev) =>
-                                    prev.map((r, i) =>
-                                      i === idx
-                                        ? { ...r, chestCm: [r.chestCm?.[0] ?? 0, Number(e.target.value) || 0] }
-                                        : r,
-                                    ),
-                                  )
-                                }
-                                className="w-16 rounded border border-[#E4E4E7] px-2 py-1"
-                              />
-                            </div>
-                          </td>
-                          <td className="px-3 py-2">
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="number"
-                                value={row.waistCm?.[0] ?? ""}
-                                onChange={(e) =>
-                                  setRows((prev) =>
-                                    prev.map((r, i) =>
-                                      i === idx
-                                        ? { ...r, waistCm: [Number(e.target.value) || 0, r.waistCm?.[1] ?? 0] }
-                                        : r,
-                                    ),
-                                  )
-                                }
-                                className="w-16 rounded border border-[#E4E4E7] px-2 py-1"
-                              />
-                              <span>–</span>
-                              <input
-                                type="number"
-                                value={row.waistCm?.[1] ?? ""}
-                                onChange={(e) =>
-                                  setRows((prev) =>
-                                    prev.map((r, i) =>
-                                      i === idx
-                                        ? { ...r, waistCm: [r.waistCm?.[0] ?? 0, Number(e.target.value) || 0] }
-                                        : r,
-                                    ),
-                                  )
-                                }
-                                className="w-16 rounded border border-[#E4E4E7] px-2 py-1"
-                              />
-                            </div>
-                          </td>
-                          <td className="px-3 py-2 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setRows((prev) => prev.filter((_, i) => i !== idx))}
-                              className="text-red-600 p-1 hover:bg-red-50 rounded"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </SectionCard>
-          </div>
+              )}
+            </div>
+          </SectionCard>
         </div>
+      ) : (
+        <SectionCard title="Storefront Experience Builder">
+          <p className="text-[13px] text-[#52525B] max-w-xl">
+            Customize how your Try-On button, popup/panel layout, brand colors, and customer upload
+            instructions appear across your storefront widget.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              to="/dashboard/builder"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#155EEF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1149C7]"
+            >
+              Open Visual Experience Builder <ExternalLink size={14} />
+            </Link>
+            <Link
+              to="/dashboard/embed"
+              search={{ product: selected.id }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-4 py-2 text-[13px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+            >
+              Get Embed Code &amp; QR
+            </Link>
+          </div>
+        </SectionCard>
       )}
     </DashboardShell>
   );

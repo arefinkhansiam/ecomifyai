@@ -366,3 +366,47 @@ describe("Smart Size, Size Guard & Same-Vendor Upsell Helpers", () => {
     expect(eyewearScore).toBeGreaterThan(sameCategoryScore);
   });
 });
+
+import {
+  convertMeasurement,
+  detectClothingTypeFromFilename,
+  toSmartSizeChart,
+  validateSizeChart,
+} from "@/lib/commerce/clothing-sizing";
+import { createEmptyRichChart } from "@/components/dashboard/SizeChartBuilder";
+
+describe("Category-Based Clothing Sizing & Validation", () => {
+  it("converts cm and inches accurately", () => {
+    expect(convertMeasurement(10, "in", "cm")).toBe(25.4);
+    expect(convertMeasurement(25.4, "cm", "in")).toBe(10);
+  });
+
+  it("detects clothing product types from filenames without overwriting low-confidence names", () => {
+    expect(detectClothingTypeFromFilename("heavyweight-hoodie.png").productType).toBe("hoodie");
+    expect(detectClothingTypeFromFilename("slim-denim-jeans.jpg").productType).toBe("jeans");
+    expect(detectClothingTypeFromFilename("IMG_1234.jpg").confidence).toBe("low");
+  });
+
+  it("validates duplicate sizes, incomplete charts, and garment-to-body ease conversion", () => {
+    const chart = createEmptyRichChart("tshirt");
+    expect(validateSizeChart(chart).status).toBe("incomplete");
+
+    chart.isDraft = false;
+    chart.rows = [
+      {
+        id: "r1",
+        size: "M",
+        available: true,
+        values: { chest: 104, shoulder: 45, bodyLength: 70, sleeveLength: 21 },
+      },
+    ];
+    expect(validateSizeChart(chart).status).toBe("ready");
+
+    const smart = toSmartSizeChart(chart);
+    // Garment chest 104cm with regular fit (6cm ease) -> ~98cm body chest midpoint
+    expect(smart.rows[0].chestCm?.[0]).toBeLessThan(100);
+
+    chart.rows.push({ id: "r2", size: "M", available: true, values: { chest: 104 } });
+    expect(validateSizeChart(chart).status).toBe("needs_attention");
+  });
+});

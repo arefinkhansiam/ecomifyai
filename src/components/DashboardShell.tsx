@@ -56,11 +56,9 @@ const NAV_CORE = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/products", label: "Products", icon: Box },
   { to: "/dashboard/upload", label: "New Try-On", icon: Upload },
-  { to: "/dashboard/studio", label: "Try-On Studio", icon: Wand2 },
 ] as const;
 
 const NAV_STOREFRONT = [
-  { to: "/dashboard/builder", label: "Experience Builder", icon: Palette },
   { to: "/dashboard/commerce", label: "Commerce & Sizing", icon: Ruler },
   { to: "/dashboard/embed", label: "Embed & Share", icon: LinkIcon },
   { to: "/dashboard/shopify", label: "Store Integration", icon: ShoppingBag },
@@ -69,18 +67,6 @@ const NAV_STOREFRONT = [
 const NAV_INSIGHTS = [
   { to: "/dashboard/analytics", label: "Analytics", icon: BarChart2 },
   { to: "/dashboard/reviews", label: "Reviews", icon: Star },
-] as const;
-
-const NAV_MORE_TOOLS = [
-  { to: "/dashboard/playground", label: "Try-On Playground", icon: PlayCircle },
-  { to: "/dashboard/assets", label: "Asset Studio", icon: Sparkles },
-  { to: "/dashboard/model-lab", label: "AI Model Lab", icon: Wand2 },
-  { to: "/dashboard/intelligence", label: "Product Intelligence", icon: LineChart },
-  { to: "/dashboard/behaviour", label: "Try-On Sessions", icon: Activity },
-  { to: "/dashboard/experiments", label: "Experiment Lab", icon: TestTube2 },
-  { to: "/dashboard/gallery", label: "Try-On Gallery", icon: Images },
-  { to: "/dashboard/health", label: "Store Health", icon: HeartPulse },
-  { to: "/dashboard/admin", label: "Operations", icon: ShieldCheck },
 ] as const;
 
 const NAV_ACCOUNT = [
@@ -118,10 +104,6 @@ export function DashboardShell({ title, children }: { title: string; children: R
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
   const [openMenu, setOpenMenu] = useState<null | "profile" | "help">(null);
-  const [navSearch, setNavSearch] = useState("");
-  const [moreOpen, setMoreOpen] = useState(() =>
-    NAV_MORE_TOOLS.some((item) => pathname.startsWith(item.to))
-  );
   const popRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -179,95 +161,49 @@ export function DashboardShell({ title, children }: { title: string; children: R
     heading: string,
     items: ReadonlyArray<{ to: string; label: string; icon: any; exact?: boolean }>,
     isCollapsed: boolean,
-  ) => {
-    const q = navSearch.trim().toLowerCase();
-    const visible = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
-    if (visible.length === 0) return null;
-    return (
-      <div className="mb-4">
-        {!isCollapsed && heading && (
-          <div className="px-2.5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#71717A]">
-            {heading}
-          </div>
-        )}
-        <div className="space-y-0.5">
-          {visible.map((n) => {
-            const active = isActive(n.to, n.exact);
-            const Icon = n.icon;
-            return (
-              <Link
-                key={n.to}
-                to={n.to}
-                title={isCollapsed ? n.label : undefined}
-                className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
-                  active
-                    ? "bg-[#EEF4FF] text-[#155EEF]"
-                    : "text-[#52525B] hover:bg-[#F4F4F5]/80 hover:text-[#09090B]"
-                } ${isCollapsed ? "justify-center px-0" : ""}`}
-              >
-                <Icon
-                  size={16}
-                  strokeWidth={active ? 2.1 : 1.75}
-                  className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
-                />
-                {!isCollapsed && <span className="truncate">{n.label}</span>}
-              </Link>
-            );
-          })}
+  ) => (
+    <div className="mb-4">
+      {!isCollapsed && heading && (
+        <div className="px-2.5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#71717A]">
+          {heading}
         </div>
-      </div>
-    );
-  };
-
-  const renderSidebarNav = (isCollapsed: boolean) => {
-    const q = navSearch.trim().toLowerCase();
-    const showMore = q ? true : moreOpen;
-    return (
-      <>
-        {!isCollapsed && (
-          <div className="mb-4 relative">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A1A1AA]" />
-            <input
-              type="text"
-              value={navSearch}
-              onChange={(e) => setNavSearch(e.target.value)}
-              placeholder="Find a page or tool..."
-              className="w-full rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] pl-8 pr-7 py-1.5 text-[12px] text-[#09090B] placeholder:text-[#A1A1AA] focus:border-[#155EEF] focus:bg-white focus:outline-none"
-            />
-            {navSearch && (
-              <button
-                type="button"
-                onClick={() => setNavSearch("")}
-                aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-[#09090B]"
-              >
-                <X size={12} />
-              </button>
-            )}
-          </div>
-        )}
-        {renderNavGroup("Core", NAV_CORE, isCollapsed)}
-        {renderNavGroup("Storefront", NAV_STOREFRONT, isCollapsed)}
-        {renderNavGroup("Insights", NAV_INSIGHTS, isCollapsed)}
-        {!isCollapsed ? (
-          <div className="mb-4">
-            <button
-              type="button"
-              onClick={() => setMoreOpen((v) => !v)}
-              className="w-full flex items-center justify-between px-2.5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#71717A] hover:text-[#09090B]"
+      )}
+      <div className="space-y-0.5">
+        {items.map((n) => {
+          const active = isActive(n.to, n.exact);
+          const Icon = n.icon;
+          return (
+            <Link
+              key={n.to}
+              to={n.to}
+              title={isCollapsed ? n.label : undefined}
+              className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                active
+                  ? "bg-[#EEF4FF] text-[#155EEF]"
+                  : "text-[#52525B] hover:bg-[#F4F4F5]/80 hover:text-[#09090B]"
+              } ${isCollapsed ? "justify-center px-0" : ""}`}
             >
-              <span>More Tools</span>
-              <ChevronDown size={13} className={`transition-transform ${showMore ? "rotate-180" : ""}`} />
-            </button>
-            {showMore && renderNavGroup("", NAV_MORE_TOOLS, false)}
-          </div>
-        ) : (
-          renderNavGroup("Tools", NAV_MORE_TOOLS, true)
-        )}
-        {renderNavGroup("Account", NAV_ACCOUNT, isCollapsed)}
-      </>
-    );
-  };
+              <Icon
+                size={16}
+                strokeWidth={active ? 2.1 : 1.75}
+                className={active ? "text-[#155EEF] shrink-0" : "text-[#71717A] group-hover:text-[#09090B] shrink-0"}
+              />
+              {!isCollapsed && <span className="truncate">{n.label}</span>}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderSidebarNav = (isCollapsed: boolean) => (
+    <>
+      {renderNavGroup("Core", NAV_CORE, isCollapsed)}
+      {renderNavGroup("Storefront", NAV_STOREFRONT, isCollapsed)}
+      {renderNavGroup("Insights", NAV_INSIGHTS, isCollapsed)}
+      {renderNavGroup("Account", NAV_ACCOUNT, isCollapsed)}
+    </>
+  );
 
   return (
     <div className="min-h-screen flex bg-[#FAFAFA] text-[#09090B]" style={dashboardTheme}>

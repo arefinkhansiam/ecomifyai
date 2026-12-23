@@ -10,6 +10,16 @@ import { createProcessingJob, registerAssetVersion, saveCalibration } from "@/li
 import type { ProcessedImagePipelineOutput } from "@/lib/ar/image-processor";
 import { suggestInitialCalibration } from "@/lib/ar/auto-pipeline";
 import { validateSafeProductUrl } from "@/lib/commerce/upsell";
+import {
+  CLOTHING_TYPE_SPECS,
+  detectClothingTypeFromFilename,
+  toSmartSizeChart,
+  validateSizeChart,
+  type ClothingProductType,
+  type RichSizeChart,
+} from "@/lib/commerce/clothing-sizing";
+import { SizeChartBuilder, createEmptyRichChart } from "@/components/dashboard/SizeChartBuilder";
+import { CustomerTryOnRuntime } from "@/components/ar/CustomerTryOnRuntime";
 import type { ArCategory, ArSubtype, ClothingAnchorsNorm } from "@/lib/ar/types";
 import { ArLivePreview } from "@/components/ArLivePreview";
 import { ColorControl } from "@/components/ColorControl";
@@ -155,7 +165,19 @@ function UploadPage() {
   const [previewCutoutMode, setPreviewCutoutMode] = useState<boolean>(true);
   const [destinationUrl, setDestinationUrl] = useState("");
   const [productPrice, setProductPrice] = useState("");
+  const [productBrand, setProductBrand] = useState("");
+  const [productDescription, setProductDescription] = useState("");
+  const [isDraftStatus, setIsDraftStatus] = useState(false);
   const [enableSizeGuard, setEnableSizeGuard] = useState(true);
+  const [richChart, setRichChart] = useState<RichSizeChart>(() => createEmptyRichChart("tshirt"));
+  const [aiTypeSuggestion, setAiTypeSuggestion] = useState<{
+    productType: ClothingProductType;
+    label: string;
+  } | null>(null);
+  const [workspaceTab, setWorkspaceTab] = useState<"create" | "test">("create");
+  const [existingProducts, setExistingProducts] = useState<any[]>([]);
+  const [testProductId, setTestProductId] = useState("");
+  const [testImageUrl, setTestImageUrl] = useState<string | null>(null);
   const [extraPreviews, setExtraPreviews] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState("");
@@ -228,7 +250,39 @@ function UploadPage() {
       const p = (data?.plan as any) ?? "free";
       setPlan(p);
     });
+    supabase
+      .from("ar_products")
+      .select("id, product_name, ar_mode, ar_subtype, original_image_url, processed_image_url, ar_customization")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        const list = data ?? [];
+        setExistingProducts(list);
+        if (list.length > 0 && !testProductId) setTestProductId(list[0].id);
+      });
   }, [user]);
+
+  const selectedTestProduct = existingProducts.find((p) => p.id === testProductId) ?? null;
+
+  useEffect(() => {
+    if (!selectedTestProduct) {
+      setTestImageUrl(null);
+      return;
+    }
+    const imgPath = selectedTestProduct.processed_image_url || selectedTestProduct.original_image_url;
+    if (!imgPath) {
+      setTestImageUrl(null);
+      return;
+    }
+    if (/^https?:\/\//i.test(imgPath)) {
+      setTestImageUrl(imgPath);
+    } else {
+      supabase.storage
+        .from("product-images")
+        .createSignedUrl(imgPath, 3600)
+        .then(({ data }) => setTestImageUrl(data?.signedUrl ?? null));
+    }
+  }, [selectedTestProduct]);
 
   const onFile = async (f: File | null) => {
     if (!f) return;
@@ -238,6 +292,15 @@ function UploadPage() {
     setFile(f);
     setPreview(URL.createObjectURL(f));
     if (!name) setName(f.name.replace(/\.[^.]+$/, ""));
+    const typeDetect = detectClothingTypeFromFilename(f.name);
+    if (typeDetect.confidence !== "low") {
+      setAiTypeSuggestion({
+        productType: typeDetect.productType,
+        label: typeDetect.suggestedLabel,
+      });
+    } else {
+      setAiTypeSuggestion(null);
+    }
 
     setAnalyzingImage(true);
     try {
@@ -318,6 +381,11 @@ function UploadPage() {
       toast.error("Enter a valid https:// or http:// destination product URL.");
       return;
     }
+    const sizeVal = validateSizeChart(richChart);
+    if (sizeVal.errors.length > 0) {
+      toast.error(sizeVal.errors[0]);
+      return;
+    }
     setBusy(true);
     setTimeline(initialTimeline());
     setLogs([]);
@@ -394,7 +462,11 @@ function UploadPage() {
         ar_mode: arMode,
         ar_category: arMode,
         ar_subtype: subtype ?? null,
-        status: hasTransparent2dReady || arMode === "furniture" || !path ? "ready" : "processing",
+        status: isDraftStatus
+          ? "draft"
+          : hasTransparent2dReady || arMode === "furniture" || !path
+            ? "ready"
+            : "processing",
         processing_step: hasTransparent2dReady || arMode === "furniture" ? "complete" : "image_uploaded",
         processing_progress: hasTransparent2dReady || arMode === "furniture" ? 100 : 25,
         file_size_bytes: file.size ?? 0,
@@ -433,7 +505,12 @@ function UploadPage() {
           commerce: {
             destinationUrl: validateSafeProductUrl(destinationUrl) || null,
             price: productPrice.trim() || null,
+            brand: productBrand.trim() || null,
+            description: productDescription.trim() || null,
             sizeGuardEnabled: enableSizeGuard,
+            smartSizeEnabled: true,
+            richSizeChart: richChart,
+            sizeChart: toSmartSizeChart(richChart),
           },
         },
       };
@@ -570,7 +647,92 @@ function UploadPage() {
   };
 
   return (
-    <DashboardShell title="New Try-On Product">
+    <DashboardShell title="New Try-On">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[22px] font-semibold text-[#09090B] m-0">New Try-On</h1>
+          <p className="text-[13px] text-[#71717A] mt-0.5 m-0">
+            Create a clothing product with category-based sizing, or test AI Photo &amp; 2D Live Camera Try-On.
+          </p>
+        </div>
+        <div className="inline-flex rounded-lg border border-[#E4E4E7] bg-white p-1">
+          <button
+            type="button"
+            onClick={() => setWorkspaceTab("create")}
+            className={`rounded-md px-3.5 py-1.5 text-[12.5px] font-medium transition ${
+              workspaceTab === "create"
+                ? "bg-[#EEF4FF] text-[#155EEF]"
+                : "text-[#52525B] hover:text-[#09090B]"
+            }`}
+          >
+            Create Clothing Product
+          </button>
+          <button
+            type="button"
+            onClick={() => setWorkspaceTab("test")}
+            className={`rounded-md px-3.5 py-1.5 text-[12.5px] font-medium transition ${
+              workspaceTab === "test"
+                ? "bg-[#EEF4FF] text-[#155EEF]"
+                : "text-[#52525B] hover:text-[#09090B]"
+            }`}
+          >
+            Test AI Photo &amp; 2D Camera
+          </button>
+        </div>
+      </div>
+
+      {workspaceTab === "test" ? (
+        <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden">
+          <div className="border-b border-[#E4E4E7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA]">
+            <div className="text-[13.5px] font-semibold text-[#09090B]">
+              AI Photo Try-On &amp; 2D Live Camera Tester
+            </div>
+            <select
+              value={testProductId}
+              onChange={(e) => setTestProductId(e.target.value)}
+              className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-[12.5px] text-[#09090B]"
+            >
+              {existingProducts.length === 0 && <option value="">No products yet</option>}
+              {existingProducts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.product_name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="min-h-[540px]">
+            {selectedTestProduct && testImageUrl ? (
+              <CustomerTryOnRuntime
+                productId={selectedTestProduct.id}
+                productName={selectedTestProduct.product_name}
+                arMode={selectedTestProduct.ar_customization?.ar_meta?.category || selectedTestProduct.ar_mode}
+                arSubtype={selectedTestProduct.ar_subtype}
+                imageUrl={testImageUrl}
+                overlayUrl={testImageUrl}
+                liveEnabled={selectedTestProduct.ar_customization?.ar_meta?.live_enabled !== false}
+                aiEnabled={selectedTestProduct.ar_customization?.ar_meta?.ai_enabled !== false}
+                calibration={null}
+              />
+            ) : (
+              <div className="h-[420px] flex flex-col items-center justify-center p-6 text-center bg-[#FAFAFA]">
+                <p className="text-[13px] text-[#52525B] m-0">
+                  {selectedTestProduct
+                    ? `No image uploaded for "${selectedTestProduct.product_name}" yet.`
+                    : "Create your first clothing product to test AI Photo & 2D Live Camera Try-On."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setWorkspaceTab("create")}
+                  className="mt-3 rounded-lg bg-[#155EEF] px-4 py-2 text-[12.5px] font-semibold text-white"
+                >
+                  Create Clothing Product
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+      <>
       <div className="mb-6 rounded-xl p-4 text-white bg-[#155EEF]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: "rgba(255,255,255,0.15)" }}><Sparkles size={18} /></div>
@@ -867,23 +1029,68 @@ function UploadPage() {
 
 
           <div className="mt-6 space-y-4">
-            <div>
-              <label className="text-xs text-muted uppercase tracking-wide">Product name</label>
-              <input className="input-base mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Modern Lounge Chair" />
-            </div>
+            {aiTypeSuggestion && (
+              <div className="rounded-xl border border-[#DBEAFE] bg-[#EEF4FF] p-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <div>
+                  <strong className="text-[#09090B]">AI Product Recognition:</strong>{" "}
+                  <span className="text-[#52525B]">Detected {aiTypeSuggestion.label}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRichChart((prev) => ({ ...prev, productType: aiTypeSuggestion.productType }));
+                    toast.success(`Confirmed clothing type: ${aiTypeSuggestion.label}`);
+                  }}
+                  className="rounded-lg bg-[#155EEF] px-3 py-1 text-[11.5px] font-semibold text-white hover:bg-[#1149C7]"
+                >
+                  Confirm {CLOTHING_TYPE_SPECS[aiTypeSuggestion.productType].label.split("/")[0].trim()}
+                </button>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-muted uppercase tracking-wide">Product name</label>
+                <input className="input-base mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tailored Linen Overshirt" />
+              </div>
+              <div>
+                <label className="text-xs text-muted uppercase tracking-wide">Brand (optional)</label>
+                <input className="input-base mt-1" value={productBrand} onChange={(e) => setProductBrand(e.target.value)} placeholder="Easibie Studio" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs text-muted uppercase tracking-wide">Description (optional)</label>
+              <textarea
+                rows={2}
+                value={productDescription}
+                onChange={(e) => setProductDescription(e.target.value)}
+                placeholder="Breathable organic linen overshirt with relaxed shoulders."
+                className="input-base mt-1"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="text-xs text-muted uppercase tracking-wide">Price (optional)</label>
                 <input className="input-base mt-1" value={productPrice} onChange={(e) => setProductPrice(e.target.value)} placeholder="$89.00" />
               </div>
-              <div>
-                <label className="text-xs text-muted uppercase tracking-wide">Product URL (optional)</label>
+              <div className="sm:col-span-2">
+                <label className="text-xs text-muted uppercase tracking-wide">Product Destination URL (optional)</label>
                 <input className="input-base mt-1" value={destinationUrl} onChange={(e) => setDestinationUrl(e.target.value)} placeholder="https://yourstore.com/products/..." />
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2">
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 space-y-2">
               <Toggle label="Enable Smart Size & Size Guard" checked={enableSizeGuard} onChange={setEnableSizeGuard} hint="Let shoppers check fit and get size warnings during try-on." />
+              <Toggle label="Save as Draft (hide from storefront)" checked={isDraftStatus} onChange={setIsDraftStatus} hint="Keep product private until sizing and images are finalized." />
             </div>
+          </div>
+
+          {/* Category-Based Size Chart Builder */}
+          <div className="mt-6 pt-6 border-t border-[#E4E4E7]">
+            <h4 className="text-ink mb-3">Size Chart &amp; Fit Configuration</h4>
+            <SizeChartBuilder value={richChart} onChange={setRichChart} showFitConfig />
           </div>
 
           {/* Available colors removed — variants live on the product page */}
@@ -1092,6 +1299,8 @@ function UploadPage() {
 
           <button onClick={() => navigate({ to: "/dashboard/upload", reloadDocument: true })} className="btn-ghost mt-5">+ Create another product</button>
         </div>
+      )}
+      </>
       )}
     </DashboardShell>
   );
