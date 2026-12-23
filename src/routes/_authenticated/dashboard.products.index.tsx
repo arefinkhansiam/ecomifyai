@@ -23,10 +23,12 @@ import {
   LayoutGrid,
   List,
   Sliders,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageHeader, StatusBadge, EmptyState } from "@/components/dashboard/SaasPrimitives";
+import { PageHeader, MetricCard, StatusBadge, EmptyState } from "@/components/dashboard/SaasPrimitives";
 import { computeProductReadiness } from "@/lib/ar/readiness";
 
 type Product = {
@@ -113,6 +115,16 @@ function ProductsPage() {
     return list;
   }, [items, query, categoryFilter, statusFilter, sortBy]);
 
+  const liveCount = useMemo(() => items.filter((p) => p.is_public).length, [items]);
+  const totalViews = useMemo(
+    () => items.reduce((sum, p) => sum + (p.view_count ?? p.views_count ?? 0), 0),
+    [items],
+  );
+  const readyCount = useMemo(
+    () => items.filter((p) => computeProductReadiness(p).status === "ready").length,
+    [items],
+  );
+
   return (
     <DashboardShell title="Products">
       <PageHeader
@@ -127,6 +139,15 @@ function ProductsPage() {
           </Link>
         }
       />
+
+      {items.length > 0 && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <MetricCard label="Total products" value={items.length} sublabel="In catalog" icon={<Box size={15} />} />
+          <MetricCard label="Live on storefront" value={liveCount} sublabel="Visible to shoppers" icon={<Globe size={15} />} />
+          <MetricCard label="Fully ready" value={readyCount} sublabel="100% configured" icon={<Check size={15} />} />
+          <MetricCard label="Total views" value={totalViews.toLocaleString()} sublabel="Product impressions" icon={<Eye size={15} />} />
+        </div>
+      )}
 
       {/* Filter Toolbar */}
       {items.length > 0 && (
@@ -328,89 +349,130 @@ function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () =
   };
 
   return (
-    <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden flex flex-col transition-colors hover:border-[#D4D4D8]">
-      <div className="aspect-square relative bg-[#FAFAFA] border-b border-[#E4E4E7] flex items-center justify-center p-4">
+    <div className="group rounded-xl border border-[#E4E4E7] bg-white overflow-hidden flex flex-col transition-all hover:border-[#D4D4D8] hover:shadow-sm">
+      <div className="aspect-[4/3] relative bg-[#FAFAFA] border-b border-[#E4E4E7] flex items-center justify-center p-4 overflow-hidden">
         {thumb ? (
-          <img src={thumb} alt={p.product_name} className="max-h-full max-w-full object-contain" />
+          <img
+            src={thumb}
+            alt={p.product_name}
+            className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+          />
         ) : (
-          <Box size={32} className="text-[#A1A1AA]" />
+          <div className="flex flex-col items-center gap-1.5 text-center">
+            <div className="w-10 h-10 rounded-lg border border-dashed border-[#D4D4D8] bg-white flex items-center justify-center text-[#A1A1AA]">
+              <Box size={18} />
+            </div>
+            <span className="text-[11px] text-[#71717A]">No image yet</span>
+            {readiness.recommendedAction && (
+              <Link
+                to={readiness.recommendedAction.to}
+                className="text-[11px] font-medium text-[#155EEF] hover:underline"
+              >
+                {readiness.recommendedAction.label} →
+              </Link>
+            )}
+          </div>
         )}
         <div className="absolute top-2.5 left-2.5">
-          <StatusBadge status={p.is_public ? p.status : "hidden"} label={p.is_public ? (p.status === "ready" ? "Live" : p.status) : "Hidden"} />
+          <StatusBadge
+            status={p.is_public ? p.status : "hidden"}
+            label={p.is_public ? (p.status === "ready" ? "Live" : p.status) : "Hidden"}
+          />
         </div>
-        <span className="absolute top-2.5 right-2.5 rounded-md border border-[#E4E4E7] bg-white/90 px-2 py-0.5 text-[10px] font-medium capitalize text-[#52525B]">
+        <span className="absolute top-2.5 right-2.5 rounded-md border border-[#E4E4E7] bg-white px-2 py-0.5 text-[10px] font-medium capitalize text-[#52525B]">
           {category}
         </span>
+        {/* Readiness progress strip */}
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#E4E4E7]/70">
+          <div
+            className={`h-full ${readiness.status === "ready" ? "bg-emerald-500" : "bg-amber-500"}`}
+            style={{ width: `${readiness.score}%` }}
+          />
+        </div>
       </div>
 
-      <div className="p-3.5 flex-1 flex flex-col">
-        <h3 className="text-[13.5px] font-semibold text-[#09090B] truncate m-0">{p.product_name}</h3>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#71717A]">
-          <span>{(p.view_count ?? p.views_count ?? 0).toLocaleString()} views</span>
-          <span>·</span>
-          <span className={readiness.status === "ready" ? "text-emerald-700 font-medium" : "text-amber-700 font-medium"}>
-            {readiness.score}/100 ready
-          </span>
-          {aiActive && <span>· AI Photo</span>}
-          {liveActive && <span>· Live 2D</span>}
-          {calibrated && <span>· Calibrated</span>}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="text-[14px] font-semibold text-[#09090B] truncate m-0">
+              {p.product_name}
+            </h3>
+            <span
+              className={`shrink-0 text-[11px] font-medium ${
+                readiness.status === "ready" ? "text-emerald-700" : "text-amber-700"
+              }`}
+            >
+              {readiness.score}%
+            </span>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#71717A]">
+            <span>{(p.view_count ?? p.views_count ?? 0).toLocaleString()} views</span>
+            {aiActive && <span>· AI Photo</span>}
+            {liveActive && <span>· Live 2D</span>}
+            {calibrated && <span>· Calibrated</span>}
+          </div>
         </div>
 
-        {readiness.recommendedAction && (
-          <Link
-            to={readiness.recommendedAction.to}
-            className="mt-2 inline-flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10.5px] font-medium text-amber-800 hover:bg-amber-100"
-          >
-            <span>{readiness.recommendedAction.label}</span>
-            <span>→</span>
-          </Link>
-        )}
-
-        <div className="mt-3 pt-3 border-t border-[#F4F4F5] space-y-1.5">
-          {p.status === "ready" && (
-            <a
-              href={viewerUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-center gap-1.5 w-full rounded-lg bg-[#09090B] px-2.5 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#27272A] transition-colors"
-            >
-              <ExternalLink size={12} /> Preview Try-On
-            </a>
-          )}
-          <div className="flex items-center gap-1">
+        <div className="pt-3 border-t border-[#F4F4F5] space-y-2">
+          <div className="grid grid-cols-2 gap-1.5">
+            {p.status === "ready" || p.status === "published" ? (
+              <a
+                href={viewerUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#09090B] px-2.5 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#27272A] transition-colors"
+              >
+                <ExternalLink size={12} /> Preview
+              </a>
+            ) : (
+              <Link
+                to="/dashboard/products/$id/calibrate"
+                params={{ id: p.id }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#155EEF] px-2.5 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#1149C7] transition-colors"
+              >
+                <Sliders size={12} /> Calibrate
+              </Link>
+            )}
             <Link
               to="/dashboard/products/$id/customize"
               params={{ id: p.id }}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[#E4E4E7] bg-white px-2 py-1.5 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[11.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
             >
-              <Settings2 size={11} /> Edit
+              <Settings2 size={12} /> Edit
             </Link>
+          </div>
+
+          <div className="flex items-center justify-between gap-1 text-[11px] text-[#71717A]">
             <Link
               to="/dashboard/products/$id/calibrate"
               params={{ id: p.id }}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[#E4E4E7] bg-white px-2 py-1.5 text-[11px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-[#F4F4F5] hover:text-[#09090B]"
             >
               <Sliders size={11} /> Calibrate
             </Link>
-            {(p.status === "ready" || p.status === "published") && (
-              <ShareDialog product={p} viewerUrl={viewerUrl} />
-            )}
-            <button
-              type="button"
-              onClick={togglePublic}
-              title={p.is_public ? "Disable on storefront" : "Enable on storefront"}
-              className="rounded-lg border border-[#E4E4E7] bg-white px-2 py-1.5 text-[11px] font-medium text-[#52525B] hover:bg-[#F4F4F5]"
-            >
-              {p.is_public ? "Hide" : "Show"}
-            </button>
-            <button
-              type="button"
-              onClick={onRequestDelete}
-              title="Delete product"
-              className="rounded-lg border border-[#E4E4E7] bg-white p-1.5 text-red-600 hover:bg-red-50"
-            >
-              <Trash2 size={12} />
-            </button>
+            <div className="flex items-center gap-1">
+              {(p.status === "ready" || p.status === "published") && (
+                <ShareDialog product={p} viewerUrl={viewerUrl} />
+              )}
+              <button
+                type="button"
+                onClick={togglePublic}
+                title={p.is_public ? "Hide from storefront" : "Show on storefront"}
+                aria-label={p.is_public ? "Hide from storefront" : "Show on storefront"}
+                className="rounded-lg border border-[#E4E4E7] bg-white p-1.5 text-[#52525B] hover:bg-[#F4F4F5]"
+              >
+                {p.is_public ? <Eye size={12} /> : <EyeOff size={12} />}
+              </button>
+              <button
+                type="button"
+                onClick={onRequestDelete}
+                title="Delete product"
+                aria-label="Delete product"
+                className="rounded-lg border border-[#E4E4E7] bg-white p-1.5 text-red-600 hover:bg-red-50"
+              >
+                <Trash2 size={12} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
