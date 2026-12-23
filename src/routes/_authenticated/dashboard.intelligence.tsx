@@ -103,13 +103,12 @@ function ProductIntelligencePage() {
       <AnalyticsSubnav />
       <PageHeader
         title="Product Intelligence"
-        description="Real 30-day engagement metrics, AI vs Live 2D usage, and data-backed product insights."
+        description="Real 30-day engagement metrics, AI Photo Try-On usage, and data-backed product insights."
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <MetricCard label="Total products" value={products.length} sublabel="In catalog" icon={<BarChart3 size={15} />} />
         <MetricCard label="AI Photo ready" value={aiEnabledCount} sublabel="Products with AI try-on" icon={<Sparkles size={15} />} />
-        <MetricCard label="Live 2D ready" value={liveEnabledCount} sublabel="Calibrated for live camera" icon={<Camera size={15} />} />
         <MetricCard label="30d sessions" value={sessions.length} sublabel="Recorded try-on sessions" icon={<Activity size={15} />} />
       </div>
 

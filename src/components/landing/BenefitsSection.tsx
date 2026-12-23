@@ -15,7 +15,7 @@ import {
 
 const FUNNEL_STAGES = [
   { step: "Product Discovery", detail: "Shopper lands on product page" },
-  { step: "Virtual Try-On", detail: "Photo or 2D live camera preview" },
+  { step: "Virtual Try-On", detail: "AI Photo Try-On preview" },
   { step: "Size Guidance", detail: "Smart Size & Size Guard check" },
   { step: "Recommendations", detail: "Same-store Mix & Match upsells" },
   { step: "Purchase Decision", detail: "More confident checkout" },
@@ -25,7 +25,7 @@ const HOW_IT_WORKS = [
   {
     num: "01",
     title: "Upload Your Photo",
-    desc: "Customers upload a photo or use the available 2D live camera preview right in their browser.",
+    desc: "Customers upload a photo or snap a picture right in their browser for instant AI Try-On.",
     icon: Upload,
   },
   {

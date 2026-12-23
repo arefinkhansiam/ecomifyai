@@ -319,15 +319,6 @@ export function TryOnButtonSettings({
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={config.liveCameraEnabled}
-                  onChange={(e) => onChange({ ...config, liveCameraEnabled: e.target.checked })}
-                  className="accent-[#155EEF]"
-                />
-                2D Live Camera
-              </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
                   checked={config.desktopVisible}
                   onChange={(e) => onChange({ ...config, desktopVisible: e.target.checked })}
                   className="accent-[#155EEF]"

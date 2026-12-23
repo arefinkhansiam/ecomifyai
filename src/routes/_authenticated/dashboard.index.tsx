@@ -83,13 +83,13 @@ function Dashboard() {
     {
       to: "/dashboard/upload",
       title: t("overview.check1_title", "Upload your first product"),
-      body: t("overview.check1_desc", "Add a product image or transparent 2D overlay."),
+      body: t("overview.check1_desc", "Add a clean product photo for AI Try-On."),
       done: (stats?.total_products ?? 0) > 0,
     },
     {
       to: "/dashboard/products",
-      title: t("overview.check2_title", "Calibrate & customize widget"),
-      body: t("overview.check2_desc", "Fine-tune 2D alignment, branding, and try-on modes."),
+      title: t("overview.check2_title", "Customize your storefront"),
+      body: t("overview.check2_desc", "Fine-tune branding, colors, and try-on settings."),
       done: customizedCount > 0,
     },
     {
@@ -101,7 +101,7 @@ function Dashboard() {
     {
       to: "/dashboard/analytics",
       title: t("overview.check4_title", "Monitor shopper engagement"),
-      body: t("overview.check4_desc", "Track AI generations and live camera sessions."),
+      body: t("overview.check4_desc", "Track AI try-on generations and shopper views."),
       done: (stats?.sessions_this_month ?? 0) > 0,
     },
   ];
@@ -111,7 +111,7 @@ function Dashboard() {
     <DashboardShell title={t("nav.overview", "Overview")}>
       <PageHeader
         title={`${t("overview.welcome", "Welcome back")}${firstName ? `, ${firstName}` : ""}`}
-        description={t("overview.subtitle", "Real-time overview of your 2D and AI Virtual Try-On catalog.")}
+        description={t("overview.subtitle", "Real-time overview of your AI Virtual Try-On catalog.")}
         actions={
           <>
             <Link
@@ -144,7 +144,7 @@ function Dashboard() {
               {t("overview.step1_title", "Upload Product")}
             </div>
             <p className="mt-0.5 text-[12px] text-[#71717A] m-0">
-              {t("overview.step1_desc", "Add a photo or transparent PNG for instant AI & 2D Live try-on.")}
+              {t("overview.step1_desc", "Add a product photo for instant AI Photo Try-On.")}
             </p>
           </div>
           <ArrowRight size={14} className="mt-1 text-[#A1A1AA] group-hover:text-[#155EEF] shrink-0" />
@@ -205,7 +205,7 @@ function Dashboard() {
         <MetricCard
           label={t("overview.sessions_month", "Sessions this month")}
           value={(stats?.sessions_this_month ?? 0).toLocaleString()}
-          sublabel={`${sessionBreakdown.ai} ${t("overview.ai", "AI")} · ${sessionBreakdown.live} ${t("overview.live_2d", "Live 2D")}`}
+          sublabel={`${sessionBreakdown.total} ${t("overview.ai", "AI Try-On")}`}
           icon={<TrendingUp size={15} />}
         />
         <MetricCard

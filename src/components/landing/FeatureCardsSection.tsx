@@ -91,7 +91,7 @@ export function FeatureCardsSection() {
             </div>
           </motion.article>
 
-          {/* Feature 2: 2D Live Camera Try-On */}
+          {/* Feature 2: Smart Size & Size Guard */}
           <motion.article
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -99,14 +99,14 @@ export function FeatureCardsSection() {
             transition={{ duration: 0.4, delay: 0.05 }}
             className="rounded-xl border border-[#E4E4E7] bg-[#F8FAFC] p-6 flex flex-col justify-between"
           >
-            <div className="mb-5 relative rounded-lg overflow-hidden border border-[#E4E4E7] bg-[#0B1220] h-32">
-              <img src={demoBefore} alt="2D live camera clothing overlay preview" className="w-full h-full object-cover opacity-80" loading="lazy" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-24 h-20 border-2 border-dashed border-[#38BDF8] rounded-md" />
+            <div className="mb-5 relative rounded-lg overflow-hidden border border-[#E4E4E7] bg-white h-32 p-4 flex flex-col justify-center gap-2">
+              <div className="flex items-center justify-between text-[12px] font-semibold text-[#111111]">
+                <span>Recommended Size: M</span>
+                <span className="rounded-full bg-[#EEF4FF] px-2 py-0.5 text-[10.5px] text-[#155EEF]">High Confidence</span>
               </div>
-              <span className="absolute top-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-medium text-white">
-                2D Camera Overlay (Not 3D AR)
-              </span>
+              <div className="text-[11.5px] text-[#52525B]">
+                Matched to your chest &amp; waist measurements with Regular fit ease.
+              </div>
             </div>
             <div>
               <div className="flex items-center gap-2 text-[#155EEF]">
@@ -114,11 +114,11 @@ export function FeatureCardsSection() {
                 <span className="text-[12px] font-semibold">Feature 02</span>
               </div>
               <h3 className="mt-2 text-[18px] font-semibold text-[#111111]">
-                2D Live Camera Try-On
+                Smart Size &amp; Size Guard
               </h3>
               <p className="mt-2 text-[14px] leading-[1.55] text-[#52525B]">
-                Browser-based 2D camera preview aligned to shoulder and hip pose landmarks—fast,
-                lightweight, and without 3D models.
+                Product-specific size recommendations and pre-checkout fit alerts built directly from
+                your merchant size charts.
               </p>
             </div>
           </motion.article>

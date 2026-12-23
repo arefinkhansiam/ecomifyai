@@ -5,11 +5,11 @@ import { ChevronDown } from "lucide-react";
 const FAQS = [
   {
     q: "What is Easibie?",
-    a: "Easibie is an AI Clothing Virtual Try-On SaaS platform for e-commerce stores. It turns standard clothing product photos into interactive AI Photo Try-On and 2D Live Camera Try-On experiences.",
+    a: "Easibie is an AI Clothing Virtual Try-On SaaS platform for e-commerce stores. It turns standard clothing product photos into interactive AI Photo Try-On experiences with Smart Size and Mix & Match.",
   },
   {
-    q: "How do AI Photo Try-On and 2D Live Camera Try-On work?",
-    a: "For AI Photo Try-On, shoppers upload or capture a photo and AI composites the selected garment onto them with a Before & After comparison. For 2D Live Camera Try-On, Easibie aligns a transparent 2D garment overlay to the shopper's shoulders and hips in real time—no 3D models or 3D AR required.",
+    q: "How does AI Photo Try-On work?",
+    a: "Shoppers upload or capture a photo and AI composites the selected garment onto them with a realistic Before & After comparison—no 3D models or app installs required.",
   },
   {
     q: "Which product categories are supported?",

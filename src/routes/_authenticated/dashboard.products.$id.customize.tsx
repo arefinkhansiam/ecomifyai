@@ -564,7 +564,6 @@ function CustomizePage() {
                 Toggle any section on or off. Disabled sections are completely hidden on the customer Try-On page.
               </p>
               <Toggle label="AI Photo Try-On" on={featureVisibility.aiPhotoTryOn} onChange={() => toggleVisibility("aiPhotoTryOn")} />
-              <Toggle label="Live Camera 2D Try-On" on={featureVisibility.liveCameraTryOn} onChange={() => toggleVisibility("liveCameraTryOn")} />
               <Toggle label="Before & After Comparison" on={featureVisibility.beforeAfter} onChange={() => toggleVisibility("beforeAfter")} />
               <Toggle label="Smart Size" on={featureVisibility.smartSize} onChange={() => toggleVisibility("smartSize")} />
               <Toggle label="Size Guard" on={featureVisibility.sizeGuard} onChange={() => toggleVisibility("sizeGuard")} />

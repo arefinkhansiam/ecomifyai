@@ -311,7 +311,6 @@ function StorefrontWorkspacePage() {
                 <div className="space-y-2.5">
                   {([
                     { key: "aiPhotoTryOn", label: "AI Photo Try-On" },
-                    { key: "liveCameraTryOn", label: "2D Live Camera Try-On" },
                     { key: "beforeAfter", label: "Before & After Comparison" },
                     { key: "smartSize", label: "Smart Size" },
                     { key: "sizeGuard", label: "Size Guard" },

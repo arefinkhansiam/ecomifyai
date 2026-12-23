@@ -103,8 +103,8 @@ const FAQ_ITEMS = [
     a: "Open Store Integration to connect via OAuth, or copy the widget snippet from Embed & Share into your product template.",
   },
   {
-    q: "Which image format works best for Live 2D Camera?",
-    a: "Upload a transparent PNG or WebP for Eyewear, Jewellery, and Clothing live overlays. JPG works great for AI Photo Try-On.",
+    q: "Which image format works best for AI Photo Try-On?",
+    a: "Upload a clean JPG, PNG, or WebP product photo on a neutral background for the sharpest AI Try-On results.",
   },
   {
     q: "How does Furniture Try-On work?",

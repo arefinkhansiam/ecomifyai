@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Turn ordinary clothing product pages into AI-powered virtual fitting experiences. Customers upload a photo or use 2D live camera, check Smart Size, and shop with confidence.",
+          "Turn ordinary clothing product pages into AI-powered virtual fitting experiences. Customers upload a photo, try on your clothing, check Smart Size, and shop with confidence.",
       },
       { property: "og:title", content: "Easibie — AI Clothing Virtual Try-On for E-Commerce" },
       { property: "og:type", content: "website" },
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "AI Photo Try-On, 2D Live Camera Try-On, Smart Size, and Mix & Match for online clothing stores.",
+          "AI Photo Try-On, Smart Size, and Mix & Match for online clothing stores.",
       },
     ],
   }),

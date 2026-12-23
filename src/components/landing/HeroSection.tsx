@@ -55,8 +55,7 @@ export function HeroSection() {
 
             <p className="mt-5 text-[16px] leading-[1.65] text-[#52525B] max-w-[500px]">
               Turn ordinary product pages into AI-powered virtual fitting experiences. Customers
-              upload a photo or open their 2D live camera, try on your clothing, check Smart Size,
-              and shop with more confidence.
+              upload a photo, try on your clothing, check Smart Size, and shop with more confidence.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -82,7 +81,7 @@ export function HeroSection() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#155EEF]" aria-hidden="true" />
-                2D Live Camera Try-On
+                Before &amp; After Comparison
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#155EEF]" aria-hidden="true" />

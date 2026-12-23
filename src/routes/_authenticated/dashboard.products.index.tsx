@@ -393,9 +393,7 @@ function ProductCard({ p, onRequestDelete }: { p: Product; onRequestDelete: () =
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#71717A]">
             <span>{(p.view_count ?? p.views_count ?? 0).toLocaleString()} views</span>
-            {aiActive && <span>· AI Photo</span>}
-            {liveActive && <span>· Live 2D</span>}
-            {calibrated && <span>· Calibrated</span>}
+            {aiActive && <span>· AI Photo Try-On</span>}
           </div>
         </div>
 
@@ -477,7 +475,7 @@ function ProductRow({ p, onRequestDelete }: { p: Product; onRequestDelete: () =>
     else toast.success(nextPub ? "Published to storefront" : "Hidden from storefront");
   };
 
-  const modes = [aiActive ? "AI Photo" : null, liveActive ? "Live 2D" : null].filter(Boolean).join(" + ");
+  const modes = aiActive ? "AI Photo Try-On" : "";
   const views = (p.view_count ?? p.views_count ?? 0).toLocaleString();
 
   return (

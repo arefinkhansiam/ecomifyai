@@ -7,11 +7,10 @@ import { DemoComparison, DemoChart, DemoCopy } from "./DemoWidgets";
 import demoAfter from "@/assets/demo-after.jpg";
 import demoBefore from "@/assets/demo-before.jpg";
 
-type TabId = "photo" | "live2d" | "integration" | "analytics";
+type TabId = "photo" | "integration" | "analytics";
 
 const TABS: Array<{ id: TabId; label: string; icon: typeof Camera }> = [
   { id: "photo", label: "AI Photo Try-On", icon: Camera },
-  { id: "live2d", label: "2D Live Camera", icon: Video },
   { id: "integration", label: "Storefront Script", icon: Code2 },
   { id: "analytics", label: "Merchant Analytics", icon: BarChart3 },
 ];
@@ -51,11 +50,11 @@ export function ProductShowcaseSection() {
             <Sparkles size={12} /> Interactive Product Preview
           </div>
           <h2 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] text-[#111111]">
-            Two clothing try-on modes built for real stores.
+            AI clothing try-on built for real stores.
           </h2>
           <p className="mt-4 text-[16px] text-[#52525B]">
-            Switch between AI Photo Try-On, 2D Live Camera preview, storefront script embedding, and
-            merchant engagement analytics.
+            Switch between AI Photo Try-On, storefront script embedding, and merchant engagement
+            analytics.
           </p>
         </div>
 
@@ -197,53 +196,6 @@ export function ProductShowcaseSection() {
                           Try with your own products →
                         </Link>
                       </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "live2d" && (
-                  <div className="grid gap-6 md:grid-cols-2 items-center">
-                    <div className="relative rounded-xl overflow-hidden border border-[#E4E4E7] bg-[#0B1220] h-[320px]">
-                      <img
-                        src={demoBefore}
-                        alt="2D live camera shoulder and torso alignment sample"
-                        className="w-full h-full object-cover opacity-85"
-                      />
-                      <svg
-                        viewBox="0 0 320 320"
-                        className="absolute inset-0 w-full h-full pointer-events-none"
-                        aria-hidden="true"
-                      >
-                        <line x1="98" y1="95" x2="222" y2="95" stroke="#38BDF8" strokeWidth="2" strokeDasharray="4 4" />
-                        <line x1="98" y1="95" x2="108" y2="225" stroke="#38BDF8" strokeWidth="2" strokeDasharray="4 4" />
-                        <line x1="222" y1="95" x2="212" y2="225" stroke="#38BDF8" strokeWidth="2" strokeDasharray="4 4" />
-                        <line x1="108" y1="225" x2="212" y2="225" stroke="#38BDF8" strokeWidth="2" strokeDasharray="4 4" />
-                        <circle cx="98" cy="95" r="5" fill="#155EEF" stroke="#fff" strokeWidth="2" />
-                        <circle cx="222" cy="95" r="5" fill="#155EEF" stroke="#fff" strokeWidth="2" />
-                        <circle cx="108" cy="225" r="5" fill="#155EEF" stroke="#fff" strokeWidth="2" />
-                        <circle cx="212" cy="225" r="5" fill="#155EEF" stroke="#fff" strokeWidth="2" />
-                      </svg>
-                      <span className="absolute top-3 left-3 rounded-md bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white">
-                        2D Camera Pose Anchors · Not 3D AR
-                      </span>
-                    </div>
-                    <div className="space-y-4">
-                      <span className="rounded-md bg-[#EEF4FF] px-2.5 py-1 text-xs font-semibold text-[#155EEF]">
-                        Browser-Based 2D Live Camera
-                      </span>
-                      <h3 className="text-xl font-bold text-[#111111]">
-                        Real-time 2D garment overlay in the browser
-                      </h3>
-                      <p className="text-sm leading-relaxed text-[#52525B]">
-                        Customers open their device camera to preview transparent clothing overlays
-                        aligned to shoulder and hip landmarks in real time. No app install or 3D
-                        modeling required.
-                      </p>
-                      <ul className="space-y-2 text-sm text-[#111111]">
-                        <li>• Automatic 2D background cutout from standard product photos</li>
-                        <li>• 4-point shoulder &amp; hip anchor calibration in dashboard</li>
-                        <li>• Runs locally in the browser with privacy-conscious camera handling</li>
-                      </ul>
                     </div>
                   </div>
                 )}

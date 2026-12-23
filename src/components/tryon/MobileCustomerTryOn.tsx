@@ -143,7 +143,7 @@ export function MobileCustomerTryOn({
     reviews: featureVisibility.reviews !== false,
     shareCard: featureVisibility.shareCard !== false,
     aiPhotoTryOn: featureVisibility.aiPhotoTryOn !== false,
-    liveCameraTryOn: featureVisibility.liveCameraTryOn !== false,
+    liveCameraTryOn: false,
     beforeAfter: featureVisibility.beforeAfter !== false,
     cart: featureVisibility.cart !== false,
   };
@@ -617,7 +617,7 @@ export function MobileCustomerTryOn({
                       <Camera size={36} className="text-white/40" />
                     )}
                     <span className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white/80 backdrop-blur-xs">
-                      Live Camera Preview
+                      AI Try-On Preview
                     </span>
                   </div>
                 ) : (
@@ -795,46 +795,20 @@ export function MobileCustomerTryOn({
               </div>
             )}
 
-            {/* Live Camera / Upload Photo Segmented Control */}
-            {(vis.liveCameraTryOn || vis.aiPhotoTryOn) && (
-              <div
-                className={`rounded-full bg-white p-1 border border-[#E4E4E7] shadow-xs grid gap-1 ${
-                  vis.liveCameraTryOn && vis.aiPhotoTryOn ? "grid-cols-2" : "grid-cols-1"
-                }`}
+            {/* AI Photo Try-On Upload CTA */}
+            {vis.aiPhotoTryOn && (
+              <button
+                type="button"
+                onClick={() => {
+                  setModeTab("upload");
+                  fileInputRef.current?.click();
+                }}
+                style={{ background: primaryColor, color: "#fff" }}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-semibold shadow-xs transition hover:opacity-95"
               >
-                {vis.liveCameraTryOn && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModeTab("live");
-                      if (camStatus !== "live") startCamera();
-                    }}
-                    style={modeTab === "live" ? { background: primaryColor, color: "#fff" } : undefined}
-                    className={`w-full min-w-0 min-h-[40px] px-2.5 py-2 rounded-full inline-flex items-center justify-center gap-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition ${
-                      modeTab === "live" ? "shadow-xs" : "text-[#09090B] hover:bg-[#FAFAFA]"
-                    }`}
-                  >
-                    <Camera size={14} className="shrink-0" />
-                    <span className="truncate">Live Camera</span>
-                  </button>
-                )}
-                {vis.aiPhotoTryOn && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModeTab("upload");
-                      if (!aiResultUrl) fileInputRef.current?.click();
-                    }}
-                    style={modeTab === "upload" ? { background: primaryColor, color: "#fff" } : undefined}
-                    className={`w-full min-w-0 min-h-[40px] px-2.5 py-2 rounded-full inline-flex items-center justify-center gap-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition ${
-                      modeTab === "upload" ? "shadow-xs" : "text-[#09090B] hover:bg-[#FAFAFA]"
-                    }`}
-                  >
-                    <ImageIcon size={14} className="shrink-0" />
-                    <span className="truncate">Upload Photo</span>
-                  </button>
-                )}
-              </div>
+                <ImageIcon size={15} className="shrink-0" />
+                <span>Upload Photo for AI Try-On</span>
+              </button>
             )}
           </div>
 

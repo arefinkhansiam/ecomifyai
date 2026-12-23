@@ -738,7 +738,7 @@ function UploadPage() {
                 : "text-[#52525B] hover:text-[#09090B]"
             }`}
           >
-            Test AI Photo &amp; 2D Camera
+            Test AI Try-On
           </button>
         </div>
       </div>
@@ -747,7 +747,7 @@ function UploadPage() {
         <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden">
           <div className="border-b border-[#E4E4E7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA]">
             <div className="text-[13.5px] font-semibold text-[#09090B]">
-              AI Photo Try-On &amp; 2D Live Camera Tester
+              AI Try-On Tester
             </div>
             <select
               value={testProductId}
@@ -771,7 +771,7 @@ function UploadPage() {
                 arSubtype={selectedTestProduct.ar_subtype}
                 imageUrl={testImageUrl}
                 overlayUrl={testImageUrl}
-                liveEnabled={selectedTestProduct.ar_customization?.ar_meta?.live_enabled !== false}
+                liveEnabled={false}
                 aiEnabled={selectedTestProduct.ar_customization?.ar_meta?.ai_enabled !== false}
                 calibration={null}
               />
@@ -780,7 +780,7 @@ function UploadPage() {
                 <p className="text-[13px] text-[#52525B] m-0">
                   {selectedTestProduct
                     ? `No image uploaded for "${selectedTestProduct.product_name}" yet.`
-                    : "Create your first clothing product to test AI Photo & 2D Live Camera Try-On."}
+                    : "Create your first clothing product to test AI Photo Try-On."}
                 </p>
                 <button
                   type="button"
