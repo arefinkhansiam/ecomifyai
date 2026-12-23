@@ -238,8 +238,8 @@ function ProfilePage() {
   
 
   return (
-    <DashboardShell title="Profile">
-      <div className="max-w-3xl space-y-4">
+    <DashboardShell title="Settings">
+      <div className="w-full space-y-5">
         {/* A — Personal Account Information */}
         <Card title={t("settings.personal_title", "Personal Account Information")} icon={UserIcon}>
           <div className="flex items-center gap-3 flex-wrap">
