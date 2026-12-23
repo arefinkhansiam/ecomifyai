@@ -82,26 +82,26 @@ function Dashboard() {
   const setupSteps = [
     {
       to: "/dashboard/upload",
-      title: "Upload your first product",
-      body: "Add a product image or transparent 2D overlay.",
+      title: t("overview.check1_title", "Upload your first product"),
+      body: t("overview.check1_desc", "Add a product image or transparent 2D overlay."),
       done: (stats?.total_products ?? 0) > 0,
     },
     {
       to: "/dashboard/products",
-      title: "Calibrate & customize widget",
-      body: "Fine-tune 2D alignment, branding, and try-on modes.",
+      title: t("overview.check2_title", "Calibrate & customize widget"),
+      body: t("overview.check2_desc", "Fine-tune 2D alignment, branding, and try-on modes."),
       done: customizedCount > 0,
     },
     {
       to: "/dashboard/shopify",
-      title: "Connect your storefront",
-      body: "Install via Shopify OAuth or embed script.",
+      title: t("overview.check3_title", "Connect your storefront"),
+      body: t("overview.check3_desc", "Install via Shopify OAuth or embed script."),
       done: (stats?.total_views ?? 0) > 0,
     },
     {
       to: "/dashboard/analytics",
-      title: "Monitor shopper engagement",
-      body: "Track AI generations and live camera sessions.",
+      title: t("overview.check4_title", "Monitor shopper engagement"),
+      body: t("overview.check4_desc", "Track AI generations and live camera sessions."),
       done: (stats?.sessions_this_month ?? 0) > 0,
     },
   ];
@@ -118,7 +118,7 @@ function Dashboard() {
               to="/dashboard/health"
               className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
             >
-              Store Health
+              {t("overview.store_health", "Store Health")}
             </Link>
             <Link
               to="/dashboard/upload"
@@ -141,10 +141,10 @@ function Dashboard() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-semibold text-[#09090B] group-hover:text-[#155EEF] transition-colors">
-              Upload Product
+              {t("overview.step1_title", "Upload Product")}
             </div>
             <p className="mt-0.5 text-[12px] text-[#71717A] m-0">
-              Add a photo or transparent PNG for instant AI &amp; 2D Live try-on.
+              {t("overview.step1_desc", "Add a photo or transparent PNG for instant AI & 2D Live try-on.")}
             </p>
           </div>
           <ArrowRight size={14} className="mt-1 text-[#A1A1AA] group-hover:text-[#155EEF] shrink-0" />
@@ -159,10 +159,10 @@ function Dashboard() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-semibold text-[#09090B] group-hover:text-[#155EEF] transition-colors">
-              Set Size &amp; Upsells
+              {t("overview.step2_title", "Set Size & Upsells")}
             </div>
             <p className="mt-0.5 text-[12px] text-[#71717A] m-0">
-              Configure Smart Size charts, product links, and Mix &amp; Match.
+              {t("overview.step2_desc", "Configure Smart Size charts, product links, and Mix & Match.")}
             </p>
           </div>
           <ArrowRight size={14} className="mt-1 text-[#A1A1AA] group-hover:text-[#155EEF] shrink-0" />
@@ -178,10 +178,10 @@ function Dashboard() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-semibold text-[#09090B] group-hover:text-[#155EEF] transition-colors">
-              Share &amp; Embed
+              {t("overview.step3_title", "Share & Embed")}
             </div>
             <p className="mt-0.5 text-[12px] text-[#71717A] m-0">
-              Copy your Try-On link, QR code, or Shopify storefront widget.
+              {t("overview.step3_desc", "Copy your Try-On link, QR code, or Shopify storefront widget.")}
             </p>
           </div>
           <ArrowRight size={14} className="mt-1 text-[#A1A1AA] group-hover:text-[#155EEF] shrink-0" />
@@ -191,27 +191,27 @@ function Dashboard() {
       {/* Key Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <MetricCard
-          label="Total products"
+          label={t("overview.total_products", "Total products")}
           value={(stats?.total_products ?? 0).toLocaleString()}
-          sublabel={`${stats?.ready_products ?? 0} ready · ${slotsUsed}/${slotLimit} plan slots`}
+          sublabel={`${stats?.ready_products ?? 0} ${t("overview.ready", "ready")} · ${slotsUsed}/${slotLimit} ${t("overview.plan_slots", "plan slots")}`}
           icon={<Box size={15} />}
         />
         <MetricCard
-          label="Try-on views"
+          label={t("overview.tryon_views", "Try-on views")}
           value={(stats?.total_views ?? 0).toLocaleString()}
-          sublabel="Total storefront impressions"
+          sublabel={t("overview.impressions", "Total storefront impressions")}
           icon={<Eye size={15} />}
         />
         <MetricCard
-          label="Sessions this month"
+          label={t("overview.sessions_month", "Sessions this month")}
           value={(stats?.sessions_this_month ?? 0).toLocaleString()}
-          sublabel={`${sessionBreakdown.ai} AI · ${sessionBreakdown.live} Live 2D`}
+          sublabel={`${sessionBreakdown.ai} ${t("overview.ai", "AI")} · ${sessionBreakdown.live} ${t("overview.live_2d", "Live 2D")}`}
           icon={<TrendingUp size={15} />}
         />
         <MetricCard
-          label="Storefront embeds"
+          label={t("overview.storefront_embeds", "Storefront embeds")}
           value={(stats?.total_embeds ?? 0).toLocaleString()}
-          sublabel="Active widget installations"
+          sublabel={t("overview.active_widgets", "Active widget installations")}
           icon={<Sparkles size={15} />}
         />
       </div>
@@ -219,8 +219,10 @@ function Dashboard() {
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <SectionCard
-          title="Setup checklist"
-          description={`${doneCount} of ${setupSteps.length} completed`}
+          title={t("overview.setup_checklist", "Setup checklist")}
+          description={t("overview.completed_of", "{done} of {total} completed")
+            .replace("{done}", String(doneCount))
+            .replace("{total}", String(setupSteps.length))}
         >
           <div className="mb-4 h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
             <div
@@ -256,36 +258,36 @@ function Dashboard() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Quick actions">
+        <SectionCard title={t("overview.quick_actions", "Quick actions")}>
           <div className="grid grid-cols-2 gap-2">
             <Link
               to="/dashboard/shopify"
               className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
             >
-              <ShoppingBag size={14} className="text-[#155EEF]" /> Store setup
+              <ShoppingBag size={14} className="text-[#155EEF]" /> {t("overview.action_store_setup", "Store setup")}
             </Link>
             <Link
               to="/dashboard/analytics"
               className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
             >
-              <BarChart2 size={14} className="text-[#155EEF]" /> Analytics
+              <BarChart2 size={14} className="text-[#155EEF]" /> {t("overview.action_analytics", "Analytics")}
             </Link>
             <Link
               to="/dashboard/products"
               className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
             >
-              <Camera size={14} className="text-[#155EEF]" /> Products
+              <Camera size={14} className="text-[#155EEF]" /> {t("overview.action_products", "Products")}
             </Link>
             <Link
               to="/dashboard/billing"
               className="flex items-center gap-2 rounded-lg border border-[#E4E4E7] p-2.5 text-[12px] font-medium text-[#09090B] hover:bg-[#FAFAFA]"
             >
-              <Sparkles size={14} className="text-[#155EEF]" /> Plan: {plan}
+              <Sparkles size={14} className="text-[#155EEF]" /> {t("overview.action_plan", "Plan")}: {plan}
             </Link>
           </div>
           <div className="mt-4 pt-3 border-t border-[#E4E4E7]">
             <div className="flex items-center justify-between text-[11.5px] text-[#71717A] mb-1.5">
-              <span>Product slots used</span>
+              <span>{t("overview.slots_used", "Product slots used")}</span>
               <span className="font-medium text-[#09090B]">{slotsUsed} / {slotLimit}</span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-[#F4F4F5] overflow-hidden">
