@@ -226,7 +226,7 @@ function ProductsPage() {
           title={items.length === 0 ? "No try-on products yet" : "No matching products"}
           description={
             items.length === 0
-              ? "Upload a product photo to generate a live 2D and AI Photo Try-On experience."
+              ? "Upload a product photo to generate an AI Photo Try-On experience."
               : "Try clearing your search or category filters."
           }
           action={

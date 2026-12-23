@@ -151,7 +151,7 @@ function ProductIntelligencePage() {
                     <th className="px-4 py-3 font-medium">Product</th>
                     <th className="px-4 py-3 font-medium">Readiness</th>
                     <th className="px-4 py-3 font-medium">Sessions</th>
-                    <th className="px-4 py-3 font-medium">AI / Live 2D</th>
+                    <th className="px-4 py-3 font-medium">AI Try-On</th>
                     <th className="px-4 py-3 font-medium">Completions</th>
                     <th className="px-4 py-3 font-medium">Errors</th>
                   </tr>

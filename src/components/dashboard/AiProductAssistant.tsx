@@ -164,7 +164,7 @@ export function AiProductAssistant({
         {messages.length === 0 ? (
           <div className="space-y-2">
             <p className="text-[12px] text-[#71717A] m-0">
-              Ask about readiness, 2D calibration, or store integration:
+              Ask about product readiness, sizing, or store integration:
             </p>
             <div className="flex flex-col gap-1.5">
               {SUGGESTIONS.map((s) => (

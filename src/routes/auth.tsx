@@ -18,7 +18,7 @@ export const Route = createFileRoute("/auth")({
       { title: "Sign in to Easibie" },
       {
         name: "description",
-        content: "Sign in or create your Easibie account to manage 2D and AI Virtual Try-On experiences.",
+        content: "Sign in or create your Easibie account to manage AI Virtual Try-On experiences.",
       },
     ],
   }),
@@ -298,7 +298,7 @@ function AuthPage() {
                 </h1>
                 <p className="mt-1 text-[13px] text-[#71717A] m-0">
                   {mode === "signup"
-                    ? "Launch 2D and AI Virtual Try-On on your store."
+                    ? "Launch AI Virtual Try-On on your store."
                     : mode === "forgot"
                       ? "Enter your email and we will send a recovery link."
                       : mode === "reset"

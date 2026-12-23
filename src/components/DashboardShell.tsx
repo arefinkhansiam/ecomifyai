@@ -451,7 +451,7 @@ export function DashboardShell({ title, children }: { title: string; children: R
               <div className="absolute right-0 top-11 w-96 max-w-[92vw] rounded-xl border border-[#E4E4E7] bg-white shadow-lg z-50 overflow-hidden">
                 <div className="border-b border-[#E4E4E7] px-4 py-3 flex items-center justify-between">
                   <span className="text-[13px] font-semibold text-[#09090B]">Help & Documentation</span>
-                  <span className="text-[11px] text-[#71717A]">2D & AI Try-On</span>
+                  <span className="text-[11px] text-[#71717A]">AI Try-On</span>
                 </div>
                 <div className="max-h-72 overflow-y-auto p-2 space-y-1">
                   {FAQ_ITEMS.map((f) => (
