@@ -32,9 +32,9 @@ export function LandingNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-sm border-b border-[#E8EBF0]">
+    <header className="sticky top-0 z-50 w-full bg-[#0647D9]/95 backdrop-blur-md border-b border-white/10">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-        <EasibieLogo size="md" textColor="text-[#111111]" />
+        <EasibieLogo size="md" textColor="text-white" />
 
         <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
           {NAV_ITEMS.map((item) =>
@@ -42,7 +42,7 @@ export function LandingNavbar() {
               <Link
                 key={item.label}
                 to={item.to}
-                className="text-[14px] font-medium text-[#595959] hover:text-[#111111] transition-colors py-2"
+                className="text-[14px] font-medium text-white/90 hover:text-white transition-colors py-2"
               >
                 {item.label}
               </Link>
@@ -50,7 +50,7 @@ export function LandingNavbar() {
               <a
                 key={item.label}
                 href={item.href}
-                className="text-[14px] font-medium text-[#595959] hover:text-[#111111] transition-colors py-2"
+                className="text-[14px] font-medium text-white/90 hover:text-white transition-colors py-2"
               >
                 {item.label}
               </a>
@@ -63,14 +63,14 @@ export function LandingNavbar() {
             <>
               <Link
                 to="/dashboard"
-                className="text-[14px] font-medium text-[#111111] hover:text-[#155EEF] px-3 py-2 transition-colors"
+                className="text-[14px] font-medium text-white/90 hover:text-white px-3 py-2 transition-colors"
               >
                 Dashboard
               </Link>
               <button
                 type="button"
                 onClick={signOut}
-                className="inline-flex items-center justify-center rounded-lg bg-[#155EEF] hover:bg-[#0647D9] text-white text-[14px] font-medium px-4 py-2.5 transition-colors"
+                className="inline-flex items-center justify-center rounded-lg bg-white hover:bg-[#F4F4F5] text-[#09090B] text-[14px] font-semibold px-4 py-2 transition-colors shadow-xs"
               >
                 Sign out
               </button>
@@ -80,16 +80,16 @@ export function LandingNavbar() {
               <Link
                 to="/auth"
                 search={{ mode: "signin" }}
-                className="text-[14px] font-medium text-[#111111] hover:text-[#155EEF] px-3 py-2 transition-colors"
+                className="text-[14px] font-medium text-white/90 hover:text-white px-3 py-2 transition-colors"
               >
                 Log in
               </Link>
               <Link
                 to="/auth"
                 search={{ mode: "signup" }}
-                className="inline-flex items-center justify-center rounded-lg bg-[#155EEF] hover:bg-[#0647D9] text-white text-[14px] font-medium px-4 py-2.5 transition-colors"
+                className="inline-flex items-center justify-center rounded-lg bg-white hover:bg-[#F4F4F5] text-[#09090B] text-[14px] font-semibold px-5 py-2.5 transition-colors shadow-xs"
               >
-                Get started
+                Get Started
               </Link>
             </>
           )}
@@ -100,7 +100,7 @@ export function LandingNavbar() {
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileOpen}
-          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#E8EBF0] text-[#111111] hover:bg-[#F6F7F9] transition-colors"
+          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-white/25 text-white hover:bg-white/10 transition-colors"
         >
           {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SkyBackdrop } from "./SkyBackdrop";
 import demoBefore from "@/assets/demo-before.jpg";
 import demoAfter from "@/assets/demo-after.jpg";
-import { Sparkles, Upload, Shirt, CheckCircle2, ArrowRight, SlidersHorizontal } from "lucide-react";
+import { Sparkles, Upload, Shirt, ArrowRight, SlidersHorizontal } from "lucide-react";
 
 const HERO_GARMENTS = [
   { id: "overshirt", name: "Tailored Linen Overshirt", price: "$98", fit: "Regular Fit · Size M" },
@@ -35,70 +35,49 @@ export function HeroSection() {
   const garment = HERO_GARMENTS[selectedGarment];
 
   return (
-    <section className="bg-white pt-10 pb-14 lg:pt-16 lg:pb-20 overflow-hidden">
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_1.18fr] gap-10 lg:gap-12 items-center">
-          {/* Left column */}
+    <section className="overflow-hidden">
+      <SkyBackdrop scrim className="pt-12 pb-16 lg:pt-16 lg:pb-24">
+        <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+          {/* Centered Atmospheric Hero Copy (matches reference) */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center max-w-[820px] mx-auto"
           >
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#DBEAFE] bg-[#EEF4FF] px-3.5 py-1 text-[12px] font-semibold text-[#155EEF]">
-              <Sparkles size={13} aria-hidden="true" />
-              <span>AI Clothing Virtual Try-On</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 backdrop-blur-md px-4 py-1.5 text-[13px] font-medium text-white shadow-xs">
+              <Sparkles size={14} aria-hidden="true" />
+              <span>Welcome to Easibie</span>
             </div>
 
-            <h1 className="mt-5 text-[36px] sm:text-[46px] lg:text-[54px] font-bold leading-[1.06] tracking-[-0.03em] text-[#111111]">
-              Let Your Customers Try Before They Buy.
+            <h1 className="mt-6 font-display text-[38px] sm:text-[52px] lg:text-[64px] font-bold leading-[1.06] tracking-[-0.03em] text-white">
+              Let your customers try on clothing before they buy.
             </h1>
 
-            <p className="mt-5 text-[16px] leading-[1.65] text-[#52525B] max-w-[500px]">
-              Turn ordinary product pages into AI-powered virtual fitting experiences. Customers
-              upload a photo, try on your clothing, check Smart Size, and shop with more confidence.
+            <p className="mt-5 text-[16px] sm:text-[17.5px] leading-[1.6] text-white/90 max-w-[600px] mx-auto">
+              Turn ordinary product pages into AI-powered virtual fitting experiences. Shoppers
+              upload a photo, preview outfits, check Smart Size, and buy with confidence.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/auth"
                 search={{ mode: "signup" }}
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#111111] hover:bg-[#262626] text-white text-[14px] font-medium px-6 py-3 transition-colors"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#0B0F17] hover:bg-[#171E2C] text-white text-[14.5px] font-semibold px-7 py-3.5 shadow-[0_18px_36px_-12px_rgba(9,9,11,0.55)] transition-all"
               >
-                Get Started <ArrowRight size={15} aria-hidden="true" />
+                Get Started Now <ArrowRight size={15} aria-hidden="true" />
               </Link>
-              <a
-                href="#how-it-works"
-                className="min-h-[44px] inline-flex items-center justify-center rounded-lg bg-white border border-[#E4E4E7] hover:border-[#111111] text-[#111111] text-[14px] font-medium px-5 py-3 transition-colors"
-              >
-                See How It Works
-              </a>
-            </div>
-
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-[#52525B]">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-[#155EEF]" aria-hidden="true" />
-                AI Photo Try-On
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-[#155EEF]" aria-hidden="true" />
-                Before &amp; After Comparison
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-[#155EEF]" aria-hidden="true" />
-                Smart Size &amp; Mix &amp; Match
-              </span>
             </div>
           </motion.div>
 
-          {/* Right column: Animated Interactive Clothing Try-On Demonstration */}
+          {/* Centered Interactive Clothing Try-On Preview Card */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
+            className="mt-12 max-w-[920px] mx-auto"
           >
-            <SkyBackdrop className="rounded-2xl p-4 sm:p-6">
-              <div className="rounded-xl bg-white border border-[#E4E4E7] shadow-[0_24px_50px_-24px_rgba(17,17,17,0.32)] overflow-hidden">
+            <div className="rounded-2xl bg-white border border-white/50 shadow-[0_32px_70px_-24px_rgba(6,71,217,0.55)] overflow-hidden">
                 {/* Top status bar */}
                 <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#E4E4E7] bg-[#FAFAFA]">
                   <div className="flex items-center gap-2">
@@ -262,10 +241,9 @@ export function HeroSection() {
                   </div>
                 </div>
               </div>
-            </SkyBackdrop>
-          </motion.div>
-        </div>
-      </div>
+            </motion.div>
+          </div>
+      </SkyBackdrop>
     </section>
   );
 }
