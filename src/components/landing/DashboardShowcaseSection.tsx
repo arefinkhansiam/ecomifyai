@@ -26,7 +26,7 @@ export function DashboardShowcaseSection() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
 
   return (
-    <section className="bg-[#F8FAFC] text-[#101828] border-t border-dashed border-slate-200">
+    <section className="bg-white text-[#101828] border-t border-dashed border-slate-200">
       <Shell className="px-6 py-16 sm:px-10 sm:py-24">
         <div className="mx-auto max-w-[760px] text-center">
           <ShortTag variant="sky">Merchant Workspace</ShortTag>

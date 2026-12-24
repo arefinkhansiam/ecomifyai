@@ -4,11 +4,6 @@ import { MovingBorderButton, ShortTag } from '@/components/landing/BlueprintPrim
 export function FinalCtaSection() {
   return (
     <section className="relative w-full border-t border-dashed border-slate-200 bg-white py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12 text-[#101828] overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-[#155EEF]/8 blur-[120px] rounded-full"
-      />
-
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="relative text-center max-w-2xl mx-auto">
           <h2 className="font-display text-3xl sm:text-4xl lg:text-[3.1rem] leading-[1.1] font-black tracking-[-0.03em] text-[#101828]">

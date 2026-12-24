@@ -22,13 +22,7 @@ export function HeroSection() {
   const activeCategory = CATEGORIES[catIndex];
 
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFF] to-[#F5F7FA] pt-28 pb-16 sm:pt-36 sm:pb-24 text-[#101828]">
-      {/* Subtle Easibie Blue Ambient Glow on White */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[380px] rounded-full bg-[#155EEF]/10 blur-[120px]"
-      />
-
+    <section className="relative w-full overflow-hidden bg-white pt-28 pb-16 sm:pt-36 sm:pb-24 text-[#101828]">
       <div className="relative z-10 mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="font-display text-4xl xs:text-5xl sm:text-6xl lg:text-[4.25rem] font-black tracking-[-0.035em] leading-[1.06] text-[#101828]">

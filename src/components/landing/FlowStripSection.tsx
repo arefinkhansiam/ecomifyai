@@ -103,7 +103,7 @@ export function FlowStripSection() {
   ];
 
   return (
-    <section className="bg-[#F8FAFC] text-[#101828] border-t border-dashed border-slate-200">
+    <section className="bg-white text-[#101828] border-t border-dashed border-slate-200">
       <Shell className="relative px-6 py-16 sm:px-10 sm:py-24">
         <Node className="left-0 top-0" />
         <div className="mx-auto max-w-2xl text-center">

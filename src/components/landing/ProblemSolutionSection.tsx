@@ -63,11 +63,6 @@ export function ProblemSolutionSection() {
 
   return (
     <section className="relative w-full bg-white border-t border-dashed border-slate-200 overflow-hidden text-[#101828]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 size-[460px] rounded-full bg-[#155EEF]/8 blur-[140px]"
-      />
-
       <Shell className="relative bg-white">
         <Node className="left-0 top-0" />
         <div className="relative px-6 py-20 sm:px-10 lg:px-16">

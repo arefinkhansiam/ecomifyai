@@ -50,7 +50,7 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="bg-[#F8FAFC] text-[#101828] border-t border-dashed border-slate-200">
+    <section className="bg-white text-[#101828] border-t border-dashed border-slate-200">
       <Shell className="px-6 py-16 sm:px-10 sm:py-24">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">

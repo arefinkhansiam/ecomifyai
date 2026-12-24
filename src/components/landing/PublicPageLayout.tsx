@@ -35,11 +35,7 @@ export function PublicPageLayout({
       <div className="min-h-screen bg-white text-[#101828] selection:bg-[#155EEF]/15 selection:text-[#101828] font-sans antialiased">
         <LandingNavbar />
         <main>
-          <section className="relative overflow-hidden border-b border-dashed border-slate-200 bg-gradient-to-b from-[#FFFFFF] to-[#F8FAFC] pt-32 pb-16 sm:pt-36 sm:pb-20">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-[#155EEF]/8 blur-[120px]"
-            />
+          <section className="relative overflow-hidden border-b border-dashed border-slate-200 bg-white pt-32 pb-16 sm:pt-36 sm:pb-20">
             <div className="relative mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-[780px] text-center">
                 {badge && (
