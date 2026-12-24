@@ -49,7 +49,6 @@ export function Pill({
 }
 
 export function ShortTag({
-  variant = 'blue',
   dot = true,
   children,
   className,
@@ -59,48 +58,15 @@ export function ShortTag({
   children: ReactNode;
   className?: string;
 }) {
-  const isBlue = variant === 'blue';
   return (
     <span
       className={cn(
-        'relative inline-flex group rounded-full p-[1.8px] overflow-hidden transition-transform duration-300 hover:scale-105 select-none shrink-0',
+        'icon-3d-blue inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[0.7rem] font-extrabold uppercase tracking-[0.14em] leading-none text-white select-none shrink-0 transition-transform duration-200 hover:scale-[1.03]',
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute inset-[-150%] animate-border-spin opacity-35 blur-md pointer-events-none',
-          isBlue
-            ? 'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_25%,#60A5FA_50%,#1D4ED8_75%,#155EEF_100%)]'
-            : 'bg-[conic-gradient(from_0deg_at_50%_50%,#60A5FA_0%,#DBEAFE_30%,#155EEF_60%,#3B82F6_85%,#60A5FA_100%)]',
-        )}
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute inset-[-150%] animate-border-spin pointer-events-none',
-          isBlue
-            ? 'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_25%,#60A5FA_50%,#1D4ED8_75%,#155EEF_100%)]'
-            : 'bg-[conic-gradient(from_0deg_at_50%_50%,#60A5FA_0%,#DBEAFE_30%,#155EEF_60%,#3B82F6_85%,#60A5FA_100%)]',
-        )}
-      />
-      <span
-        className={cn(
-          'relative z-10 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.14em] leading-none',
-          isBlue ? 'bg-[#EEF4FF] text-[#155EEF]' : 'bg-white text-[#155EEF]',
-        )}
-      >
-        {dot && (
-          <span
-            className={cn(
-              'size-1.5 rounded-full animate-pulse',
-              isBlue ? 'bg-[#155EEF]' : 'bg-[#3B82F6]',
-            )}
-          />
-        )}
-        {children}
-      </span>
+      {dot && <span className="size-1.5 rounded-full bg-white animate-pulse" />}
+      <span>{children}</span>
     </span>
   );
 }

@@ -74,12 +74,12 @@ export function ProblemSolutionSection() {
           <div className="grid lg:grid-cols-[1fr_1.15fr] items-center gap-12 lg:gap-14 relative z-10">
             {/* Left Column */}
             <Reveal className="flex flex-col items-center text-center lg:items-start lg:text-left">
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-gradient-to-b from-[#FFFFFF] via-[#F5F8FF] to-[#E8F0FE] shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.95),inset_0_-2px_4px_rgba(21,94,239,0.12),0_8px_20px_-4px_rgba(21,94,239,0.18)] select-none">
-                <span className="relative flex size-2.5 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#155EEF] opacity-65" />
-                  <span className="relative inline-flex size-2.5 rounded-full bg-[#155EEF]" />
+              <div className="icon-3d-blue inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full select-none">
+                <span className="relative flex size-2 items-center justify-center">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-white" />
                 </span>
-                <span className="font-display text-[11px] sm:text-xs font-black uppercase tracking-[0.16em] text-[#155EEF]">
+                <span className="font-display text-[11px] sm:text-xs font-black uppercase tracking-[0.16em] text-white">
                   # THE PROBLEM
                 </span>
               </div>

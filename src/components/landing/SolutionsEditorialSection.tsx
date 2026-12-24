@@ -67,7 +67,7 @@ function AudienceBlock({
               )}
             >
               <div>
-                <span className="inline-block rounded-full border border-[#D1E0FF] bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#155EEF]">
+                <span className="icon-3d-blue inline-block rounded-full px-3 py-1 text-[11px] font-bold text-white">
                   {item.k}
                 </span>
                 <h3 className="mt-4 text-[1.05rem] font-bold text-[#101828]">{item.t}</h3>
