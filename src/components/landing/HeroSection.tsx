@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowRight,
-  Check,
+  Star,
+  Store,
+  TrendingUp,
   Sparkles,
   Shirt,
   Ruler,
@@ -83,20 +85,24 @@ export function HeroSection() {
               Start free with 10 credits
             </MovingBorderButton>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs text-[#667085] font-medium">
-              <span className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-[#155EEF]" />
-                <span>No shopper login required</span>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 text-xs font-semibold text-[#344054]">
+              <span className="surface-3d inline-flex items-center gap-2 rounded-full border border-slate-200 px-3.5 py-1.5">
+                <span className="inline-flex items-center gap-0.5 text-[#F59E0B]" aria-label="5 star rating">
+                  {[0, 1, 2, 3, 4].map((star) => (
+                    <Star key={star} className="size-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+                  ))}
+                </span>
+                <span>4.9/5 Customer Rating</span>
               </span>
-              <span className="hidden sm:inline text-slate-300">&bull;</span>
-              <span className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-[#155EEF]" />
-                <span>Shopify &amp; custom storefronts</span>
+
+              <span className="surface-3d inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5">
+                <Store className="size-3.5 text-[#155EEF]" />
+                <span>500+ Shops Using Easibie</span>
               </span>
-              <span className="hidden sm:inline text-slate-300">&bull;</span>
-              <span className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-[#155EEF]" />
-                <span>Free Plan ($0/mo) available</span>
+
+              <span className="surface-3d inline-flex items-center gap-1.5 rounded-full border border-[#D1E0FF] px-3.5 py-1.5 text-[#155EEF]">
+                <TrendingUp className="size-3.5 text-[#155EEF]" />
+                <span>+34% Retention Increase</span>
               </span>
             </div>
           </div>
@@ -296,21 +302,21 @@ export function HeroSection() {
             <div className="w-full max-w-2xl border-t border-dashed border-slate-200 pt-6 grid grid-cols-3 gap-4 text-center">
               <div>
                 <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#101828]">
-                  <Counter value={10} />
+                  <Counter value={4.9} decimals={1} suffix="/5" />
                 </p>
-                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Free monthly credits</p>
+                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">5-Star Customer Rating</p>
               </div>
               <div className="border-x border-dashed border-slate-200 px-2">
                 <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#155EEF]">
-                  <Counter value={4} />
+                  <Counter value={500} suffix="+" />
                 </p>
-                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Plans ($0 to $99/mo)</p>
+                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Shops Using Easibie</p>
               </div>
               <div>
                 <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#101828]">
-                  <Counter value={1} />
+                  <Counter value={34} prefix="+" suffix="%" />
                 </p>
-                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Universal credit wallet</p>
+                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Retention Increase</p>
               </div>
             </div>
 
