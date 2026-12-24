@@ -67,12 +67,16 @@ export function PricingCards() {
           return (
             <div
               key={plan.id}
-              className={`relative flex flex-col justify-between rounded-[22px] bg-white p-7 transition-all ${
+              className={`relative flex flex-col justify-between overflow-hidden rounded-[22px] bg-white p-7 transition-all duration-200 ${
                 isRecommended
-                  ? 'border-2 border-[#155EEF] shadow-[0_20px_48px_rgba(21,94,239,0.12)]'
-                  : 'border border-[#EAECF0] shadow-[0_6px_24px_rgba(16,24,40,0.04)]'
+                  ? 'border-2 border-[#155EEF] shadow-[0_24px_56px_rgba(21,94,239,0.14)]'
+                  : 'border border-[#EAECF0] shadow-[0_6px_24px_rgba(16,24,40,0.04)] hover:border-[#D1E0FF] hover:shadow-[0_14px_36px_rgba(16,24,40,0.07)]'
               }`}
             >
+              {isRecommended && (
+                <div className="absolute inset-x-0 top-0 h-1.5 bg-[#155EEF]" />
+              )}
+
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[14px] font-semibold uppercase tracking-wide text-[#344054]">
@@ -87,7 +91,7 @@ export function PricingCards() {
                 </div>
 
                 <div className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-[40px] font-bold tracking-[-0.03em] text-[#101828]">
+                  <span className="text-[42px] font-bold tracking-[-0.03em] text-[#101828]">
                     {plan.price}
                   </span>
                   <span className="text-[14px] text-[#667085]">{plan.unit}</span>
@@ -95,16 +99,16 @@ export function PricingCards() {
 
                 <p className="mt-2 text-[14px] leading-[1.55] text-[#667085]">{plan.tagline}</p>
 
-                <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-[#EAECF0] bg-[#F9FAFB] p-3">
+                <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-xl border border-[#EAECF0] bg-[#F9FAFB] p-3.5">
                   <div>
                     <p className="text-[11px] font-medium text-[#667085]">Monthly Credits</p>
-                    <p className="text-[15px] font-bold text-[#101828]">
+                    <p className="text-[16px] font-bold text-[#101828]">
                       {plan.monthlyCredits.toLocaleString()}
                     </p>
                   </div>
                   <div>
                     <p className="text-[11px] font-medium text-[#667085]">Product Limit</p>
-                    <p className="text-[15px] font-bold text-[#101828]">
+                    <p className="text-[16px] font-bold text-[#101828]">
                       Up to {plan.productLimit}
                     </p>
                   </div>
@@ -131,10 +135,10 @@ export function PricingCards() {
               <button
                 type="button"
                 onClick={go(plan)}
-                className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-[14px] font-semibold transition-colors cursor-pointer ${
+                className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-[14px] font-semibold transition-all cursor-pointer ${
                   isRecommended
-                    ? 'bg-[#155EEF] text-white hover:bg-[#104BCC] shadow-[0_2px_8px_rgba(21,94,239,0.25)]'
-                    : 'border border-[#D0D5DD] bg-white text-[#101828] hover:bg-[#F9FAFB]'
+                    ? 'bg-[#155EEF] text-white hover:bg-[#104BCC] shadow-[0_4px_12px_rgba(21,94,239,0.28)]'
+                    : 'border border-[#D0D5DD] bg-white text-[#101828] hover:border-[#155EEF] hover:text-[#155EEF]'
                 }`}
               >
                 {plan.cta || `Choose ${plan.name}`}
@@ -147,9 +151,9 @@ export function PricingCards() {
 
       {/* Row 2: Wide Horizontal Free Plan Banner */}
       {freePlan && (
-        <div className="rounded-[22px] border border-[#EAECF0] bg-white p-6 sm:p-8 shadow-[0_6px_24px_rgba(16,24,40,0.04)]">
+        <div className="rounded-[22px] border border-[#EAECF0] bg-white p-6 sm:p-8 shadow-[0_6px_24px_rgba(16,24,40,0.04)] transition-colors hover:border-[#D1E0FF]">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="space-y-3 lg:max-w-[760px]">
+            <div className="space-y-3 lg:max-w-[780px]">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-[#EEF4FF] px-3 py-1 text-[12px] font-semibold text-[#155EEF]">
                   Free Plan

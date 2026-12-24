@@ -146,14 +146,14 @@ export function BenefitsGridSection() {
               >
                 <Link
                   to={card.to}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-[#EAECF0] bg-[#FCFCFD] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D1E0FF] hover:bg-white hover:shadow-[0_12px_32px_rgba(16,24,40,0.06)]"
+                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#EAECF0] bg-[#FCFCFD] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#155EEF]/40 hover:bg-white hover:shadow-[0_14px_34px_rgba(21,94,239,0.08)]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#155EEF] transition-colors group-hover:bg-[#155EEF] group-hover:text-white">
                         <Icon className="h-5 w-5" />
                       </span>
-                      <span className="rounded-full border border-[#EAECF0] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#475467]">
+                      <span className="rounded-full border border-[#EAECF0] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#475467] group-hover:border-[#D1E0FF] group-hover:text-[#155EEF] transition-colors">
                         {card.metric}
                       </span>
                     </div>
