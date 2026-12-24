@@ -5,18 +5,18 @@ import { toast } from "sonner";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
-import { downgradeToFreePlan } from "@/lib/billing.functions";
+import { switchWorkspacePlan } from "@/lib/billing.functions";
 import { PLANS, type Plan } from "@/components/PricingCards";
-import { PageHeader, SectionCard } from "@/components/dashboard/SaasPrimitives";
+import { normalizePlanId, UNIVERSAL_CREDIT_RULE_COPY, type PlanId } from "@/lib/plans";
+import { PageHeader } from "@/components/dashboard/SaasPrimitives";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Crown,
-  Gem,
   Loader2,
+  Rocket,
   Sparkles,
-  X,
   Zap,
 } from "lucide-react";
 
@@ -24,19 +24,19 @@ export const Route = createFileRoute("/_authenticated/dashboard/plans")({
   component: ChangePlanPage,
 });
 
-const ICONS: Record<Plan["id"], typeof Sparkles> = {
+const ICONS: Record<PlanId, typeof Sparkles> = {
   free: Sparkles,
   starter: Zap,
   growth: Crown,
-  pro: Gem,
+  scale: Rocket,
 };
 
 function ChangePlanPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const downgradeFree = useServerFn(downgradeToFreePlan);
-  const [currentPlan, setCurrentPlan] = useState<Plan["id"]>("free");
-  const [selected, setSelected] = useState<Plan["id"]>("free");
+  const switchPlanFn = useServerFn(switchWorkspacePlan);
+  const [currentPlan, setCurrentPlan] = useState<PlanId>("free");
+  const [selected, setSelected] = useState<PlanId>("free");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -48,7 +48,7 @@ function ChangePlanPage() {
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data }) => {
-        const p = ((data?.plan as Plan["id"]) ?? "free");
+        const p = normalizePlanId(data?.plan);
         setCurrentPlan(p);
         setSelected(p);
         setLoading(false);
@@ -59,13 +59,9 @@ function ChangePlanPage() {
     if (!user || targetPlan === currentPlan) return;
     setBusy(true);
     try {
-      if (targetPlan === "free") {
-        await downgradeFree();
-        toast.success("Switched to Free plan");
-        navigate({ to: "/dashboard/billing" });
-      } else {
-        window.location.href = `/checkout?plan=${targetPlan}`;
-      }
+      await switchPlanFn({ data: { plan: targetPlan } });
+      toast.success(`Switched to ${PLANS.find((p) => p.id === targetPlan)?.name ?? targetPlan} plan`);
+      navigate({ to: "/dashboard/billing" });
     } catch (e: any) {
       toast.error(e?.message || "Could not change plan");
     } finally {
@@ -77,7 +73,7 @@ function ChangePlanPage() {
     <DashboardShell title="Change Plan">
       <PageHeader
         title="Choose Your Workspace Plan"
-        description="Compare plan limits and switch tiers cleanly. Workspace preview mode — no external card charges are processed."
+        description={UNIVERSAL_CREDIT_RULE_COPY}
         actions={
           <Link
             to="/dashboard/billing"
@@ -124,8 +120,8 @@ function ChangePlanPage() {
                         Current Plan
                       </span>
                     ) : p.badge ? (
-                      <span className="rounded-md bg-[#F4F4F5] px-2.5 py-1 text-[11px] font-semibold text-[#09090B]">
-                        {p.badgeText || "Popular"}
+                      <span className="rounded-md bg-[#EEF4FF] px-2.5 py-1 text-[11px] font-semibold text-[#155EEF]">
+                        {p.badgeText || "Recommended"}
                       </span>
                     ) : null}
                   </div>
@@ -135,9 +131,19 @@ function ChangePlanPage() {
                     <p className="text-[12px] text-[#71717A] mt-0.5 m-0">{p.tagline}</p>
                   </div>
 
-                  <div className="mt-4 pb-4 border-b border-[#E4E4E7] flex items-baseline gap-1">
-                    <span className="text-[30px] font-bold text-[#09090B]">{p.price}</span>
-                    <span className="text-[12.5px] text-[#71717A]">{p.unit}</span>
+                  <div className="mt-4 pb-4 border-b border-[#E4E4E7]">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-[30px] font-bold text-[#09090B]">{p.price}</span>
+                      <span className="text-[12.5px] text-[#71717A]">{p.unit}</span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                      <span className="rounded bg-[#EEF4FF] px-2 py-0.5 text-[#155EEF]">
+                        {p.monthlyCredits.toLocaleString()} credits/mo
+                      </span>
+                      <span className="rounded bg-[#F4F4F5] px-2 py-0.5 text-[#09090B]">
+                        {p.productLimit} products
+                      </span>
+                    </div>
                   </div>
 
                   <ul className="mt-4 space-y-2">
@@ -147,56 +153,37 @@ function ChangePlanPage() {
                         <span>{f}</span>
                       </li>
                     ))}
-                    {(p.excluded ?? []).map((ex) => (
-                      <li key={ex} className="flex items-start gap-2 text-[12px] text-[#A1A1AA]">
-                        <X size={13} className="mt-0.5 shrink-0 text-[#D4D4D8]" />
-                        <span>{ex}</span>
-                      </li>
-                    ))}
                   </ul>
                 </div>
 
                 <button
                   type="button"
-                  disabled={busy || isCurrent}
+                  disabled={isCurrent || busy}
                   onClick={(e) => {
                     e.stopPropagation();
                     applyPlan(p.id);
                   }}
-                  className={`mt-6 w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[12.5px] font-semibold transition-colors ${
+                  className={`mt-5 w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors ${
                     isCurrent
-                      ? "border border-[#E4E4E7] bg-[#FAFAFA] text-[#71717A] cursor-default"
-                      : "bg-[#155EEF] hover:bg-[#1149C7] text-white"
-                  }`}
+                      ? "bg-[#F4F4F5] text-[#71717A] cursor-default"
+                      : "bg-[#155EEF] text-white hover:bg-[#1149C7]"
+                  } disabled:opacity-60`}
                 >
                   {busy && isSelected ? (
-                    <Loader2 size={13} className="animate-spin" />
-                  ) : !isCurrent ? (
-                    <ArrowRight size={13} />
-                  ) : null}
-                  {isCurrent
-                    ? "Active Plan"
-                    : p.id === "free"
-                      ? "Switch to Free"
-                      : `Switch to ${p.name}`}
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : isCurrent ? (
+                    "Active Plan"
+                  ) : (
+                    <>
+                      Switch to {p.name} <ArrowRight size={13} />
+                    </>
+                  )}
                 </button>
               </div>
             );
           })}
         </div>
       )}
-
-      <SectionCard className="mt-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[#52525B]">
-          <span>
-            Need help choosing a plan? Your existing products, size charts, and try-on history are
-            preserved when switching tiers.
-          </span>
-          <Link to="/dashboard/billing" className="font-medium text-[#155EEF] hover:underline">
-            Return to Plan &amp; Billing
-          </Link>
-        </div>
-      </SectionCard>
     </DashboardShell>
   );
 }

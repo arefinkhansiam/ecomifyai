@@ -6,20 +6,21 @@ import { PricingCards } from "@/components/PricingCards";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Easibie Pricing — Free, Starter, Growth, Pro" },
-      { name: "description", content: "Simple plans for stores of every size. Start free and upgrade when you scale." },
+      { title: "Easibie Pricing — Free, Starter, Growth, Scale" },
+      { name: "description", content: "Simple plans with one universal credit wallet. Start free and upgrade when you scale." },
     ],
   }),
   component: PricingPage,
 });
 
 const COMPARE = [
-  { label: "Try-On products", free: "1", pro: "Unlimited" },
-  { label: "Shareable link & QR code", free: true, pro: true },
-  { label: "Remove Easibie branding", free: false, pro: true },
-  { label: "Custom viewer skin", free: false, pro: true },
-  { label: "Brand colours & gradient", free: false, pro: true },
-  { label: "Analytics dashboard", free: false, pro: true },
+  { label: "Monthly credits", free: "10", pro: "1,000" },
+  { label: "Active product limit", free: "5", pro: "200" },
+  { label: "AI Photo Try-On", free: true, pro: true },
+  { label: "E-commerce Utility Tools", free: true, pro: true },
+  { label: "Custom storefront branding", free: false, pro: true },
+  { label: "Shopify integration", free: false, pro: true },
+  { label: "Advanced analytics & recommendations", free: false, pro: true },
   { label: "Priority support", free: false, pro: true },
 ] as const;
 
@@ -56,7 +57,7 @@ function PricingPage() {
           <div className="grid grid-cols-[1.6fr_1fr_1fr] text-sm">
             <div className="text-[11px] text-[#8A83AB] font-bold uppercase tracking-wider py-4">What you'll get</div>
             <div className="text-center text-[12px] font-bold text-[#6B6689] py-4">Free</div>
-            <div className="text-center text-[12px] font-bold text-white py-3 bg-[#1F1747] rounded-t-2xl">Pro</div>
+            <div className="text-center text-[12px] font-bold text-white py-3 bg-[#1F1747] rounded-t-2xl">Scale</div>
             {COMPARE.map((row, i) => (
               <div key={row.label} className="contents">
                 <div className="py-4 text-[13px] text-[#4B4368] border-t border-[#E4DEF7]">{row.label}</div>
@@ -88,7 +89,7 @@ function PricingPage() {
           {[
             { q: "How does the free trial work?", a: "Paid plans start with a 7-day trial period. You can switch back to the Free plan anytime from Billing." },
             { q: "Can I change my plan later?", a: "Yes. Upgrade or downgrade anytime from your dashboard Billing page." },
-            { q: "How many try-ons can I generate?", a: "Free covers 1 product. Starter covers 10, Growth covers 50, and Pro is unlimited." },
+            { q: "How many products and credits do I get?", a: "Free includes 10 credits & 5 products, Starter includes 250 credits & 10 products, Growth includes 500 credits & 50 products, and Scale includes 1,000 credits & 200 products." },
             { q: "Will the try-ons work on my store?", a: "Yes. Copy the one-line widget script or Shopify Liquid snippet from Embed & Share to add it to your product pages." },
             { q: "Is my shopper data safe?", a: "Shopper photos are processed to generate the requested try-on preview image." },
             { q: "How do I get support?", a: "Use the Contact support link in your dashboard or email support@easibie.app." },

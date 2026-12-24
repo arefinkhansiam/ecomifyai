@@ -41,6 +41,7 @@ import { Route as AuthenticatedDashboardReviewsRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardShopifyRouteImport } from './routes/_authenticated/dashboard.shopify'
 import { Route as AuthenticatedDashboardStorefrontRouteImport } from './routes/_authenticated/dashboard.storefront'
+import { Route as AuthenticatedDashboardToolsRouteImport } from './routes/_authenticated/dashboard.tools'
 import { Route as AuthenticatedDashboardUploadRouteImport } from './routes/_authenticated/dashboard.upload'
 import { Route as AuthenticatedDashboardUpsellRouteImport } from './routes/_authenticated/dashboard.upsell'
 import { Route as ApiPublicArComposeRouteImport } from './routes/api/public/ar-compose'
@@ -243,6 +244,12 @@ const AuthenticatedDashboardStorefrontRoute =
     path: '/dashboard/storefront',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardToolsRoute =
+  AuthenticatedDashboardToolsRouteImport.update({
+    id: '/dashboard/tools',
+    path: '/dashboard/tools',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardUploadRoute =
   AuthenticatedDashboardUploadRouteImport.update({
     id: '/dashboard/upload',
@@ -393,6 +400,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/storefront': typeof AuthenticatedDashboardStorefrontRoute
+  '/dashboard/tools': typeof AuthenticatedDashboardToolsRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/dashboard/upsell': typeof AuthenticatedDashboardUpsellRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
@@ -447,6 +455,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/dashboard/storefront': typeof AuthenticatedDashboardStorefrontRoute
+  '/dashboard/tools': typeof AuthenticatedDashboardToolsRoute
   '/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/dashboard/upsell': typeof AuthenticatedDashboardUpsellRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
@@ -504,6 +513,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/shopify': typeof AuthenticatedDashboardShopifyRoute
   '/_authenticated/dashboard/storefront': typeof AuthenticatedDashboardStorefrontRoute
+  '/_authenticated/dashboard/tools': typeof AuthenticatedDashboardToolsRoute
   '/_authenticated/dashboard/upload': typeof AuthenticatedDashboardUploadRoute
   '/_authenticated/dashboard/upsell': typeof AuthenticatedDashboardUpsellRoute
   '/api/public/ar-compose': typeof ApiPublicArComposeRoute
@@ -561,6 +571,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/shopify'
     | '/dashboard/storefront'
+    | '/dashboard/tools'
     | '/dashboard/upload'
     | '/dashboard/upsell'
     | '/api/public/ar-compose'
@@ -615,6 +626,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/shopify'
     | '/dashboard/storefront'
+    | '/dashboard/tools'
     | '/dashboard/upload'
     | '/dashboard/upsell'
     | '/api/public/ar-compose'
@@ -671,6 +683,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/shopify'
     | '/_authenticated/dashboard/storefront'
+    | '/_authenticated/dashboard/tools'
     | '/_authenticated/dashboard/upload'
     | '/_authenticated/dashboard/upsell'
     | '/api/public/ar-compose'
@@ -954,6 +967,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardStorefrontRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/tools': {
+      id: '/_authenticated/dashboard/tools'
+      path: '/dashboard/tools'
+      fullPath: '/dashboard/tools'
+      preLoaderRoute: typeof AuthenticatedDashboardToolsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/upload': {
       id: '/_authenticated/dashboard/upload'
       path: '/dashboard/upload'
@@ -1152,6 +1172,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardShopifyRoute: typeof AuthenticatedDashboardShopifyRoute
   AuthenticatedDashboardStorefrontRoute: typeof AuthenticatedDashboardStorefrontRoute
+  AuthenticatedDashboardToolsRoute: typeof AuthenticatedDashboardToolsRoute
   AuthenticatedDashboardUploadRoute: typeof AuthenticatedDashboardUploadRoute
   AuthenticatedDashboardUpsellRoute: typeof AuthenticatedDashboardUpsellRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
@@ -1180,6 +1201,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
   AuthenticatedDashboardShopifyRoute: AuthenticatedDashboardShopifyRoute,
   AuthenticatedDashboardStorefrontRoute: AuthenticatedDashboardStorefrontRoute,
+  AuthenticatedDashboardToolsRoute: AuthenticatedDashboardToolsRoute,
   AuthenticatedDashboardUploadRoute: AuthenticatedDashboardUploadRoute,
   AuthenticatedDashboardUpsellRoute: AuthenticatedDashboardUpsellRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,

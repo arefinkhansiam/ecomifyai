@@ -358,9 +358,18 @@ export function MobileCustomerTryOn({
           captureBase64: dataUrl,
           mode: "fashion",
           subtype: subtype ?? undefined,
+          idempotencyKey: crypto.randomUUID(),
+          sessionId,
+          isRegeneration: Boolean(aiResultUrl),
         }),
       });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 402 || j?.error === "insufficient_credits") {
+        throw new Error(
+          j?.message ||
+            "You're out of credits. Upgrade your plan or purchase additional credits to continue.",
+        );
+      }
       if (!r.ok) throw new Error(j?.error || `Try-on failed (${r.status})`);
       if (j?.fallback || !j?.imageUrl) {
         throw new Error(

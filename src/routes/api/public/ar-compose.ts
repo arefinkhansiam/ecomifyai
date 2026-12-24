@@ -7,6 +7,9 @@ const Input = z.object({
   mode: z.enum(["fashion", "furniture", "makeup", "eyewear", "jewellery", "clothing"]),
   subtype: z.enum(["top", "bottom", "accessory", "jewellery", "glasses", "sunglasses", "ring", "bracelet", "watch", "earrings", "necklace", "chair", "sofa", "table", "bed", "cabinet"]).optional(),
   environmentStyle: z.string().max(120).optional(),
+  idempotencyKey: z.string().max(120).optional(),
+  sessionId: z.string().max(120).optional(),
+  isRegeneration: z.boolean().optional(),
 });
 
 async function fetchAsDataUrl(url: string): Promise<string> {
@@ -39,22 +42,48 @@ export const Route = createFileRoute("/api/public/ar-compose")({
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
         let parsedBody: unknown = null;
+        let reservedLedgerId: string | undefined;
         try {
           parsedBody = await request.json();
           const data = Input.parse(parsedBody);
           const captureDataUrl = normalizeCapture(data.captureBase64);
 
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const {
+            reserveMerchantCredits,
+            finalizeMerchantCreditReservation,
+            refundMerchantCreditReservation,
+          } = await import("@/lib/credits.server");
 
           const { data: prod, error } = await supabaseAdmin
             .from("ar_products")
-            .select("id, original_image_url, processed_image_url, extra_images, is_public, status, ar_mode, ar_subtype")
+            .select("id, user_id, original_image_url, processed_image_url, extra_images, is_public, status, ar_mode, ar_subtype")
             .eq("id", data.productId)
             .maybeSingle();
           if (error || !prod) return Response.json({ error: "Product not found" }, { status: 404, headers: CORS });
           if (!prod.is_public || prod.status !== "ready") {
             return Response.json({ error: "Product not available" }, { status: 403, headers: CORS });
           }
+
+          // Reserve 1 universal credit from the merchant wallet before invoking Gemini
+          const reservation = await reserveMerchantCredits({
+            merchantId: (prod as any).user_id,
+            featureId: data.isRegeneration ? "ai_photo_tryon_regeneration" : "ai_photo_tryon",
+            idempotencyKey: data.idempotencyKey,
+            referenceId: data.sessionId || prod.id,
+          });
+          if (!reservation.ok) {
+            return Response.json(
+              {
+                error: reservation.error || "insufficient_credits",
+                message: reservation.message,
+                availableCredits: reservation.availableCredits,
+                requiredCredits: reservation.requiredCredits ?? 1,
+              },
+              { status: 402, headers: CORS },
+            );
+          }
+          reservedLedgerId = reservation.ledgerId;
           const subtype = (data.subtype ?? (prod as any).ar_subtype) as
             | "top" | "bottom" | "accessory" | "jewellery" | null | undefined;
 
@@ -67,7 +96,10 @@ export const Route = createFileRoute("/api/public/ar-compose")({
           const extras = ((prod as any).extra_images as string[] | null) ?? [];
           for (const p of extras) if (p && !paths.includes(p)) paths.push(p);
 
-          if (paths.length === 0) return successfulFallback(captureDataUrl, "product_image_missing");
+          if (paths.length === 0) {
+            await refundMerchantCreditReservation(reservedLedgerId, "product_image_missing");
+            return successfulFallback(captureDataUrl, "product_image_missing");
+          }
 
           const signed = await Promise.all(paths.map(async (p) => {
             // If already a fully-qualified URL, use as-is.
@@ -76,12 +108,18 @@ export const Route = createFileRoute("/api/public/ar-compose")({
             return s?.signedUrl ?? null;
           }));
           const productUrls = signed.filter((u): u is string => !!u).slice(0, 5);
-          if (productUrls.length === 0) return successfulFallback(captureDataUrl, "product_image_unavailable");
+          if (productUrls.length === 0) {
+            await refundMerchantCreditReservation(reservedLedgerId, "product_image_unavailable");
+            return successfulFallback(captureDataUrl, "product_image_unavailable");
+          }
 
           const productDataUrls = await Promise.all(productUrls.map(fetchAsDataUrl));
 
           const key = process.env.LOVABLE_API_KEY;
-          if (!key) return successfulFallback(captureDataUrl, "AI not configured");
+          if (!key) {
+            await refundMerchantCreditReservation(reservedLedgerId, "ai_not_configured");
+            return successfulFallback(captureDataUrl, "AI not configured");
+          }
 
           const angleNote = productDataUrls.length > 1
             ? `Images 2 through ${productDataUrls.length + 1} are MULTIPLE ANGLES (front / back / side / detail) of the SAME product — use them together to understand the product's true shape, colour, fabric/material, and details from every side.`
@@ -125,11 +163,20 @@ export const Route = createFileRoute("/api/public/ar-compose")({
             }),
           });
 
-          if (r.status === 429) { console.warn("[ar-compose] gateway 429 busy"); return successfulFallback(captureDataUrl, "busy"); }
-          if (r.status === 402) { console.warn("[ar-compose] gateway 402 credits"); return successfulFallback(captureDataUrl, "credits_exhausted"); }
+          if (r.status === 429) {
+            console.warn("[ar-compose] gateway 429 busy");
+            await refundMerchantCreditReservation(reservedLedgerId, "gateway_429");
+            return successfulFallback(captureDataUrl, "busy");
+          }
+          if (r.status === 402) {
+            console.warn("[ar-compose] gateway 402 credits");
+            await refundMerchantCreditReservation(reservedLedgerId, "gateway_402");
+            return successfulFallback(captureDataUrl, "credits_exhausted");
+          }
           if (!r.ok) {
             const t = await r.text().catch(() => "");
             console.error("[ar-compose] gateway error", r.status, t.slice(0, 400));
+            await refundMerchantCreditReservation(reservedLedgerId, `gateway_${r.status}`);
             return successfulFallback(captureDataUrl, `AI error (${r.status}): ${t.slice(0, 120)}`);
           }
           const j = await r.json();
@@ -138,11 +185,17 @@ export const Route = createFileRoute("/api/public/ar-compose")({
             msg?.images?.[0]?.image_url?.url ?? msg?.images?.[0]?.url ?? undefined;
           if (!imageUrl) {
             console.error("[ar-compose] no image in response", JSON.stringify(j).slice(0, 500));
+            await refundMerchantCreditReservation(reservedLedgerId, "no_image_returned");
             return successfulFallback(captureDataUrl, "no_image_returned");
           }
-          return Response.json({ imageUrl, anglesUsed: productDataUrls.length }, { headers: CORS });
+          await finalizeMerchantCreditReservation(reservedLedgerId);
+          return Response.json({ imageUrl, anglesUsed: productDataUrls.length, creditsRemaining: reservation.availableCredits }, { headers: CORS });
 
         } catch (e: any) {
+          if (reservedLedgerId) {
+            const { refundMerchantCreditReservation } = await import("@/lib/credits.server");
+            await refundMerchantCreditReservation(reservedLedgerId, e?.message ?? "exception");
+          }
           const fallback = (parsedBody as any)?.captureBase64 ? normalizeCapture(String((parsedBody as any).captureBase64)) : null;
           if (fallback) return successfulFallback(fallback, e?.message ?? "Bad request");
           return Response.json({ error: e?.message ?? "Bad request" }, { status: 400, headers: CORS });

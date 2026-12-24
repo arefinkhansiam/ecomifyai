@@ -6,7 +6,7 @@ import { MarketingShell } from "@/components/MarketingShell";
 import { useAuth } from "@/lib/use-auth";
 import { PLANS } from "@/components/PricingCards";
 
-const searchSchema = z.object({ plan: z.enum(["starter", "pro", "growth"]).optional() });
+const searchSchema = z.object({ plan: z.enum(["starter", "growth", "scale"]).optional() });
 
 export const Route = createFileRoute("/checkout")({
   validateSearch: searchSchema,
@@ -50,7 +50,7 @@ function Checkout() {
             <div className="flex items-center gap-2 text-sky-600 text-sm"><Info size={16} /> Workspace Plan Preview</div>
             <h3 className="text-slate-800 mt-2 font-display font-bold text-lg">Payment gateway not enabled</h3>
             <p className="text-sm mt-2 text-slate-500 leading-relaxed">
-              External payment processing is not part of this environment. You can explore Easibie&apos;s Live AR, 3D Model Editor, and Calibration Studio on the Free workspace tier.
+              External payment processing is not part of this environment. You can manage your workspace plan tier and universal credit wallet directly from the Billing dashboard.
             </p>
             <button
               type="button"

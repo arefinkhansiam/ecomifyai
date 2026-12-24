@@ -6,6 +6,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { generateAiHeroFromImage } from "@/lib/scan-ai.functions";
+import { checkProductCapacityFn } from "@/lib/credits.functions";
 import { createProcessingJob, registerAssetVersion, saveCalibration } from "@/lib/ar-pipeline.functions";
 import type { ProcessedImagePipelineOutput } from "@/lib/ar/image-processor";
 import { suggestInitialCalibration } from "@/lib/ar/auto-pipeline";
@@ -163,6 +164,14 @@ function UploadPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const generateHero = useServerFn(generateAiHeroFromImage);
+  const checkCapacity = useServerFn(checkProductCapacityFn);
+  const [capacity, setCapacity] = useState<{
+    allowed: boolean;
+    activeCount: number;
+    productLimit: number;
+    planName: string;
+    message: string | null;
+  } | null>(null);
   const registerVersion = useServerFn(registerAssetVersion);
   const createJob = useServerFn(createProcessingJob);
   const persistCalibration = useServerFn(saveCalibration);
@@ -289,6 +298,7 @@ function UploadPage() {
 
   useEffect(() => {
     if (!user) return;
+    checkCapacity().then(setCapacity).catch(() => {});
     supabase.from("user_plans").select("plan").eq("user_id", user.id).maybeSingle().then(({ data }) => {
       const p = (data?.plan as any) ?? "free";
       setPlan(p);
@@ -443,6 +453,13 @@ function UploadPage() {
     setTimeline(initialTimeline());
     setLogs([]);
     try {
+      const cap = await checkCapacity();
+      setCapacity(cap);
+      if (!cap.allowed) {
+        toast.error(cap.message || "Product limit reached for your plan.");
+        setBusy(false);
+        return;
+      }
       let path: string | null = null;
       let processedPath: string | null = null;
       if (file) {
@@ -726,9 +743,29 @@ function UploadPage() {
 
   return (
     <DashboardShell title="New Try-On">
-      <div className="mb-5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[22px] font-semibold text-[#09090B] m-0">New Try-On</h1>
+        {capacity && (
+          <div className="text-[12px] font-medium text-[#52525B] rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5">
+            Products: <strong className="text-[#09090B]">{capacity.activeCount}</strong> / {capacity.productLimit} ({capacity.planName})
+          </div>
+        )}
       </div>
+
+      {capacity && !capacity.allowed && (
+        <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-[13px] text-amber-950">
+            <div className="font-semibold">Product limit reached ({capacity.activeCount} / {capacity.productLimit})</div>
+            <div className="text-[12px] text-amber-800 mt-0.5">{capacity.message}</div>
+          </div>
+          <Link
+            to="/dashboard/plans"
+            className="rounded-lg bg-[#155EEF] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1149C7]"
+          >
+            Upgrade Plan
+          </Link>
+        </div>
+      )}
 
       <div className="w-full space-y-5">
         {/* Category + Product Details */}

@@ -31,6 +31,7 @@ import {
   Ruler,
   Search,
   Star,
+  Calculator,
   Layers,
 } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
@@ -65,6 +66,7 @@ const NAV_STOREFRONT = [
   { to: "/dashboard/storefront", label: "Storefront", tKey: "nav.storefront_workspace", icon: Palette },
   { to: "/dashboard/commerce", label: "Commerce & Sizing", tKey: "nav.commerce_sizing", icon: Ruler },
   { to: "/dashboard/embed", label: "Embed & Share", tKey: "nav.embed_share", icon: LinkIcon },
+  { to: "/dashboard/tools", label: "Utility Tools", tKey: "nav.tools", icon: Calculator },
   { to: "/dashboard/shopify", label: "Store Integration", tKey: "nav.store_integration", icon: ShoppingBag },
 ] as const;
 
