@@ -52,16 +52,18 @@ export function IntegrationStripSection() {
           <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-36 bg-gradient-to-r from-white via-white/90 to-transparent z-20" />
           <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-36 bg-gradient-to-l from-white via-white/90 to-transparent z-20" />
 
-          <div className="relative overflow-hidden group">
-            <div className="animate-marquee pause-on-hover flex w-max items-center gap-5 py-1">
+          <div className="relative overflow-hidden group py-2">
+            <div className="animate-marquee pause-on-hover flex w-max items-center gap-5 py-2">
               {[...ROW_1, ...ROW_1, ...ROW_1].map((item, idx) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={`r1-${item.label}-${idx}`}
-                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-5 py-2.5 text-sm font-semibold text-[#344054] transition-colors hover:border-[#155EEF] hover:text-[#155EEF]"
+                    className="surface-3d flex shrink-0 items-center gap-3 rounded-full border-0 px-5 py-2.5 text-sm font-bold text-[#101828] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <Icon className="size-4 text-[#155EEF]" />
+                    <span className="icon-3d-blue flex size-7 items-center justify-center rounded-full text-white">
+                      <Icon className="size-3.5" />
+                    </span>
                     <span>{item.label}</span>
                   </div>
                 );
@@ -69,16 +71,18 @@ export function IntegrationStripSection() {
             </div>
           </div>
 
-          <div className="relative overflow-hidden group">
-            <div className="animate-marquee-reverse pause-on-hover flex w-max items-center gap-5 py-1">
+          <div className="relative overflow-hidden group py-2">
+            <div className="animate-marquee-reverse pause-on-hover flex w-max items-center gap-5 py-2">
               {[...ROW_2, ...ROW_2, ...ROW_2].map((item, idx) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={`r2-${item.label}-${idx}`}
-                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-5 py-2.5 text-sm font-semibold text-[#344054] transition-colors hover:border-[#155EEF] hover:text-[#155EEF]"
+                    className="surface-3d flex shrink-0 items-center gap-3 rounded-full border-0 px-5 py-2.5 text-sm font-bold text-[#101828] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <Icon className="size-4 text-[#155EEF]" />
+                    <span className="icon-3d-blue flex size-7 items-center justify-center rounded-full text-white">
+                      <Icon className="size-3.5" />
+                    </span>
                     <span>{item.label}</span>
                   </div>
                 );
