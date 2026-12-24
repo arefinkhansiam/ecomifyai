@@ -33,28 +33,25 @@ const ROW_2 = [
 
 export function IntegrationStripSection() {
   return (
-    <section className="relative w-full border-t border-dashed border-zinc-800 bg-black py-16 sm:py-20 overflow-hidden text-white select-none">
+    <section className="relative w-full border-t border-dashed border-slate-200 bg-white py-16 sm:py-20 overflow-hidden text-[#101828] select-none">
       <div className="relative z-10 max-w-[80rem] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="text-center max-w-3xl mx-auto">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[3rem] font-black tracking-tight leading-[1.12]">
-            <span className="inline-block bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
-              Built for Modern
-            </span>{' '}
-            <span className="inline-block font-editorial italic font-normal text-4xl sm:text-5xl text-[#93C5FD]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[3rem] font-black tracking-tight leading-[1.12] text-[#101828]">
+            <span>Built for Modern</span>{' '}
+            <span className="inline-block font-editorial italic font-normal text-4xl sm:text-5xl text-[#155EEF]">
               Fashion Commerce
             </span>
           </h2>
-          <p className="mt-4 text-[0.95rem] sm:text-[1.05rem] leading-relaxed text-zinc-400 max-w-2xl mx-auto">
+          <p className="mt-4 text-[0.95rem] sm:text-[1.05rem] leading-relaxed text-[#667085] max-w-2xl mx-auto">
             Connect your catalog, standardize garment sizing, and launch customer-ready AI Photo
             Try-On across your storefront.
           </p>
         </div>
 
         <div className="mt-12 space-y-5 relative">
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-36 bg-gradient-to-r from-black via-black/90 to-transparent z-20" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-36 bg-gradient-to-l from-black via-black/90 to-transparent z-20" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-36 bg-gradient-to-r from-white via-white/90 to-transparent z-20" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-36 bg-gradient-to-l from-white via-white/90 to-transparent z-20" />
 
-          {/* Row 1: Forward */}
           <div className="relative overflow-hidden group">
             <div className="animate-marquee pause-on-hover flex w-max items-center gap-5 py-1">
               {[...ROW_1, ...ROW_1, ...ROW_1].map((item, idx) => {
@@ -62,9 +59,9 @@ export function IntegrationStripSection() {
                 return (
                   <div
                     key={`r1-${item.label}-${idx}`}
-                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-colors hover:border-[#155EEF] hover:text-white"
+                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-5 py-2.5 text-sm font-semibold text-[#344054] transition-colors hover:border-[#155EEF] hover:text-[#155EEF]"
                   >
-                    <Icon className="size-4 text-[#60A5FA]" />
+                    <Icon className="size-4 text-[#155EEF]" />
                     <span>{item.label}</span>
                   </div>
                 );
@@ -72,7 +69,6 @@ export function IntegrationStripSection() {
             </div>
           </div>
 
-          {/* Row 2: Reverse */}
           <div className="relative overflow-hidden group">
             <div className="animate-marquee-reverse pause-on-hover flex w-max items-center gap-5 py-1">
               {[...ROW_2, ...ROW_2, ...ROW_2].map((item, idx) => {
@@ -80,9 +76,9 @@ export function IntegrationStripSection() {
                 return (
                   <div
                     key={`r2-${item.label}-${idx}`}
-                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-colors hover:border-[#155EEF] hover:text-white"
+                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-5 py-2.5 text-sm font-semibold text-[#344054] transition-colors hover:border-[#155EEF] hover:text-[#155EEF]"
                   >
-                    <Icon className="size-4 text-[#93C5FD]" />
+                    <Icon className="size-4 text-[#155EEF]" />
                     <span>{item.label}</span>
                   </div>
                 );

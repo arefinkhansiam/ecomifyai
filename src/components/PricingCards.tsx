@@ -67,10 +67,10 @@ export function PricingCards() {
           return (
             <div
               key={plan.id}
-              className={`relative flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#09090b] p-7 transition-all duration-200 ${
+              className={`relative flex flex-col justify-between overflow-hidden rounded-[22px] bg-white p-7 transition-all duration-200 ${
                 isRecommended
-                  ? 'border-2 border-[#155EEF] shadow-[0_24px_64px_rgba(21,94,239,0.22)]'
-                  : 'border border-zinc-800 hover:border-zinc-700'
+                  ? 'border-2 border-[#155EEF] shadow-[0_20px_52px_rgba(21,94,239,0.14)]'
+                  : 'border border-slate-200 shadow-[0_6px_24px_rgba(16,24,40,0.04)] hover:border-slate-300'
               }`}
             >
               {isRecommended && (
@@ -79,11 +79,11 @@ export function PricingCards() {
 
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-zinc-300">
+                  <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#475467]">
                     {plan.name}
                   </span>
                   {isRecommended && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#155EEF]/20 border border-[#155EEF]/40 px-3 py-1 text-[11px] font-bold text-[#93C5FD]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF4FF] border border-[#D1E0FF] px-3 py-1 text-[11px] font-bold text-[#155EEF]">
                       <Sparkles className="h-3 w-3" />
                       Recommended
                     </span>
@@ -91,41 +91,41 @@ export function PricingCards() {
                 </div>
 
                 <div className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-[42px] font-black tracking-[-0.03em] text-white">
+                  <span className="text-[42px] font-black tracking-[-0.03em] text-[#101828]">
                     {plan.price}
                   </span>
-                  <span className="text-[14px] text-zinc-400">{plan.unit}</span>
+                  <span className="text-[14px] text-[#667085]">{plan.unit}</span>
                 </div>
 
-                <p className="mt-2 text-[14px] leading-[1.55] text-zinc-400">{plan.tagline}</p>
+                <p className="mt-2 text-[14px] leading-[1.55] text-[#667085]">{plan.tagline}</p>
 
-                <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-xl border border-zinc-800 bg-black p-3.5">
+                <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5">
                   <div>
-                    <p className="text-[11px] font-medium text-zinc-500">Monthly Credits</p>
-                    <p className="text-[16px] font-bold text-white">
+                    <p className="text-[11px] font-medium text-[#667085]">Monthly Credits</p>
+                    <p className="text-[16px] font-bold text-[#101828]">
                       {plan.monthlyCredits.toLocaleString()}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-medium text-zinc-500">Product Limit</p>
-                    <p className="text-[16px] font-bold text-white">
+                    <p className="text-[11px] font-medium text-[#667085]">Product Limit</p>
+                    <p className="text-[16px] font-bold text-[#101828]">
                       Up to {plan.productLimit}
                     </p>
                   </div>
                 </div>
 
-                <div className="my-6 border-t border-dashed border-zinc-800" />
+                <div className="my-6 border-t border-dashed border-slate-200" />
 
-                <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-zinc-500">
+                <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#667085]">
                   What&apos;s Included
                 </p>
                 <ul className="mt-3.5 space-y-2.5">
                   {plan.features.map((feat) => (
                     <li
                       key={feat}
-                      className="flex items-start gap-2.5 text-[13.5px] text-zinc-300"
+                      className="flex items-start gap-2.5 text-[13.5px] text-[#344054]"
                     >
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#155EEF]" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -137,8 +137,8 @@ export function PricingCards() {
                 onClick={go(plan)}
                 className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[14px] font-bold transition-all cursor-pointer ${
                   isRecommended
-                    ? 'bg-[#155EEF] text-white hover:bg-[#104BCC] shadow-[0_8px_24px_rgba(21,94,239,0.4)]'
-                    : 'border border-zinc-700 bg-zinc-900 text-white hover:border-[#155EEF] hover:bg-[#155EEF]'
+                    ? 'bg-[#155EEF] text-white hover:bg-[#104BCC] shadow-[0_8px_24px_rgba(21,94,239,0.28)]'
+                    : 'border border-slate-300 bg-white text-[#101828] hover:border-[#155EEF] hover:text-[#155EEF]'
                 }`}
               >
                 {plan.cta || `Choose ${plan.name}`}
@@ -151,34 +151,34 @@ export function PricingCards() {
 
       {/* Row 2: Wide Horizontal Free Plan Banner */}
       {freePlan && (
-        <div className="rounded-[22px] border border-dashed border-zinc-700 bg-[#09090b] p-6 sm:p-8">
+        <div className="rounded-[22px] border border-dashed border-slate-300 bg-[#F8FAFC] p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="space-y-3 lg:max-w-[780px]">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-[#155EEF]/20 border border-[#155EEF]/40 px-3 py-1 text-[12px] font-bold text-[#93C5FD]">
+                <span className="rounded-full bg-[#EEF4FF] border border-[#D1E0FF] px-3 py-1 text-[12px] font-bold text-[#155EEF]">
                   Free Plan
                 </span>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[28px] font-black tracking-[-0.02em] text-white">
+                  <span className="text-[28px] font-black tracking-[-0.02em] text-[#101828]">
                     {freePlan.price}
                   </span>
-                  <span className="text-[13.5px] text-zinc-400">{freePlan.unit}</span>
+                  <span className="text-[13.5px] text-[#667085]">{freePlan.unit}</span>
                 </div>
-                <span className="text-[13.5px] font-medium text-zinc-400">
+                <span className="text-[13.5px] font-medium text-[#475467]">
                   &bull; {freePlan.monthlyCredits} monthly credits &bull; Up to{' '}
                   {freePlan.productLimit} products
                 </span>
               </div>
 
-              <p className="text-[14.5px] text-zinc-400">{freePlan.tagline}</p>
+              <p className="text-[14.5px] text-[#667085]">{freePlan.tagline}</p>
 
               <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
                 {freePlan.features.map((feat) => (
                   <span
                     key={feat}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-300"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#344054]"
                   >
-                    <Check className="h-4 w-4 text-[#60A5FA]" />
+                    <Check className="h-4 w-4 text-[#155EEF]" />
                     {feat}
                   </span>
                 ))}
@@ -189,7 +189,7 @@ export function PricingCards() {
               <button
                 type="button"
                 onClick={go(freePlan)}
-                className="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-full border border-[#155EEF] bg-[#155EEF]/15 px-6 py-3 text-[14px] font-bold text-[#93C5FD] transition-colors hover:bg-[#155EEF] hover:text-white cursor-pointer"
+                className="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-full border border-[#155EEF] bg-[#EEF4FF] px-6 py-3 text-[14px] font-bold text-[#155EEF] transition-colors hover:bg-[#155EEF] hover:text-white cursor-pointer"
               >
                 Get Started Free
                 <ArrowRight className="h-4 w-4" />
@@ -199,7 +199,7 @@ export function PricingCards() {
         </div>
       )}
 
-      <p className="text-center text-[13px] text-zinc-500">{UNIVERSAL_CREDIT_RULE_COPY}</p>
+      <p className="text-center text-[13px] text-[#667085]">{UNIVERSAL_CREDIT_RULE_COPY}</p>
     </div>
   );
 }

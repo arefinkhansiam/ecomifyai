@@ -50,17 +50,13 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="bg-[#09090b] text-white border-t border-dashed border-zinc-800">
+    <section className="bg-[#F8FAFC] text-[#101828] border-t border-dashed border-slate-200">
       <Shell className="px-6 py-16 sm:px-10 sm:py-24">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <ShortTag variant="sky">FAQ</ShortTag>
-            <Heading
-              top="Frequently Asked"
-              bottom="Questions"
-              className="mt-5"
-            />
-            <p className="mt-3 text-[15px] leading-[1.6] text-zinc-400">
+            <Heading top="Frequently Asked" bottom="Questions" className="mt-5" />
+            <p className="mt-3 text-[15px] leading-[1.6] text-[#667085]">
               Clear answers about AI Photo Try-On, Smart Size, universal credits, and storefront
               setup.
             </p>
@@ -76,7 +72,7 @@ export function FaqSection() {
               </MovingBorderButton>
               <Link
                 to="/help"
-                className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-5 py-3 text-[14px] font-semibold text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-[14px] font-semibold text-[#344054] transition-colors hover:border-slate-400 hover:text-[#101828]"
               >
                 Help Center
               </Link>
@@ -89,8 +85,10 @@ export function FaqSection() {
               return (
                 <div
                   key={faq.question}
-                  className={`rounded-2xl border bg-[#000000] transition-colors ${
-                    isOpen ? 'border-[#155EEF]' : 'border-zinc-800'
+                  className={`rounded-2xl border bg-white transition-colors ${
+                    isOpen
+                      ? 'border-[#155EEF] shadow-[0_8px_24px_rgba(21,94,239,0.08)]'
+                      : 'border-slate-200'
                   }`}
                 >
                   <button
@@ -99,17 +97,17 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
                   >
-                    <span className="text-[15px] font-semibold text-white">{faq.question}</span>
+                    <span className="text-[15px] font-semibold text-[#101828]">{faq.question}</span>
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                        isOpen ? 'bg-[#155EEF] text-white' : 'bg-zinc-900 text-zinc-400'
+                        isOpen ? 'bg-[#155EEF] text-white' : 'bg-[#F8FAFC] text-[#475467]'
                       }`}
                     >
                       {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                     </span>
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-[14px] leading-[1.6] text-zinc-400">
+                    <div className="px-5 pb-4 text-[14px] leading-[1.6] text-[#667085]">
                       {faq.answer}
                     </div>
                   )}

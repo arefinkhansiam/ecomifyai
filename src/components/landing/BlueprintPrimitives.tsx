@@ -3,14 +3,14 @@ import { Link } from '@tanstack/react-router';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ */
-/* Viewfluence-Network Blueprint Primitives (Recolored to Easibie #155EEF) */
+/* Viewfluence-Network Blueprint Primitives (White + Easibie #155EEF)  */
 /* ------------------------------------------------------------------ */
 
 export function Shell({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        'mx-auto w-full max-w-[80rem] border-x border-dashed border-zinc-800',
+        'mx-auto w-full max-w-[80rem] border-x border-dashed border-slate-200',
         className,
       )}
     >
@@ -24,17 +24,23 @@ export function Node({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        'absolute z-10 size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/55',
+        'absolute z-10 size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-400',
         className,
       )}
     />
   );
 }
 
-export function Pill({ icon: Icon, children }: { icon: React.ComponentType<{ className?: string }>; children: string }) {
+export function Pill({
+  icon: Icon,
+  children,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  children: string;
+}) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-[0.78rem] font-semibold tracking-[-0.01em] text-zinc-200 backdrop-blur-md">
-      <Icon className="size-3.5 text-[#60A5FA]" />
+    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[0.78rem] font-semibold tracking-[-0.01em] text-[#101828] shadow-xs">
+      <Icon className="size-3.5 text-[#155EEF]" />
       {children}
     </span>
   );
@@ -62,7 +68,7 @@ export function ShortTag({
       <span
         aria-hidden="true"
         className={cn(
-          'absolute inset-[-150%] animate-border-spin opacity-60 blur-md pointer-events-none',
+          'absolute inset-[-150%] animate-border-spin opacity-35 blur-md pointer-events-none',
           isBlue
             ? 'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_25%,#60A5FA_50%,#1D4ED8_75%,#155EEF_100%)]'
             : 'bg-[conic-gradient(from_0deg_at_50%_50%,#60A5FA_0%,#DBEAFE_30%,#155EEF_60%,#3B82F6_85%,#60A5FA_100%)]',
@@ -80,16 +86,14 @@ export function ShortTag({
       <span
         className={cn(
           'relative z-10 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.14em] leading-none',
-          isBlue
-            ? 'bg-[#090D16] text-[#93C5FD]'
-            : 'bg-[#0A1224] text-[#DBEAFE]',
+          isBlue ? 'bg-[#EEF4FF] text-[#155EEF]' : 'bg-white text-[#155EEF]',
         )}
       >
         {dot && (
           <span
             className={cn(
               'size-1.5 rounded-full animate-pulse',
-              isBlue ? 'bg-[#155EEF]' : 'bg-[#60A5FA]',
+              isBlue ? 'bg-[#155EEF]' : 'bg-[#3B82F6]',
             )}
           />
         )}
@@ -111,12 +115,12 @@ export function Heading({
   return (
     <h2
       className={cn(
-        'font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-black leading-[1.08] tracking-[-0.03em] text-white',
+        'font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-black leading-[1.08] tracking-[-0.03em] text-[#101828]',
         className,
       )}
     >
-      <span className="block text-white">{top}</span>
-      <span className="block font-editorial italic font-normal text-[#93C5FD] mt-0.5">
+      <span className="block text-[#101828]">{top}</span>
+      <span className="block font-editorial italic font-normal text-[#155EEF] mt-0.5">
         {bottom}
       </span>
     </h2>
@@ -157,20 +161,20 @@ export function MovingBorderButton({
     'easibie-blue': {
       conic:
         'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_25%,#60A5FA_50%,#104BCC_75%,#155EEF_100%)]',
-      glow: 'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_25%,#60A5FA_50%,#104BCC_75%,#155EEF_100%)] opacity-75 blur-xl',
-      body: 'bg-gradient-to-b from-[#2563EB] via-[#155EEF] to-[#104BCC] text-white shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.45),inset_0_-2px_6px_rgba(0,0,0,0.35),0_10px_35px_rgba(21,94,239,0.5)] hover:shadow-[inset_0_2px_4px_rgba(255,255,255,0.65),0_16px_48px_rgba(21,94,239,0.7)]',
+      glow: 'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_25%,#60A5FA_50%,#104BCC_75%,#155EEF_100%)] opacity-45 blur-xl',
+      body: 'bg-gradient-to-b from-[#2563EB] via-[#155EEF] to-[#104BCC] text-white shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.45),0_10px_28px_rgba(21,94,239,0.28)] hover:shadow-[inset_0_2px_4px_rgba(255,255,255,0.6),0_14px_36px_rgba(21,94,239,0.38)]',
     },
     'sky-blue': {
       conic:
         'bg-[conic-gradient(from_0deg_at_50%_50%,#60A5FA_0%,#DBEAFE_30%,#155EEF_55%,#3B82F6_80%,#60A5FA_100%)]',
-      glow: 'bg-[conic-gradient(from_0deg_at_50%_50%,#60A5FA_0%,#DBEAFE_30%,#155EEF_55%,#3B82F6_80%,#60A5FA_100%)] opacity-70 blur-xl',
-      body: 'bg-gradient-to-b from-[#93C5FD] via-[#60A5FA] to-[#3B82F6] text-zinc-950 font-black shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.75),inset_0_-2px_6px_rgba(0,0,0,0.2),0_10px_35px_rgba(96,165,250,0.45)]',
+      glow: 'bg-[conic-gradient(from_0deg_at_50%_50%,#60A5FA_0%,#DBEAFE_30%,#155EEF_55%,#3B82F6_80%,#60A5FA_100%)] opacity-35 blur-xl',
+      body: 'bg-gradient-to-b from-[#EFF6FF] via-[#DBEAFE] to-[#BFDBFE] text-[#101828] font-bold shadow-sm',
     },
     'dark-glass': {
       conic:
-        'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#60A5FA_50%,#155EEF_100%)]',
-      glow: 'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#60A5FA_50%,#155EEF_100%)] opacity-45 blur-lg',
-      body: 'bg-gradient-to-b from-zinc-900 via-zinc-950 to-black text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_8px_25px_rgba(0,0,0,0.7)]',
+        'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_50%,#155EEF_100%)]',
+      glow: 'bg-[conic-gradient(from_0deg_at_50%_50%,#155EEF_0%,#93C5FD_50%,#155EEF_100%)] opacity-25 blur-lg',
+      body: 'bg-white text-[#101828] border border-slate-200 shadow-[0_6px_18px_rgba(16,24,40,0.06)] hover:bg-[#F8FAFC]',
     },
   };
 

@@ -32,13 +32,13 @@ export function PublicPageLayout({
 }: PublicPageLayoutProps) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#000000] text-white selection:bg-[#155EEF]/35 selection:text-white font-sans antialiased">
+      <div className="min-h-screen bg-white text-[#101828] selection:bg-[#155EEF]/15 selection:text-[#101828] font-sans antialiased">
         <LandingNavbar />
         <main>
-          <section className="relative overflow-hidden border-b border-dashed border-zinc-800 bg-[#000000] pt-32 pb-16 sm:pt-36 sm:pb-20">
+          <section className="relative overflow-hidden border-b border-dashed border-slate-200 bg-gradient-to-b from-[#FFFFFF] to-[#F8FAFC] pt-32 pb-16 sm:pt-36 sm:pb-20">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-[#155EEF]/18 blur-[130px]"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-[#155EEF]/8 blur-[120px]"
             />
             <div className="relative mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-[780px] text-center">
@@ -47,10 +47,10 @@ export function PublicPageLayout({
                     <ShortTag variant="blue">{badge}</ShortTag>
                   </div>
                 )}
-                <h1 className="font-display text-[34px] font-black leading-[1.1] tracking-[-0.03em] text-white sm:text-[50px]">
+                <h1 className="font-display text-[34px] font-black leading-[1.1] tracking-[-0.03em] text-[#101828] sm:text-[50px]">
                   {title}
                 </h1>
-                <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.6] text-zinc-400 sm:text-[18px]">
+                <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.6] text-[#667085] sm:text-[18px]">
                   {description}
                 </p>
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -64,7 +64,7 @@ export function PublicPageLayout({
                   </MovingBorderButton>
                   <Link
                     to={secondaryCtaTo}
-                    className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-6 py-3 text-[14.5px] font-semibold text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-[14.5px] font-semibold text-[#344054] transition-colors hover:border-slate-400 hover:text-[#101828]"
                   >
                     {secondaryCtaLabel}
                   </Link>

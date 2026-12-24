@@ -22,7 +22,7 @@ export const Route = createFileRoute('/')({
 function LandingPage() {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#000000] text-white selection:bg-[#155EEF]/35 selection:text-white font-sans antialiased">
+      <div className="min-h-screen bg-white text-[#101828] selection:bg-[#155EEF]/15 selection:text-[#101828] font-sans antialiased">
         <LandingNavbar />
         <main>
           <HeroSection />

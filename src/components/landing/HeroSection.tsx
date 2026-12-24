@@ -49,15 +49,11 @@ export function HeroSection() {
   const activeFit = FIT_PRESETS[selectedSize];
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#000000] pt-28 pb-16 sm:pt-36 sm:pb-24 text-white">
-      {/* Ambient Easibie Blue Radial Glows (replacing Viewfluence lime/pink) */}
+    <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFF] to-[#F5F7FA] pt-28 pb-16 sm:pt-36 sm:pb-24 text-[#101828]">
+      {/* Subtle Easibie Blue Ambient Glow on White */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-[#155EEF]/20 blur-[140px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 right-1/4 w-[460px] h-[300px] rounded-full bg-[#60A5FA]/10 blur-[130px]"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[380px] rounded-full bg-[#155EEF]/10 blur-[120px]"
       />
 
       <div className="relative z-10 mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-10">
@@ -66,22 +62,18 @@ export function HeroSection() {
             <ShortTag variant="blue">AI Photo Try-On &bull; Smart Size &bull; Utility Tools</ShortTag>
           </div>
 
-          <h1 className="font-display text-4xl xs:text-5xl sm:text-6xl lg:text-[4.25rem] font-black tracking-[-0.035em] leading-[1.06] text-white">
-            <span className="block bg-gradient-to-b from-white via-zinc-100 to-zinc-300 bg-clip-text text-transparent">
-              Let Shoppers Try
-            </span>
-            <span className="mt-1 inline-flex items-center justify-center gap-3">
-              <Shirt className="size-8 sm:size-12 text-[#60A5FA] shrink-0" />
-              <span className="font-editorial italic font-normal bg-gradient-to-r from-[#93C5FD] via-white to-[#60A5FA] bg-clip-text text-transparent">
+          <h1 className="font-display text-4xl xs:text-5xl sm:text-6xl lg:text-[4.25rem] font-black tracking-[-0.035em] leading-[1.06] text-[#101828]">
+            <span className="block">Let Shoppers Try</span>
+            <span className="mt-1 inline-flex flex-wrap items-center justify-center gap-3">
+              <Shirt className="size-8 sm:size-12 text-[#155EEF] shrink-0" />
+              <span className="font-editorial italic font-normal text-[#155EEF]">
                 {activeCategory}
               </span>
-              <span className="bg-gradient-to-b from-white to-zinc-300 bg-clip-text text-transparent">
-                Before Buying
-              </span>
+              <span>Before Buying</span>
             </span>
           </h1>
 
-          <p className="mt-5 mx-auto max-w-xl text-zinc-300 text-[15px] sm:text-[17.5px] leading-relaxed font-normal">
+          <p className="mt-5 mx-auto max-w-xl text-[#475467] text-[15px] sm:text-[17.5px] leading-relaxed font-normal">
             AI Photo Try-On, Smart Size, Size Guard, and built-in e-commerce utility tools. One
             universal credit wallet built for modern fashion stores.
           </p>
@@ -96,31 +88,31 @@ export function HeroSection() {
               Start free with 10 credits
             </MovingBorderButton>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs text-zinc-400 font-medium">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs text-[#667085] font-medium">
               <span className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-[#60A5FA]" />
+                <Check className="size-3.5 text-[#155EEF]" />
                 <span>No shopper login required</span>
               </span>
-              <span className="hidden sm:inline text-zinc-700">&bull;</span>
+              <span className="hidden sm:inline text-slate-300">&bull;</span>
               <span className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-[#60A5FA]" />
+                <Check className="size-3.5 text-[#155EEF]" />
                 <span>Shopify &amp; custom storefronts</span>
               </span>
-              <span className="hidden sm:inline text-zinc-700">&bull;</span>
+              <span className="hidden sm:inline text-slate-300">&bull;</span>
               <span className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-[#60A5FA]" />
+                <Check className="size-3.5 text-[#155EEF]" />
                 <span>Free Plan ($0/mo) available</span>
               </span>
             </div>
           </div>
         </div>
 
-        {/* Interactive Obsidian Workspace Stage */}
-        <div className="mt-12 sm:mt-14 mx-auto max-w-[980px] rounded-2xl border border-zinc-800 bg-[#09090b]/95 p-4 sm:p-6 shadow-[0_28px_80px_rgba(0,0,0,0.9)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-zinc-800 pb-4">
+        {/* Interactive White Workspace Stage */}
+        <div className="mt-12 sm:mt-14 mx-auto max-w-[980px] rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-[0_24px_64px_rgba(16,24,40,0.08)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-slate-200 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="size-2.5 rounded-full bg-[#155EEF] shadow-[0_0_10px_#155EEF] animate-pulse" />
-              <span className="text-xs sm:text-sm font-bold text-white">
+              <span className="size-2.5 rounded-full bg-[#155EEF] animate-pulse" />
+              <span className="text-xs sm:text-sm font-bold text-[#101828]">
                 Easibie AI Photo Try-On &amp; Smart Size Stage
               </span>
             </div>
@@ -129,7 +121,7 @@ export function HeroSection() {
               <div
                 role="tablist"
                 aria-label="Try-on comparison mode"
-                className="inline-flex items-center gap-1 rounded-full border border-zinc-800 bg-black p-1"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-[#F8FAFC] p-1"
               >
                 {[
                   { id: 'split' as const, label: 'Side-by-Side', icon: Columns2 },
@@ -148,7 +140,7 @@ export function HeroSection() {
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#155EEF] text-white'
-                          : 'text-zinc-400 hover:text-white'
+                          : 'text-[#475467] hover:text-[#101828]'
                       }`}
                     >
                       <Icon className="size-3.5" />
@@ -158,7 +150,7 @@ export function HeroSection() {
                 })}
               </div>
 
-              <div className="inline-flex items-center gap-1 rounded-full border border-zinc-800 bg-black p-1">
+              <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-[#F8FAFC] p-1">
                 {(['S', 'M', 'L'] as const).map((sz) => (
                   <button
                     key={sz}
@@ -166,8 +158,8 @@ export function HeroSection() {
                     onClick={() => setSelectedSize(sz)}
                     className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                       selectedSize === sz
-                        ? 'bg-[#60A5FA] text-zinc-950'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#155EEF] text-white'
+                        : 'text-[#475467] hover:text-[#101828]'
                     }`}
                   >
                     {sz}
@@ -181,8 +173,8 @@ export function HeroSection() {
             <div className="lg:col-span-8">
               {compareMode === 'split' && (
                 <div className="grid grid-cols-2 gap-3.5">
-                  <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black">
-                    <div className="border-b border-zinc-800 px-3 py-1.5 text-[11px] font-semibold text-zinc-400">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                    <div className="border-b border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#475467]">
                       Original Shopper Photo
                     </div>
                     <img
@@ -191,8 +183,8 @@ export function HeroSection() {
                       className="h-[260px] sm:h-[300px] w-full object-cover object-top"
                     />
                   </div>
-                  <div className="overflow-hidden rounded-xl border border-[#155EEF]/50 bg-black">
-                    <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-1.5 text-[11px] font-semibold text-[#60A5FA]">
+                  <div className="overflow-hidden rounded-xl border border-[#155EEF]/40 bg-[#EEF4FF]/40">
+                    <div className="flex items-center justify-between border-b border-[#D1E0FF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#155EEF]">
                       <span className="inline-flex items-center gap-1">
                         <Sparkles className="size-3" />
                         AI Photo Try-On
@@ -210,7 +202,7 @@ export function HeroSection() {
 
               {compareMode === 'slider' && (
                 <div className="space-y-3">
-                  <div className="relative mx-auto max-w-[380px] aspect-[4/4] overflow-hidden rounded-xl border border-zinc-800 bg-black select-none">
+                  <div className="relative mx-auto max-w-[380px] aspect-[4/4] overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC] select-none">
                     <img
                       src={demoAfter}
                       alt="AI Photo Try-On result"
@@ -227,16 +219,16 @@ export function HeroSection() {
                       />
                     </div>
                     <div
-                      className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#60A5FA]"
+                      className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-md"
                       style={{ left: `${sliderPos}%` }}
                     >
-                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 bg-zinc-950 text-[#60A5FA]">
+                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-[#155EEF] shadow">
                         <MoveHorizontal className="size-4" />
                       </div>
                     </div>
                   </div>
                   <div className="mx-auto max-w-[380px] flex items-center gap-3">
-                    <span className="text-[11px] text-zinc-400">Original</span>
+                    <span className="text-[11px] text-[#667085]">Original</span>
                     <input
                       type="range"
                       min={5}
@@ -246,15 +238,15 @@ export function HeroSection() {
                       aria-label="Before and after slider"
                       className="w-full accent-[#155EEF] cursor-pointer"
                     />
-                    <span className="text-[11px] font-semibold text-[#60A5FA]">Try-On</span>
+                    <span className="text-[11px] font-semibold text-[#155EEF]">Try-On</span>
                   </div>
                 </div>
               )}
 
               {compareMode === 'toggle' && (
-                <div className="mx-auto max-w-[380px] overflow-hidden rounded-xl border border-zinc-800 bg-black">
-                  <div className="flex items-center justify-between border-b border-zinc-800 px-3.5 py-2">
-                    <span className="text-[12px] font-semibold text-white">
+                <div className="mx-auto max-w-[380px] overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2">
+                    <span className="text-[12px] font-semibold text-[#101828]">
                       {showAfterToggle ? `AI Try-On (Size ${activeFit.size})` : 'Original Photo'}
                     </span>
                     <button
@@ -275,26 +267,26 @@ export function HeroSection() {
             </div>
 
             <div className="lg:col-span-4 space-y-3">
-              <div className="rounded-xl border border-zinc-800 bg-black p-4">
+              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400">
-                    <Ruler className="size-3.5 text-[#60A5FA]" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#667085]">
+                    <Ruler className="size-3.5 text-[#155EEF]" />
                     Smart Size Output
                   </span>
-                  <span className="rounded-full bg-[#155EEF]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#93C5FD]">
+                  <span className="rounded-full bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#155EEF]">
                     {activeFit.fit}
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-black text-white">Size {activeFit.size}</p>
-                <p className="mt-1 text-xs text-zinc-400">{activeFit.note}</p>
+                <p className="mt-2 text-2xl font-black text-[#101828]">Size {activeFit.size}</p>
+                <p className="mt-1 text-xs text-[#667085]">{activeFit.note}</p>
               </div>
 
-              <div className="rounded-xl border border-zinc-800 bg-black p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#60A5FA]">
+              <div className="rounded-xl border border-[#D1E0FF] bg-[#EEF4FF]/60 p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#155EEF]">
                   <ShieldCheck className="size-4" />
                   Size Guard Active
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#475467]">
                   Compares customer profile measurements with your saved garment chart before
                   checkout.
                 </p>
@@ -306,32 +298,32 @@ export function HeroSection() {
         {/* Proof Metrics Strip */}
         <Reveal delay={180}>
           <div className="mt-12 sm:mt-14 flex flex-col items-center gap-3.5 text-center">
-            <div className="w-full max-w-2xl border-t border-dashed border-zinc-800 pt-6 grid grid-cols-3 gap-4 text-center">
+            <div className="w-full max-w-2xl border-t border-dashed border-slate-200 pt-6 grid grid-cols-3 gap-4 text-center">
               <div>
-                <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-white">
+                <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#101828]">
                   <Counter value={10} />
                 </p>
-                <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">Free monthly credits</p>
+                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Free monthly credits</p>
               </div>
-              <div className="border-x border-dashed border-zinc-800 px-2">
-                <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#60A5FA]">
+              <div className="border-x border-dashed border-slate-200 px-2">
+                <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#155EEF]">
                   <Counter value={4} />
                 </p>
-                <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">Plans ($0 to $99/mo)</p>
+                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Plans ($0 to $99/mo)</p>
               </div>
               <div>
-                <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#93C5FD]">
+                <p className="font-display text-[1.4rem] sm:text-[1.75rem] font-black tracking-[-0.03em] text-[#101828]">
                   <Counter value={1} />
                 </p>
-                <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">Universal credit wallet</p>
+                <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5">Universal credit wallet</p>
               </div>
             </div>
 
-            <div className="mt-3 text-xs sm:text-sm text-zinc-400">
+            <div className="mt-3 text-xs sm:text-sm text-[#667085]">
               <span>Running a Shopify or custom online clothing store? </span>
               <Link
                 to="/integrations"
-                className="text-[#60A5FA] font-bold hover:underline inline-flex items-center gap-1"
+                className="text-[#155EEF] font-bold hover:underline inline-flex items-center gap-1"
               >
                 <span>Explore E-commerce Integration</span>
                 <ArrowRight className="size-3.5" />

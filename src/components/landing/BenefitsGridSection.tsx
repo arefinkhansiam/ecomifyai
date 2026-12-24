@@ -73,20 +73,20 @@ function MonitorVisual({ kind }: { kind: 'tryon' | 'sizing' | 'wallet' }) {
   if (kind === 'tryon') {
     return (
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] text-[#667085]">
           <span>Before &amp; After Render</span>
-          <span className="rounded-full bg-[#155EEF]/20 px-2 py-0.5 text-[#93C5FD] font-semibold">
+          <span className="rounded-full bg-[#EEF4FF] px-2 py-0.5 text-[#155EEF] font-semibold">
             2D Photo AI
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-center">
-            <p className="text-[10px] text-zinc-500">Customer</p>
-            <p className="mt-1 text-xs font-bold text-zinc-200">Uploaded Photo</p>
+          <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-2.5 text-center">
+            <p className="text-[10px] text-[#667085]">Customer</p>
+            <p className="mt-1 text-xs font-bold text-[#101828]">Uploaded Photo</p>
           </div>
-          <div className="rounded-lg border border-[#155EEF]/40 bg-[#155EEF]/10 p-2.5 text-center">
-            <p className="text-[10px] text-[#93C5FD]">Generated</p>
-            <p className="mt-1 text-xs font-bold text-white">Garment Applied</p>
+          <div className="rounded-lg border border-[#D1E0FF] bg-[#EEF4FF]/70 p-2.5 text-center">
+            <p className="text-[10px] text-[#155EEF]">Generated</p>
+            <p className="mt-1 text-xs font-bold text-[#101828]">Garment Applied</p>
           </div>
         </div>
       </div>
@@ -96,9 +96,9 @@ function MonitorVisual({ kind }: { kind: 'tryon' | 'sizing' | 'wallet' }) {
   if (kind === 'sizing') {
     return (
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] text-[#667085]">
           <span>Recommended Fit</span>
-          <span className="inline-flex items-center gap-1 text-[#60A5FA] font-semibold">
+          <span className="inline-flex items-center gap-1 text-[#155EEF] font-semibold">
             <ShieldCheck className="size-3" />
             Size Guard OK
           </span>
@@ -111,7 +111,7 @@ function MonitorVisual({ kind }: { kind: 'tryon' | 'sizing' | 'wallet' }) {
                 'flex-1 rounded-lg py-1.5 text-center text-xs font-bold',
                 sz === 'M'
                   ? 'bg-[#155EEF] text-white'
-                  : 'border border-zinc-800 bg-zinc-950 text-zinc-400',
+                  : 'border border-slate-200 bg-[#F8FAFC] text-[#475467]',
               )}
             >
               {sz}
@@ -124,24 +124,23 @@ function MonitorVisual({ kind }: { kind: 'tryon' | 'sizing' | 'wallet' }) {
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between text-[11px] text-zinc-400">
+      <div className="flex items-center justify-between text-[11px] text-[#667085]">
         <span>Growth Plan Wallet</span>
-        <span className="font-bold text-[#93C5FD]">420 / 500</span>
+        <span className="font-bold text-[#155EEF]">420 / 500</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-900">
-        <div className="h-full w-[84%] rounded-full bg-gradient-to-r from-[#155EEF] to-[#60A5FA]" />
+      <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF4FF]">
+        <div className="h-full w-[84%] rounded-full bg-[#155EEF]" />
       </div>
-      <p className="text-[11px] text-zinc-500">Shared across Try-On &amp; Utility Tools</p>
+      <p className="text-[11px] text-[#667085]">Shared across Try-On &amp; Utility Tools</p>
     </div>
   );
 }
 
 export function BenefitsGridSection() {
   return (
-    <section className="relative w-full bg-[#000000] text-white">
-      <Shell className="relative border-t border-dashed border-zinc-800">
-        {/* Top 3-column dashed summary strip */}
-        <div className="grid border-b border-dashed border-zinc-800 md:grid-cols-3">
+    <section className="relative w-full bg-white text-[#101828]">
+      <Shell className="relative border-t border-dashed border-slate-200">
+        <div className="grid border-b border-dashed border-slate-200 md:grid-cols-3">
           {[
             {
               t: 'AI Photo Try-On without 3D models',
@@ -160,47 +159,39 @@ export function BenefitsGridSection() {
               key={item.t}
               className={cn(
                 'relative px-8 py-8 flex flex-col items-center text-center md:items-start md:text-left',
-                i < 2 && 'border-b border-dashed border-zinc-800 md:border-r md:border-b-0',
+                i < 2 && 'border-b border-dashed border-slate-200 md:border-r md:border-b-0',
               )}
             >
-              <p className="text-[0.9rem] font-bold tracking-[-0.015em] text-white">{item.t}</p>
-              <p className="mt-1.5 text-[0.82rem] text-zinc-400">{item.s}</p>
+              <p className="text-[0.9rem] font-bold tracking-[-0.015em] text-[#101828]">{item.t}</p>
+              <p className="mt-1.5 text-[0.82rem] text-[#667085]">{item.s}</p>
             </div>
           ))}
         </div>
 
-        {/* 3 Monitor Cards */}
         <div className="grid md:grid-cols-3">
           {MONITOR_CARDS.map((c, i) => (
             <div
               key={c.label}
               className={cn(
                 'relative px-8 py-10 flex flex-col items-center text-center md:items-start md:text-left',
-                i < 2 && 'border-b border-dashed border-zinc-800 md:border-r md:border-b-0',
+                i < 2 && 'border-b border-dashed border-slate-200 md:border-r md:border-b-0',
               )}
             >
               <Node className="left-0 top-0" />
               <Reveal delay={i * 90} className="w-full flex flex-col items-center md:items-start">
                 <Pill icon={c.icon}>{c.label}</Pill>
-                <div className="mt-5 w-full max-w-sm md:max-w-none rounded-2xl border border-zinc-800/80 bg-black p-3 sm:p-3.5 shadow-2xl">
-                  <div className="relative overflow-hidden rounded-xl border border-zinc-800/90 bg-[#050507] p-4 sm:p-5 flex flex-col justify-center min-h-[140px]">
-                    <span
-                      className={cn(
-                        'absolute top-3.5 right-3.5 size-2 rounded-full animate-pulse',
-                        i === 1
-                          ? 'bg-[#60A5FA] shadow-[0_0_12px_#60A5FA]'
-                          : 'bg-[#155EEF] shadow-[0_0_12px_#155EEF]',
-                      )}
-                    />
+                <div className="mt-5 w-full max-w-sm md:max-w-none rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3 sm:p-3.5 shadow-[0_8px_24px_rgba(16,24,40,0.05)]">
+                  <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col justify-center min-h-[140px]">
+                    <span className="absolute top-3.5 right-3.5 size-2 rounded-full bg-[#155EEF] animate-pulse" />
                     <MonitorVisual kind={c.kind} />
                   </div>
                 </div>
                 <div className="mt-6 flex flex-col items-center text-center md:items-start md:text-left">
                   <Heading top={c.top} bottom={c.bottom} className="text-[1.45rem]" />
-                  <p className="mt-3 text-[0.85rem] leading-relaxed text-zinc-400">{c.body}</p>
+                  <p className="mt-3 text-[0.85rem] leading-relaxed text-[#667085]">{c.body}</p>
                   <Link
                     to={c.to}
-                    className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#60A5FA] hover:text-white transition-colors"
+                    className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#155EEF] hover:text-[#104BCC] transition-colors"
                   >
                     Learn more
                     <ArrowUpRight className="size-3.5" />
@@ -211,8 +202,7 @@ export function BenefitsGridSection() {
           ))}
         </div>
 
-        {/* Bottom 3-Column Capability Row */}
-        <div className="grid border-t border-dashed border-zinc-800 md:grid-cols-3">
+        <div className="grid border-t border-dashed border-slate-200 md:grid-cols-3">
           {CAPABILITY_ROW.map((cap, i) => {
             const Icon = cap.icon;
             return (
@@ -220,18 +210,18 @@ export function BenefitsGridSection() {
                 key={cap.title}
                 to={cap.to}
                 className={cn(
-                  'group relative px-8 py-8 flex items-start gap-4 transition-colors hover:bg-white/[0.03]',
-                  i < 2 && 'border-b border-dashed border-zinc-800 md:border-r md:border-b-0',
+                  'group relative px-8 py-8 flex items-start gap-4 transition-colors hover:bg-[#F8FAFC]',
+                  i < 2 && 'border-b border-dashed border-slate-200 md:border-r md:border-b-0',
                 )}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-[#60A5FA] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#EEF4FF] text-[#155EEF] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
                   <Icon className="size-5" />
                 </span>
                 <div>
-                  <h3 className="text-[0.95rem] font-bold text-white group-hover:text-[#93C5FD] transition-colors">
+                  <h3 className="text-[0.95rem] font-bold text-[#101828] group-hover:text-[#155EEF] transition-colors">
                     {cap.title}
                   </h3>
-                  <p className="mt-1 text-[0.82rem] leading-relaxed text-zinc-400">{cap.desc}</p>
+                  <p className="mt-1 text-[0.82rem] leading-relaxed text-[#667085]">{cap.desc}</p>
                 </div>
               </Link>
             );

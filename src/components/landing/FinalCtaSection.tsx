@@ -3,29 +3,22 @@ import { MovingBorderButton, ShortTag } from '@/components/landing/BlueprintPrim
 
 export function FinalCtaSection() {
   return (
-    <section className="relative w-full border-t border-dashed border-zinc-800 bg-[#000000] py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12 text-white overflow-hidden">
-      {/* Subtle Easibie Blue Ambient Radial Glows */}
+    <section className="relative w-full border-t border-dashed border-slate-200 bg-white py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12 text-[#101828] overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 left-1/4 -translate-x-1/2 w-[600px] h-[350px] bg-[#155EEF]/15 blur-[130px] rounded-full"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 right-1/4 translate-x-1/2 w-[600px] h-[350px] bg-[#60A5FA]/10 blur-[130px] rounded-full"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-[#155EEF]/8 blur-[120px] rounded-full"
       />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="relative text-center max-w-2xl mx-auto">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[3.1rem] leading-[1.1] font-black tracking-[-0.03em]">
-            <span className="bg-gradient-to-r from-zinc-100 via-white to-zinc-300 bg-clip-text text-transparent">
-              One platform,
-            </span>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[3.1rem] leading-[1.1] font-black tracking-[-0.03em] text-[#101828]">
+            <span>One platform,</span>
             <br />
-            <span className="font-editorial text-4xl sm:text-5xl lg:text-[3.4rem] italic font-normal bg-gradient-to-r from-[#93C5FD] via-white to-[#60A5FA] bg-clip-text text-transparent">
+            <span className="font-editorial text-4xl sm:text-5xl lg:text-[3.4rem] italic font-normal text-[#155EEF]">
               built for confident shopping
             </span>
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-zinc-400">
+          <p className="mx-auto mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-[#667085]">
             Start free with 10 monthly credits, or launch Growth ($49/mo) for full Smart Size, Size
             Guard, Complete Your Look, and Shopify integration.
           </p>
@@ -62,22 +55,22 @@ export function FinalCtaSection() {
           ].map((c) => (
             <div
               key={c.tag}
-              className="rounded-3xl border border-zinc-800 bg-[#09090b] p-7 sm:p-9 flex flex-col justify-between"
+              className="rounded-3xl border border-slate-200 bg-[#F8FAFC] p-7 sm:p-9 flex flex-col justify-between shadow-[0_8px_28px_rgba(16,24,40,0.04)]"
             >
               <div>
                 <ShortTag variant={c.variant === 'easibie-blue' ? 'blue' : 'sky'}>
                   {c.tag}
                 </ShortTag>
-                <h3 className="mt-5 font-display text-2xl sm:text-3xl font-black text-white">
+                <h3 className="mt-5 font-display text-2xl sm:text-3xl font-black text-[#101828]">
                   {c.title}
                 </h3>
-                <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-zinc-400">
+                <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#667085]">
                   {c.body}
                 </p>
                 <ul className="mt-6 space-y-2.5">
                   {c.points.map((pt) => (
-                    <li key={pt} className="flex items-center gap-2.5 text-sm text-zinc-300">
-                      <Check className="size-4 shrink-0 text-[#60A5FA]" />
+                    <li key={pt} className="flex items-center gap-2.5 text-sm text-[#344054]">
+                      <Check className="size-4 shrink-0 text-[#155EEF]" />
                       <span>{pt}</span>
                     </li>
                   ))}

@@ -150,17 +150,15 @@ export function LandingNavbar() {
         className={cn(
           'pointer-events-auto relative mx-auto flex w-full items-center justify-between transition-all duration-500',
           'h-14 sm:h-[3.85rem] rounded-full',
-          'border border-white/[0.12] bg-[#070709]/85 backdrop-blur-2xl',
-          'shadow-[0_16px_50px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.14)]',
+          'border border-slate-200/90 bg-white/90 backdrop-blur-2xl',
+          'shadow-[0_12px_36px_rgba(16,24,40,0.08)]',
           'px-4 sm:px-6',
-          scrolled ? 'max-w-5xl border-white/[0.18] bg-[#050507]/95' : 'max-w-[74rem]',
+          scrolled ? 'max-w-5xl border-slate-300/90 bg-white/95' : 'max-w-[74rem]',
         )}
       >
-        <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
-
         <div className="flex items-center gap-6 sm:gap-8">
           <Link to="/" onClick={closeAll} aria-label="Easibie Home" className="shrink-0">
-            <EasibieLogo size="sm" textColor="#FFFFFF" />
+            <EasibieLogo size="sm" />
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main Navigation">
@@ -177,15 +175,15 @@ export function LandingNavbar() {
                 className={cn(
                   'flex items-center gap-1 text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full transition-all cursor-pointer',
                   openMenu === 'product'
-                    ? 'bg-white/10 text-white'
-                    : 'text-zinc-300 hover:text-white hover:bg-white/[0.07]',
+                    ? 'bg-[#EEF4FF] text-[#155EEF]'
+                    : 'text-[#344054] hover:text-[#101828] hover:bg-slate-100',
                 )}
               >
                 <span>Product</span>
                 <ChevronDown
                   className={cn(
                     'size-3 transition-transform',
-                    openMenu === 'product' ? 'rotate-180 text-[#60A5FA]' : 'text-zinc-500',
+                    openMenu === 'product' ? 'rotate-180 text-[#155EEF]' : 'text-slate-400',
                   )}
                 />
               </button>
@@ -200,7 +198,7 @@ export function LandingNavbar() {
                     role="menu"
                     className="absolute left-0 top-full pt-3 w-[520px]"
                   >
-                    <div className="rounded-2xl border border-zinc-800 bg-[#09090b]/95 backdrop-blur-2xl p-3 shadow-[0_24px_60px_rgba(0,0,0,0.85)] grid grid-cols-2 gap-1.5">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_24px_60px_rgba(16,24,40,0.12)] grid grid-cols-2 gap-1.5">
                       {PRODUCT_LINKS.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -209,16 +207,16 @@ export function LandingNavbar() {
                             to={item.to}
                             onClick={closeAll}
                             role="menuitem"
-                            className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-white/[0.06]"
+                            className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F8FAFC]"
                           >
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#155EEF]/15 text-[#60A5FA] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
                               <Icon className="h-4 w-4" />
                             </span>
                             <span>
-                              <span className="block text-[13px] font-semibold text-white">
+                              <span className="block text-[13px] font-semibold text-[#101828]">
                                 {item.label}
                               </span>
-                              <span className="block text-[11.5px] leading-[1.35] text-zinc-400">
+                              <span className="block text-[11.5px] leading-[1.35] text-[#667085]">
                                 {item.description}
                               </span>
                             </span>
@@ -234,28 +232,28 @@ export function LandingNavbar() {
             <Link
               to="/features"
               onClick={closeAll}
-              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-all"
+              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-[#344054] hover:text-[#101828] hover:bg-slate-100 transition-all"
             >
               Features
             </Link>
             <Link
               to="/how-it-works"
               onClick={closeAll}
-              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-all"
+              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-[#344054] hover:text-[#101828] hover:bg-slate-100 transition-all"
             >
               How It Works
             </Link>
             <Link
               to="/integrations"
               onClick={closeAll}
-              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-all"
+              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-[#344054] hover:text-[#101828] hover:bg-slate-100 transition-all"
             >
               Integrations
             </Link>
             <Link
               to="/pricing"
               onClick={closeAll}
-              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-all"
+              className="text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full text-[#344054] hover:text-[#101828] hover:bg-slate-100 transition-all"
             >
               Pricing
             </Link>
@@ -273,15 +271,15 @@ export function LandingNavbar() {
                 className={cn(
                   'flex items-center gap-1 text-[13px] font-bold tracking-[-0.015em] px-3.5 py-1.5 rounded-full transition-all cursor-pointer',
                   openMenu === 'resources'
-                    ? 'bg-white/10 text-white'
-                    : 'text-zinc-300 hover:text-white hover:bg-white/[0.07]',
+                    ? 'bg-[#EEF4FF] text-[#155EEF]'
+                    : 'text-[#344054] hover:text-[#101828] hover:bg-slate-100',
                 )}
               >
                 <span>Resources</span>
                 <ChevronDown
                   className={cn(
                     'size-3 transition-transform',
-                    openMenu === 'resources' ? 'rotate-180 text-[#60A5FA]' : 'text-zinc-500',
+                    openMenu === 'resources' ? 'rotate-180 text-[#155EEF]' : 'text-slate-400',
                   )}
                 />
               </button>
@@ -296,7 +294,7 @@ export function LandingNavbar() {
                     role="menu"
                     className="absolute right-0 top-full pt-3 w-[310px]"
                   >
-                    <div className="rounded-2xl border border-zinc-800 bg-[#09090b]/95 backdrop-blur-2xl p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] space-y-1">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_24px_60px_rgba(16,24,40,0.12)] space-y-1">
                       {RESOURCE_LINKS.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -305,16 +303,16 @@ export function LandingNavbar() {
                             to={item.to}
                             onClick={closeAll}
                             role="menuitem"
-                            className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-white/[0.06]"
+                            className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F8FAFC]"
                           >
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#155EEF]/15 text-[#60A5FA] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
                               <Icon className="h-4 w-4" />
                             </span>
                             <span>
-                              <span className="block text-[13px] font-semibold text-white">
+                              <span className="block text-[13px] font-semibold text-[#101828]">
                                 {item.label}
                               </span>
-                              <span className="block text-[11.5px] leading-[1.35] text-zinc-400">
+                              <span className="block text-[11.5px] leading-[1.35] text-[#667085]">
                                 {item.description}
                               </span>
                             </span>
@@ -344,7 +342,7 @@ export function LandingNavbar() {
             <>
               <Link
                 to="/login"
-                className="inline-flex items-center text-[12.5px] font-bold text-zinc-300 hover:text-white px-3.5 py-1.5 rounded-full border border-white/[0.08] hover:border-white/20 hover:bg-white/[0.06] transition-all"
+                className="inline-flex items-center text-[12.5px] font-bold text-[#344054] hover:text-[#101828] px-3.5 py-1.5 rounded-full border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all"
               >
                 Log In
               </Link>
@@ -365,7 +363,7 @@ export function LandingNavbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-zinc-200 lg:hidden hover:bg-white/10"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-[#344054] lg:hidden hover:bg-slate-100"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
@@ -379,19 +377,19 @@ export function LandingNavbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.16 }}
-            className="pointer-events-auto mx-auto mt-2 max-w-[74rem] rounded-2xl border border-zinc-800 bg-[#09090b]/95 backdrop-blur-2xl p-4 shadow-2xl lg:hidden max-h-[80vh] overflow-y-auto"
+            className="pointer-events-auto mx-auto mt-2 max-w-[74rem] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl lg:hidden max-h-[80vh] overflow-y-auto"
           >
             <div className="space-y-1">
               <button
                 type="button"
                 onClick={() => setMobileSection(mobileSection === 'product' ? null : 'product')}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white hover:bg-white/5"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#101828] hover:bg-slate-50"
               >
                 Product
                 <ChevronDown
                   className={cn(
-                    'h-4 w-4 text-zinc-400 transition-transform',
-                    mobileSection === 'product' && 'rotate-180 text-[#60A5FA]',
+                    'h-4 w-4 text-slate-400 transition-transform',
+                    mobileSection === 'product' && 'rotate-180 text-[#155EEF]',
                   )}
                 />
               </button>
@@ -402,7 +400,7 @@ export function LandingNavbar() {
                       key={item.to}
                       to={item.to}
                       onClick={closeAll}
-                      className="block rounded-lg px-3 py-2 text-[13px] font-medium text-zinc-300 hover:bg-white/5 hover:text-[#60A5FA]"
+                      className="block rounded-lg px-3 py-2 text-[13px] font-medium text-[#475467] hover:bg-slate-50 hover:text-[#155EEF]"
                     >
                       {item.label}
                     </Link>
@@ -413,28 +411,28 @@ export function LandingNavbar() {
               <Link
                 to="/features"
                 onClick={closeAll}
-                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white hover:bg-white/5"
+                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#101828] hover:bg-slate-50"
               >
                 Features
               </Link>
               <Link
                 to="/how-it-works"
                 onClick={closeAll}
-                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white hover:bg-white/5"
+                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#101828] hover:bg-slate-50"
               >
                 How It Works
               </Link>
               <Link
                 to="/integrations"
                 onClick={closeAll}
-                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white hover:bg-white/5"
+                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#101828] hover:bg-slate-50"
               >
                 Integrations
               </Link>
               <Link
                 to="/pricing"
                 onClick={closeAll}
-                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white hover:bg-white/5"
+                className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#101828] hover:bg-slate-50"
               >
                 Pricing
               </Link>
@@ -442,13 +440,13 @@ export function LandingNavbar() {
               <button
                 type="button"
                 onClick={() => setMobileSection(mobileSection === 'resources' ? null : 'resources')}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white hover:bg-white/5"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#101828] hover:bg-slate-50"
               >
                 Resources
                 <ChevronDown
                   className={cn(
-                    'h-4 w-4 text-zinc-400 transition-transform',
-                    mobileSection === 'resources' && 'rotate-180 text-[#60A5FA]',
+                    'h-4 w-4 text-slate-400 transition-transform',
+                    mobileSection === 'resources' && 'rotate-180 text-[#155EEF]',
                   )}
                 />
               </button>
@@ -459,7 +457,7 @@ export function LandingNavbar() {
                       key={item.to}
                       to={item.to}
                       onClick={closeAll}
-                      className="block rounded-lg px-3 py-2 text-[13px] font-medium text-zinc-300 hover:bg-white/5 hover:text-[#60A5FA]"
+                      className="block rounded-lg px-3 py-2 text-[13px] font-medium text-[#475467] hover:bg-slate-50 hover:text-[#155EEF]"
                     >
                       {item.label}
                     </Link>
@@ -467,7 +465,7 @@ export function LandingNavbar() {
                 </div>
               )}
 
-              <div className="pt-3 mt-2 border-t border-zinc-800 flex flex-col gap-2">
+              <div className="pt-3 mt-2 border-t border-slate-200 flex flex-col gap-2">
                 {user ? (
                   <Link
                     to="/dashboard"
@@ -482,7 +480,7 @@ export function LandingNavbar() {
                     <Link
                       to="/login"
                       onClick={closeAll}
-                      className="inline-flex w-full items-center justify-center rounded-full border border-zinc-700 px-4 py-2.5 text-[13.5px] font-semibold text-zinc-200 hover:bg-white/5"
+                      className="inline-flex w-full items-center justify-center rounded-full border border-slate-300 px-4 py-2.5 text-[13.5px] font-semibold text-[#344054] hover:bg-slate-50"
                     >
                       Log In
                     </Link>
