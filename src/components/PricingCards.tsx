@@ -171,49 +171,71 @@ export function PricingCards() {
 
       {/* Row 2: Wide 3D-Shaded Horizontal Free Plan Banner */}
       {freePlan && (
-        <div className="surface-3d rounded-[24px] border border-dashed border-[#D1E0FF] p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="space-y-3 lg:max-w-[780px]">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="icon-3d-blue rounded-full px-3.5 py-1 text-[12px] font-bold text-white">
+        <div className="surface-3d relative overflow-hidden rounded-[26px] border-0 p-6 sm:p-8">
+          <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#3B82F6] via-[#155EEF] to-[#104BCC]" />
+
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 pl-2">
+            {/* Left: Plan Identity & Price */}
+            <div className="lg:col-span-4 space-y-2.5">
+              <div className="flex items-center gap-3">
+                <span className="icon-3d-blue rounded-full px-3.5 py-1 text-[11.5px] font-bold uppercase tracking-wider text-white">
                   Free Plan
                 </span>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-[28px] font-black tracking-[-0.02em] text-[#101828]">
-                    {freePlan.price}
-                  </span>
-                  <span className="text-[13.5px] text-[#667085]">{freePlan.unit}</span>
-                </div>
-                <span className="text-[13.5px] font-medium text-[#475467]">
-                  &bull; {freePlan.monthlyCredits} monthly credits &bull; Up to{' '}
-                  {freePlan.productLimit} products
-                </span>
+                <span className="text-[12px] font-semibold text-[#155EEF]">Starter Tier</span>
               </div>
 
-              <p className="text-[14.5px] text-[#667085]">{freePlan.tagline}</p>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-[36px] font-black tracking-[-0.03em] text-[#101828]">
+                  {freePlan.price}
+                </span>
+                <span className="text-[14px] text-[#667085]">{freePlan.unit}</span>
+              </div>
 
-              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+              <p className="text-[13.5px] text-[#667085]">{freePlan.tagline}</p>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <span className="surface-3d rounded-full px-3 py-1 text-[11.5px] font-bold text-[#101828]">
+                  {freePlan.monthlyCredits} monthly credits
+                </span>
+                <span className="surface-3d rounded-full px-3 py-1 text-[11.5px] font-bold text-[#101828]">
+                  Up to {freePlan.productLimit} products
+                </span>
+              </div>
+            </div>
+
+            {/* Middle: 2-Column Included Features */}
+            <div className="lg:col-span-5 border-y border-dashed border-slate-200 py-4 lg:border-y-0 lg:border-x lg:px-6 lg:py-1">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#667085]">
+                Included in Free
+              </p>
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {freePlan.features.map((feat) => (
                   <span
                     key={feat}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#344054]"
+                    className="inline-flex items-start gap-2 text-[12.5px] font-medium text-[#344054]"
                   >
-                    <Check className="h-4 w-4 text-[#155EEF]" />
-                    {feat}
+                    <span className="icon-3d-blue mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-white">
+                      <Check className="h-2.5 w-2.5 stroke-[3]" />
+                    </span>
+                    <span>{feat}</span>
                   </span>
                 ))}
               </div>
             </div>
 
-            <div className="shrink-0">
+            {/* Right: 3D Blue CTA */}
+            <div className="lg:col-span-3 flex flex-col items-stretch lg:items-end justify-center gap-2">
               <button
                 type="button"
                 onClick={go(freePlan)}
-                className="icon-3d-soft inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-full border border-[#D1E0FF] px-6 py-3 text-[14px] font-bold text-[#155EEF] transition-all hover:scale-[1.02] cursor-pointer"
+                className="icon-3d-blue inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-full px-7 py-3.5 text-[14px] font-bold text-white transition-transform duration-200 hover:scale-[1.03] cursor-pointer"
               >
                 Get Started Free
                 <ArrowRight className="h-4 w-4" />
               </button>
+              <span className="text-center lg:text-right text-[11.5px] text-[#667085]">
+                No credit card required
+              </span>
             </div>
           </div>
         </div>
