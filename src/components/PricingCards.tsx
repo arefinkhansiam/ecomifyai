@@ -90,11 +90,11 @@ export function PricingCards() {
                     <span
                       className={`flex size-10 items-center justify-center rounded-xl ${
                         isRecommended
-                          ? 'icon-3d-blue text-white'
-                          : 'icon-3d-soft border border-[#D1E0FF] text-[#155EEF]'
+                          ? 'bg-[#155EEF] text-white'
+                          : 'bg-[#EEF4FF] text-[#155EEF]'
                       }`}
                     >
-                      <PlanIcon className="size-5" />
+                      <PlanIcon className="size-5 stroke-[1.9]" />
                     </span>
                     <span className="text-[14px] font-bold uppercase tracking-[0.1em] text-[#101828]">
                       {plan.name}
@@ -214,8 +214,8 @@ export function PricingCards() {
                     key={feat}
                     className="inline-flex items-start gap-2 text-[12.5px] font-medium text-[#344054]"
                   >
-                    <span className="icon-3d-blue mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-white">
-                      <Check className="h-2.5 w-2.5 stroke-[3]" />
+                    <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#EEF4FF] text-[#155EEF]">
+                      <Check className="h-2.5 w-2.5 stroke-[2.5]" />
                     </span>
                     <span>{feat}</span>
                   </span>

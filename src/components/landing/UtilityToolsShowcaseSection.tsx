@@ -155,8 +155,8 @@ export function UtilityToolsShowcaseSection() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="icon-3d-blue flex h-12 w-12 items-center justify-center rounded-2xl text-white transition-transform duration-200 group-hover:scale-105">
-                      <Icon className="h-5 w-5" />
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#155EEF] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
+                      <Icon className="h-5 w-5 stroke-[1.9]" />
                     </span>
                     <span className="icon-3d-blue rounded-full px-3 py-1 text-[11px] font-bold text-white">
                       {tool.credits}

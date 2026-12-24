@@ -214,8 +214,8 @@ export function BenefitsGridSection() {
                   i < 2 && 'border-b border-dashed border-slate-200 md:border-r md:border-b-0',
                 )}
               >
-                <span className="icon-3d-blue flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-200 group-hover:scale-105">
-                  <Icon className="size-5" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#155EEF] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
+                  <Icon className="size-5 stroke-[1.9]" />
                 </span>
                 <div>
                   <h3 className="text-[0.95rem] font-bold text-[#101828] group-hover:text-[#155EEF] transition-colors">

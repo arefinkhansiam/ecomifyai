@@ -59,10 +59,10 @@ export function IntegrationStripSection() {
                 return (
                   <div
                     key={`r1-${item.label}-${idx}`}
-                    className="surface-3d flex shrink-0 items-center gap-3 rounded-full border-0 px-5 py-2.5 text-sm font-bold text-[#101828] transition-transform duration-200 hover:-translate-y-0.5"
+                    className="surface-3d flex shrink-0 items-center gap-2.5 rounded-full border-0 px-4 py-2 text-sm font-semibold text-[#101828] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <span className="icon-3d-blue flex size-7 items-center justify-center rounded-full text-white">
-                      <Icon className="size-3.5" />
+                    <span className="flex size-7 items-center justify-center rounded-full bg-[#EEF4FF] text-[#155EEF]">
+                      <Icon className="size-3.5 stroke-[2]" />
                     </span>
                     <span>{item.label}</span>
                   </div>
@@ -78,10 +78,10 @@ export function IntegrationStripSection() {
                 return (
                   <div
                     key={`r2-${item.label}-${idx}`}
-                    className="surface-3d flex shrink-0 items-center gap-3 rounded-full border-0 px-5 py-2.5 text-sm font-bold text-[#101828] transition-transform duration-200 hover:-translate-y-0.5"
+                    className="surface-3d flex shrink-0 items-center gap-2.5 rounded-full border-0 px-4 py-2 text-sm font-semibold text-[#101828] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <span className="icon-3d-blue flex size-7 items-center justify-center rounded-full text-white">
-                      <Icon className="size-3.5" />
+                    <span className="flex size-7 items-center justify-center rounded-full bg-[#EEF4FF] text-[#155EEF]">
+                      <Icon className="size-3.5 stroke-[2]" />
                     </span>
                     <span>{item.label}</span>
                   </div>

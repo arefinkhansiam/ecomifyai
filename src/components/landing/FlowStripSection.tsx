@@ -61,8 +61,8 @@ function VerifyCardVisual() {
   return (
     <div className="relative h-[8.5rem] w-full overflow-hidden flex flex-col items-center justify-center">
       <div className="surface-3d relative flex h-[5rem] w-[5rem] items-center justify-center rounded-2xl border border-[#D1E0FF]">
-        <div className="icon-3d-blue rounded-xl p-2.5 text-white">
-          <ShieldCheck className="size-6" />
+        <div className="rounded-xl bg-[#EEF4FF] p-2.5 text-[#155EEF]">
+          <ShieldCheck className="size-6 stroke-[2]" />
         </div>
         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
           <div className="h-0.5 w-full animate-scan bg-[#155EEF]/70" />
@@ -133,13 +133,13 @@ export function FlowStripSection() {
                         className={cn(
                           'relative grid size-16 place-items-center rounded-2xl border transition-all duration-500 sm:size-20',
                           active
-                            ? 'scale-105 border-[#155EEF] icon-3d-blue text-white'
+                            ? 'scale-105 border-[#155EEF] bg-[#155EEF] text-white shadow-[0_8px_24px_rgba(21,94,239,0.22)]'
                             : done
-                            ? 'border-[#D1E0FF] icon-3d-soft text-[#155EEF]'
+                            ? 'border-[#D1E0FF] bg-[#EEF4FF] text-[#155EEF]'
                             : 'border-slate-200 bg-white text-[#667085]',
                         )}
                       >
-                        <Icon className="size-6 sm:size-7" />
+                        <Icon className="size-6 sm:size-7 stroke-[1.9]" />
                       </span>
                     </span>
                     <span

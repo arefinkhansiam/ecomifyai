@@ -104,8 +104,8 @@ export function ProblemSolutionSection() {
                       key={badge.label}
                       className="surface-3d rounded-2xl border-0 p-3.5 text-left transition-transform duration-200 hover:-translate-y-0.5"
                     >
-                      <span className="icon-3d-blue flex size-8 items-center justify-center rounded-xl text-white">
-                        <Icon className="size-4" />
+                      <span className="flex size-8 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#155EEF]">
+                        <Icon className="size-4 stroke-[2]" />
                       </span>
                       <p className="mt-2.5 text-[12.5px] font-bold text-[#101828]">{badge.label}</p>
                       <p className="text-[11px] text-[#667085]">{badge.sub}</p>

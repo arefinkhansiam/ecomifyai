@@ -309,13 +309,13 @@ export function HowItWorksSection() {
                     }`}
                   >
                     <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all ${
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
                         isActive
-                          ? 'icon-3d-blue text-white'
-                          : 'icon-3d-soft text-[#155EEF]'
+                          ? 'bg-[#155EEF] text-white'
+                          : 'bg-[#EEF4FF] text-[#155EEF]'
                       }`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-5 w-5 stroke-[1.9]" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">

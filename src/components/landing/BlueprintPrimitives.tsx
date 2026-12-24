@@ -39,9 +39,9 @@ export function Pill({
   children: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-b from-white via-[#F7FAFF] to-[#E8F0FE] pl-1.5 pr-4 py-1.5 text-[0.78rem] font-bold tracking-[-0.01em] text-[#101828] shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.98),inset_0_-2px_5px_rgba(21,94,239,0.12),0_10px_24px_-6px_rgba(21,94,239,0.18)] select-none">
-      <span className="icon-3d-blue flex size-6 items-center justify-center rounded-full text-white">
-        <Icon className="size-3.5" />
+    <span className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200/90 pl-1.5 pr-3.5 py-1 text-[0.78rem] font-semibold tracking-[-0.01em] text-[#101828] shadow-[0_2px_8px_rgba(16,24,40,0.04)] select-none">
+      <span className="flex size-6 items-center justify-center rounded-full bg-[#EEF4FF] text-[#155EEF]">
+        <Icon className="size-3.5 stroke-[2]" />
       </span>
       <span>{children}</span>
     </span>

@@ -63,8 +63,8 @@ export function FaqSection() {
 
             <div className="surface-3d mt-7 rounded-2xl border border-slate-200 p-5 space-y-4">
               <div className="flex items-center gap-3">
-                <span className="icon-3d-blue flex size-10 shrink-0 items-center justify-center rounded-xl text-white">
-                  <HelpCircle className="size-5" />
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#155EEF]">
+                  <HelpCircle className="size-5 stroke-[1.9]" />
                 </span>
                 <div>
                   <p className="text-[14px] font-bold text-[#101828]">Need onboarding help?</p>
@@ -112,10 +112,10 @@ export function FaqSection() {
                   >
                     <span className="text-[15px] font-bold text-[#101828]">{faq.question}</span>
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
                         isOpen
-                          ? 'icon-3d-blue text-white'
-                          : 'icon-3d-soft border border-slate-200 text-[#475467]'
+                          ? 'bg-[#155EEF] text-white'
+                          : 'bg-[#EEF4FF] text-[#155EEF]'
                       }`}
                     >
                       {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
