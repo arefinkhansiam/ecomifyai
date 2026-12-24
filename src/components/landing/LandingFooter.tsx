@@ -5,10 +5,18 @@ const FOOTER_COLUMNS = [
   {
     title: "Product",
     links: [
-      { label: "Virtual Try-On", to: "/try-ar" as const },
-      { label: "Product Management", to: "/dashboard/products" as const },
-      { label: "Analytics", to: "/dashboard/analytics" as const },
-      { label: "Integrations", to: "/dashboard/shopify" as const },
+      { label: "AI Photo Try-On", to: "/try-ar" as const },
+      { label: "E-commerce Integration", to: "/dashboard/shopify" as const },
+      { label: "Utility Tools", to: "/dashboard/tools" as const },
+      { label: "Pricing", href: "/#pricing" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Documentation", to: "/how-it-works" as const },
+      { label: "Insights", href: "/#resources" },
+      { label: "FAQ", href: "/#faq" },
     ],
   },
   {
@@ -16,15 +24,6 @@ const FOOTER_COLUMNS = [
     links: [
       { label: "About", to: "/about" as const },
       { label: "Contact", href: "mailto:support@easibie.app" },
-      { label: "Resources", href: "/#resources" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "Documentation", to: "/how-it-works" as const },
-      { label: "Help", to: "/how-it-works" as const },
-      { label: "FAQ", href: "/#faq" },
     ],
   },
   {
@@ -44,9 +43,21 @@ export function LandingFooter() {
           <div>
             <EasibieLogo size="md" textColor="text-white" />
             <p className="mt-4 text-[14px] leading-relaxed text-[#A3A3A3] max-w-[280px]">
-              AI Clothing Virtual Try-On, Smart Size, and Mix &amp; Match for modern apparel
-              stores.
+              AI-powered virtual try-on and e-commerce utility platform.
             </p>
+            <div className="mt-5 flex items-center gap-3 text-[12px] text-[#A3A3A3]">
+              <a href="mailto:support@easibie.app" className="hover:text-white transition-colors">
+                Email
+              </a>
+              <span>·</span>
+              <a href="#resources" className="hover:text-white transition-colors">
+                Resources
+              </a>
+              <span>·</span>
+              <a href="#pricing" className="hover:text-white transition-colors">
+                Pricing
+              </a>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
@@ -81,7 +92,7 @@ export function LandingFooter() {
 
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#A3A3A3]">
           <div>© 2026 Easibie. All rights reserved.</div>
-          <div>Built for AI clothing virtual try-on</div>
+          <div>AI Photo Try-On · Universal Credit System</div>
         </div>
       </div>
     </footer>

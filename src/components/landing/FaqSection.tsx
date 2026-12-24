@@ -1,93 +1,77 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 
 const FAQS = [
   {
     q: "What is Easibie?",
-    a: "Easibie is an AI Clothing Virtual Try-On SaaS platform for e-commerce stores. It turns standard clothing product photos into interactive AI Photo Try-On experiences with Smart Size and Mix & Match.",
+    a: "Easibie is an AI virtual try-on and intelligent sizing SaaS platform for e-commerce stores, featuring AI Photo Try-On, Smart Size, Size Guard, Size Chart Management, Complete Your Look, and Utility Tools.",
   },
   {
     q: "How does AI Photo Try-On work?",
-    a: "Shoppers upload or capture a photo and AI composites the selected garment onto them with a realistic Before & After comparison—no 3D models or app installs required.",
+    a: "Shoppers upload a photo or capture one in their browser, and Easibie generates a realistic AI Try-On preview showing the garment on them with a Before & After comparison.",
   },
   {
-    q: "Which product categories are supported?",
-    a: "Easibie focuses on clothing and apparel, including tops, shirts, jackets, dresses, knitwear, and trousers.",
+    q: "Do customers need an Easibie account?",
+    a: "No. Customers can open your storefront Try-On link or widget and try on products without creating an account or signing in.",
   },
   {
-    q: "How do Smart Size and Size Guard work?",
-    a: "Merchants configure product-specific size charts (XS–XXL, numeric, EU, US, or UK). Shoppers enter their height, preferred fit, or body measurements to get a recommended size, confidence level, and Size Guard warnings when a selected size may be too tight or loose.",
+    q: "How does the credit system work?",
+    a: "Easibie uses one universal credit wallet across your workspace. 1 successful new AI Try-On image costs 1 credit, and utility tools deduct credits per completed execution according to their configured cost.",
   },
   {
-    q: "How do AI Mix & Match and same-store upselling work?",
-    a: "Easibie recommends complementary clothing items strictly from your own store catalog—using merchant-selected pairings, AI-assisted matching, or a hybrid of both.",
+    q: "Can I manage different size charts?",
+    a: "Yes. You can create, paste from spreadsheets, extract from images, save reusable size charts, and assign different charts to specific products or categories.",
   },
   {
-    q: "Do shoppers need to install an app?",
-    a: "No. Everything runs directly in the shopper's mobile or desktop web browser via your storefront widget or hosted try-on link.",
+    q: "What are E-commerce Utility Tools?",
+    a: "Built-in merchant tools including Profit Calculator, ROAS Calculator, Shipping Calculator, Discount Calculator, Product Pricing Calculator, Size Converter, and Title/Description Generators—powered by your universal credit wallet.",
   },
   {
-    q: "Does Easibie support Shopify?",
-    a: "Yes. Easibie includes Shopify OAuth product sync, a Liquid snippet for product templates, and universal <script> embed code for custom storefronts.",
+    q: "Which e-commerce platforms are supported?",
+    a: "Easibie supports direct store connection via OAuth as well as a Universal Embed Script and direct shareable Try-On links & QR codes for custom web storefronts.",
   },
   {
-    q: "Can I track shopper engagement?",
-    a: "Yes. Easibie logs session views, try-on completions, Smart Size usage, Mix & Match clicks, share cards, and reviews inside your merchant dashboard.",
+    q: "Can I change my subscription?",
+    a: "Yes. You can upgrade or downgrade between Free, Starter, Growth, and Scale anytime from your dashboard Billing & Plans page while preserving your product data.",
   },
 ];
 
 export function FaqSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="bg-white py-20 lg:py-24">
-      <div className="mx-auto max-w-[820px] px-5 sm:px-8">
-        <div className="text-center">
-          <h2 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] text-[#111111]">
+    <section id="faq" className="bg-white py-16 lg:py-24">
+      <div className="mx-auto max-w-[1060px] px-5 sm:px-8">
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className="text-[28px] sm:text-[36px] lg:text-[40px] font-bold leading-[1.14] tracking-[-0.025em] text-[#09090B]">
             Expert answers to your questions.
           </h2>
-          <p className="mt-4 text-[16px] text-[#595959]">
-            Clear details on how Easibie works, what categories are supported, and how to embed it.
-          </p>
         </div>
 
-        <div className="mt-12 divide-y divide-[#E8EBF0] border-t border-b border-[#E8EBF0]">
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
           {FAQS.map((item, idx) => {
-            const isOpen = openIndex === idx;
-            const panelId = `faq-panel-${idx}`;
-            const buttonId = `faq-button-${idx}`;
+            const isOpen = openIdx === idx;
             return (
-              <div key={item.q}>
+              <div key={item.q} className="border-b border-[#E4E4E7]">
                 <button
-                  id={buttonId}
                   type="button"
                   aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="w-full min-h-[56px] py-5 flex items-center justify-between gap-4 text-left hover:text-[#155EEF] transition-colors"
+                  onClick={() => setOpenIdx(isOpen ? null : idx)}
+                  className="w-full py-4 flex items-center justify-between gap-4 text-left"
                 >
-                  <span className="text-[16px] font-semibold text-[#111111]">{item.q}</span>
+                  <span className="text-[14.5px] font-medium text-[#09090B]">{item.q}</span>
                   <ChevronDown
-                    size={18}
-                    aria-hidden="true"
-                    className={`shrink-0 text-[#595959] transition-transform duration-200 ${
+                    size={16}
+                    className={`shrink-0 text-[#52525B] transition-transform duration-200 ${
                       isOpen ? "rotate-180 text-[#155EEF]" : ""
                     }`}
+                    aria-hidden="true"
                   />
                 </button>
                 {isOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2 }}
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    className="pb-5 pr-8 text-[15px] leading-[1.6] text-[#595959]"
-                  >
+                  <div className="pb-4 text-[13.5px] leading-[1.6] text-[#52525B]">
                     {item.a}
-                  </motion.div>
+                  </div>
                 )}
               </div>
             );

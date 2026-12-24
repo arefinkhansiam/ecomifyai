@@ -39,7 +39,7 @@ export function PricingSection() {
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <div className="text-center max-w-2xl mx-auto">
             <h2 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.14] tracking-[-0.025em] text-white">
-              Simple pricing for smarter shopping.
+              Simple plans. Smarter shopping experiences.
             </h2>
             <p className="mt-4 text-[16px] text-[#EFF6FF]">
               {UNIVERSAL_CREDIT_RULE_COPY}

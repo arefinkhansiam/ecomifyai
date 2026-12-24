@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, X } from "lucide-react";
-import { motion } from "framer-motion";
+import { X } from "lucide-react";
 import demoBefore from "@/assets/demo-before.jpg";
 import demoAfter from "@/assets/demo-after.jpg";
 
 type Article = {
   id: string;
   category: string;
-  readTime: string;
   title: string;
   image: string;
   imageAlt: string;
@@ -17,48 +15,42 @@ type Article = {
 
 const ARTICLES: Article[] = [
   {
-    id: "future-tryon",
-    category: "Product Visualisation",
-    readTime: "3 min read",
-    title: "The Future of Virtual Try-On in E-commerce",
+    id: "virtual-tryon-fashion",
+    category: "Guide",
+    title: "How virtual try-on improves online fashion shopping.",
     image: demoAfter,
-    imageAlt: "Virtual try-on preview showing garment fit on shopper photo",
+    imageAlt: "AI virtual try-on garment preview",
     summary:
-      "Why browser-based photo compositing removes the friction of 3D asset pipelines for everyday retail teams.",
+      "Discover how AI Photo Try-On helps shoppers visualize clothing fit and reduce guesswork before checkout.",
     body: [
-      "For years, virtual try-on required bespoke 3D scans, studio rigs, and native mobile app downloads. Most small and mid-sized stores never shipped it because producing 3D meshes for hundreds of seasonal SKUs was too slow.",
-      "Modern image-to-image compositing flips that workflow: merchants upload the product photos they already shoot for their catalog, and shoppers preview those items using a single photo directly in their mobile browser.",
-      "Instead of maintaining separate 3D pipelines, teams can launch interactive product pages in minutes and measure actual shopper engagement per SKU.",
+      "Static product galleries force shoppers to guess how a garment drapes on their body. AI Photo Try-On lets customers upload a single photo and preview the item directly on themselves.",
+      "Merchants use existing catalog photography without producing complex 3D assets, while shoppers gain visual clarity before ordering.",
     ],
   },
   {
-    id: "ai-discovery",
-    category: "AI & Commerce",
-    readTime: "4 min read",
-    title: "How AI Is Changing Product Discovery",
+    id: "accurate-size-charts",
+    category: "Tips",
+    title: "Why accurate size charts matter.",
     image: demoBefore,
-    imageAlt: "Garment photography prepared for AI product discovery",
+    imageAlt: "Garment sizing and measurement preparation",
     summary:
-      "Moving beyond static product grids toward interactive, shopper-initiated previews.",
+      "Help customers find the right fit with structured size charts, Smart Size, and Size Guard.",
     body: [
-      "Traditional product pages ask shoppers to imagine how a shirt drapes, how frames sit on their face, or whether an armchair fits a room corner.",
-      "When shoppers can test a product against their own photo right inside the product page, discovery becomes active rather than passive.",
-      "Merchants also gain clearer signals: tracking which items get opened, tried on, liked, or shared reveals what catches shopper attention before checkout.",
+      "Inconsistent sizing across brands is one of the biggest causes of online apparel returns. Structured garment and body measurement charts give Smart Size the exact data it needs.",
+      "With Size Guard, shoppers receive clear pre-checkout guidance if a selected size looks too tight or loose for their measurements.",
     ],
   },
   {
-    id: "why-visualisation",
-    category: "Merchandising",
-    readTime: "3 min read",
-    title: "Why Product Visualisation Matters",
-    image: "/easibie-icon.svg",
-    imageAlt: "Easibie platform visual identity",
+    id: "ai-fashion-ecommerce",
+    category: "Trends",
+    title: "How AI is changing fashion e-commerce.",
+    image: demoAfter,
+    imageAlt: "Modern AI-powered online fashion commerce",
     summary:
-      "How clear visual context helps shoppers compare options and feel confident about what they are ordering.",
+      "Explore how AI photo compositing, intelligent sizing, and outfit recommendations elevate modern storefronts.",
     body: [
-      "Online shoppers cannot pick up fabric or try on a jacket in person. Every uncertainty around proportion, fit, or styling adds hesitation.",
-      "Giving customers a personalised preview alongside standard product photography bridges that gap without requiring extra apps or accounts.",
-      "Combined with scannable QR codes on packaging or lookbooks, merchants can connect offline browsing directly to an interactive digital preview.",
+      "Modern fashion storefronts combine visual try-on, size intelligence, and same-store outfit recommendations in a single customer flow.",
+      "Easibie brings these capabilities together with one universal credit wallet and simple e-commerce integration.",
     ],
   },
 ];
@@ -76,103 +68,73 @@ export function ResourcesSection() {
   }, [activeArticle]);
 
   return (
-    <section id="resources" className="bg-white py-20 lg:py-24 border-t border-[#E8EBF0]">
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h2 className="text-[28px] sm:text-[36px] lg:text-[40px] font-bold leading-[1.14] tracking-[-0.025em] text-[#111111]">
-              Insights for better online shopping.
-            </h2>
-            <p className="mt-3 text-[16px] text-[#595959] max-w-xl">
-              Editorial notes on interactive merchandising, AI photo try-on workflows, and storefront
-              integration.
-            </p>
-          </div>
+    <section id="resources" className="bg-white py-16 lg:py-24 border-t border-[#E4E4E7]">
+      <div className="mx-auto max-w-[1140px] px-5 sm:px-8">
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className="text-[28px] sm:text-[36px] lg:text-[40px] font-bold leading-[1.14] tracking-[-0.025em] text-[#09090B]">
+            Insights for better e-commerce.
+          </h2>
         </div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {ARTICLES.map((article, idx) => (
-            <motion.article
+          {ARTICLES.map((article) => (
+            <article
               key={article.id}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.4, delay: idx * 0.06 }}
-              className="group flex flex-col"
+              onClick={() => setActiveArticle(article)}
+              className="group cursor-pointer rounded-2xl border border-[#E4E4E7] bg-white overflow-hidden transition-all hover:border-[#D4D4D8] hover:shadow-sm"
             >
-              <button
-                type="button"
-                onClick={() => setActiveArticle(article)}
-                className="text-left flex flex-col h-full rounded-xl border border-[#E8EBF0] bg-white overflow-hidden hover:border-[#155EEF] hover:shadow-[0_12px_32px_-18px_rgba(21,94,239,0.28)] transition-all"
-              >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#F6F7F9] border-b border-[#E8EBF0]">
-                  <img
-                    src={article.image}
-                    alt={article.imageAlt}
-                    width={480}
-                    height={300}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                  />
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 text-[12px]">
-                      <span className="font-semibold text-[#155EEF]">{article.category}</span>
-                      <span className="text-[#595959]">· {article.readTime}</span>
-                    </div>
-                    <h3 className="mt-2.5 text-[18px] font-semibold text-[#111111] leading-snug group-hover:text-[#155EEF] transition-colors">
-                      {article.title}
-                    </h3>
-                    <p className="mt-2 text-[14px] text-[#595959] leading-relaxed">
-                      {article.summary}
-                    </p>
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-[#111111]">
-                    <span>Read note</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </div>
-                </div>
-              </button>
-            </motion.article>
+              <div className="h-44 bg-[#F4F4F5] overflow-hidden">
+                <img
+                  src={article.image}
+                  alt={article.imageAlt}
+                  className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
+                  {article.category}
+                </span>
+                <h3 className="mt-1.5 text-[16px] font-bold leading-snug text-[#09090B] group-hover:text-[#155EEF] transition-colors">
+                  {article.title}
+                </h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#52525B] m-0">
+                  {article.summary}
+                </p>
+              </div>
+            </article>
           ))}
         </div>
       </div>
 
-      {/* Accessible editorial reader dialog */}
       {activeArticle && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="article-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
           onClick={() => setActiveArticle(null)}
         >
           <div
-            className="w-full max-w-xl rounded-2xl bg-white border border-[#E8EBF0] p-6 sm:p-8 shadow-2xl max-h-[85vh] overflow-y-auto"
+            className="w-full max-w-lg rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-[12px] font-semibold text-[#155EEF]">
-                  {activeArticle.category} · {activeArticle.readTime}
-                </div>
-                <h3
-                  id="article-dialog-title"
-                  className="mt-1.5 text-[22px] font-bold text-[#111111] leading-snug"
-                >
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#155EEF]">
+                  {activeArticle.category}
+                </span>
+                <h3 className="text-[19px] font-bold text-[#09090B] mt-1 m-0">
                   {activeArticle.title}
                 </h3>
               </div>
               <button
                 type="button"
-                aria-label="Close article"
                 onClick={() => setActiveArticle(null)}
-                className="w-10 h-10 rounded-lg border border-[#E8EBF0] grid place-items-center text-[#111111] hover:bg-[#F6F7F9] shrink-0"
+                aria-label="Close article"
+                className="p-1.5 rounded-lg border border-[#E4E4E7] text-[#52525B] hover:bg-[#F4F4F5]"
               >
-                <X size={18} aria-hidden="true" />
+                <X size={16} />
               </button>
             </div>
-            <div className="mt-5 space-y-4 text-[15px] leading-[1.65] text-[#595959]">
+            <div className="space-y-3 text-[14px] leading-relaxed text-[#52525B]">
               {activeArticle.body.map((para, i) => (
                 <p key={i} className="m-0">
                   {para}
