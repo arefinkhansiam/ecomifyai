@@ -1,7 +1,13 @@
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Upload, Store, Sparkles, CheckCircle2, Link2, Table2 } from 'lucide-react';
+import {
+  Shell,
+  Node,
+  ShortTag,
+  Heading,
+  MovingBorderButton,
+} from '@/components/landing/BlueprintPrimitives';
 import demoAfter from '@/assets/demo-after.jpg';
 
 const STEPS = [
@@ -32,26 +38,21 @@ export function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState(2);
 
   return (
-    <section className="bg-white py-16 sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <section className="bg-[#000000] text-white border-t border-dashed border-zinc-800">
+      <Shell className="relative px-6 py-16 sm:px-10 sm:py-24">
+        <Node className="left-0 top-0" />
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Left Interactive Tablet Preview */}
-          <motion.div
-            initial={{ opacity: 0, x: -16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45 }}
-            className="lg:col-span-6"
-          >
-            <div className="rounded-[26px] border-[6px] border-[#101828] bg-[#101828] p-2 shadow-[0_24px_60px_rgba(16,24,40,0.12)]">
-              <div className="overflow-hidden rounded-[18px] bg-white min-h-[360px]">
-                <div className="flex items-center justify-between border-b border-[#EAECF0] px-4 py-3">
-                  <span className="text-[12.5px] font-semibold text-[#101828]">
+          <div className="lg:col-span-6">
+            <div className="rounded-[26px] border border-zinc-800 bg-[#09090b] p-3 shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+              <div className="overflow-hidden rounded-[18px] border border-zinc-800 bg-[#000000] min-h-[360px]">
+                <div className="flex items-center justify-between border-b border-dashed border-zinc-800 px-4 py-3">
+                  <span className="text-[12.5px] font-semibold text-white">
                     {activeStep === 0 && 'Step 01 — Product & Size Chart Setup'}
                     {activeStep === 1 && 'Step 02 — Storefront Embed & Link'}
                     {activeStep === 2 && 'Step 03 — Customer Try-On View'}
                   </span>
-                  <span className="rounded-full bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#155EEF]">
+                  <span className="rounded-full bg-[#155EEF]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#93C5FD]">
                     {activeStep === 2 ? 'No Login Needed' : 'Merchant Setup'}
                   </span>
                 </div>
@@ -66,35 +67,35 @@ export function HowItWorksSection() {
                       transition={{ duration: 0.18 }}
                       className="p-5 space-y-4"
                     >
-                      <div className="rounded-xl border border-dashed border-[#D1E0FF] bg-[#F9FBFF] p-4 flex items-center justify-between">
+                      <div className="rounded-xl border border-dashed border-[#155EEF]/50 bg-[#155EEF]/10 p-4 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#155EEF]">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#155EEF] text-white">
                             <Upload className="h-5 w-5" />
                           </span>
                           <div>
-                            <p className="text-[13px] font-semibold text-[#101828]">
+                            <p className="text-[13px] font-semibold text-white">
                               Oxford Cotton Shirt.jpg
                             </p>
-                            <p className="text-[11.5px] text-[#667085]">
+                            <p className="text-[11.5px] text-zinc-400">
                               Category: Shirts &bull; Colors: White, Navy
                             </p>
                           </div>
                         </div>
-                        <span className="rounded-full bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#155EEF]">
+                        <span className="rounded-full bg-[#155EEF]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#93C5FD]">
                           Uploaded
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-[#EAECF0] bg-white p-4">
-                        <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#101828]">
-                          <Table2 className="h-4 w-4 text-[#155EEF]" />
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                        <div className="flex items-center gap-2 text-[12.5px] font-semibold text-white">
+                          <Table2 className="h-4 w-4 text-[#60A5FA]" />
                           Assigned Size Chart (cm)
                         </div>
                         <div className="mt-3 grid grid-cols-4 gap-2 text-center text-[11.5px]">
                           {['S (92)', 'M (98)', 'L (104)', 'XL (110)'].map((s) => (
                             <div
                               key={s}
-                              className="rounded-lg border border-[#EAECF0] bg-[#FCFCFD] py-2 font-medium text-[#344054]"
+                              className="rounded-lg border border-zinc-800 bg-black py-2 font-medium text-zinc-300"
                             >
                               {s}
                             </div>
@@ -113,32 +114,34 @@ export function HowItWorksSection() {
                       transition={{ duration: 0.18 }}
                       className="p-5 space-y-4"
                     >
-                      <div className="rounded-xl border border-[#EAECF0] bg-[#FCFCFD] p-4 space-y-3">
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#101828]">
-                            <Store className="h-4 w-4 text-[#155EEF]" />
+                          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white">
+                            <Store className="h-4 w-4 text-[#60A5FA]" />
                             Storefront Button Preview
                           </span>
-                          <span className="text-[11px] font-medium text-[#667085]">Shopify &amp; Custom</span>
+                          <span className="text-[11px] font-medium text-zinc-400">
+                            Shopify &amp; Custom
+                          </span>
                         </div>
-                        <div className="rounded-lg border border-[#EAECF0] bg-white p-3.5 flex items-center justify-between">
-                          <span className="text-[13px] font-medium text-[#344054]">
+                        <div className="rounded-lg border border-zinc-800 bg-black p-3.5 flex items-center justify-between">
+                          <span className="text-[13px] font-medium text-zinc-300">
                             Oxford Cotton Shirt &mdash; $54.00
                           </span>
-                          <span className="rounded-lg bg-[#155EEF] px-3 py-1.5 text-[12px] font-semibold text-white">
+                          <span className="rounded-full bg-[#155EEF] px-3.5 py-1.5 text-[12px] font-semibold text-white">
                             Try On with AI
                           </span>
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-[#D1E0FF] bg-[#F9FBFF] p-4 flex items-center justify-between">
+                      <div className="rounded-xl border border-[#155EEF]/40 bg-[#155EEF]/10 p-4 flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
-                          <Link2 className="h-4 w-4 text-[#155EEF]" />
-                          <span className="text-[12.5px] font-medium text-[#344054]">
+                          <Link2 className="h-4 w-4 text-[#60A5FA]" />
+                          <span className="text-[12.5px] font-medium text-zinc-200">
                             easibie.com/ar/store/oxford-shirt
                           </span>
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#155EEF]">
+                        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#93C5FD]">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Live
                         </span>
@@ -155,7 +158,7 @@ export function HowItWorksSection() {
                       transition={{ duration: 0.18 }}
                       className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4"
                     >
-                      <div className="sm:col-span-7 overflow-hidden rounded-xl border border-[#EAECF0] bg-[#F9FAFB]">
+                      <div className="sm:col-span-7 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
                         <img
                           src={demoAfter}
                           alt="Customer viewing AI Photo Try-On garment result"
@@ -163,20 +166,20 @@ export function HowItWorksSection() {
                         />
                       </div>
                       <div className="sm:col-span-5 flex flex-col justify-between space-y-3">
-                        <div className="rounded-xl border border-[#EAECF0] bg-[#F9FAFB] p-3">
-                          <p className="text-[11px] font-medium text-[#667085]">Smart Size</p>
-                          <p className="mt-0.5 text-[18px] font-bold text-[#101828]">Size M</p>
-                          <p className="mt-1 text-[11.5px] text-[#155EEF] font-medium">
+                        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                          <p className="text-[11px] font-medium text-zinc-400">Smart Size</p>
+                          <p className="mt-0.5 text-[18px] font-bold text-white">Size M</p>
+                          <p className="mt-1 text-[11.5px] text-[#60A5FA] font-medium">
                             Regular fit match
                           </p>
                         </div>
-                        <div className="rounded-xl border border-[#D1E0FF] bg-[#EEF4FF]/60 p-3">
-                          <p className="text-[11px] font-semibold text-[#155EEF]">Size Guard</p>
-                          <p className="mt-0.5 text-[12px] leading-[1.45] text-[#344054]">
+                        <div className="rounded-xl border border-[#155EEF]/40 bg-[#155EEF]/10 p-3">
+                          <p className="text-[11px] font-semibold text-[#93C5FD]">Size Guard</p>
+                          <p className="mt-0.5 text-[12px] leading-[1.45] text-zinc-300">
                             Chest and shoulder measurements align with your profile.
                           </p>
                         </div>
-                        <div className="rounded-lg bg-[#155EEF] px-3 py-2 text-center text-[12.5px] font-semibold text-white">
+                        <div className="rounded-full bg-[#155EEF] px-3 py-2 text-center text-[12.5px] font-semibold text-white">
                           Add to Store Cart
                         </div>
                       </div>
@@ -185,23 +188,17 @@ export function HowItWorksSection() {
                 </AnimatePresence>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Interactive Steps */}
-          <motion.div
-            initial={{ opacity: 0, x: 16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45 }}
-            className="lg:col-span-6"
-          >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D1E0FF] bg-[#EEF4FF] px-3 py-1 text-[12px] font-semibold text-[#155EEF]">
-              How It Works
-            </span>
-            <h2 className="mt-4 text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-[#101828] sm:text-[40px]">
-              From Product Upload to Live Customer Try-On in Minutes
-            </h2>
-            <p className="mt-3 text-[15.5px] leading-[1.6] text-[#667085]">
+          <div className="lg:col-span-6">
+            <ShortTag variant="blue">How It Works</ShortTag>
+            <Heading
+              top="From Product Upload"
+              bottom="to Live Try-On in Minutes"
+              className="mt-5"
+            />
+            <p className="mt-3 text-[15.5px] leading-[1.6] text-zinc-400">
               Select any step below to preview how Easibie moves from catalog setup to customer
               conversion.
             </p>
@@ -217,23 +214,23 @@ export function HowItWorksSection() {
                     onClick={() => setActiveStep(idx)}
                     className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
                       isActive
-                        ? 'border-[#155EEF] bg-[#F9FBFF] shadow-[0_10px_28px_rgba(21,94,239,0.08)]'
-                        : 'border-[#EAECF0] bg-[#FCFCFD] hover:border-[#D1E0FF] hover:bg-white'
+                        ? 'border-[#155EEF] bg-[#155EEF]/10'
+                        : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700'
                     }`}
                   >
                     <div
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                        isActive ? 'bg-[#155EEF] text-white' : 'bg-[#EEF4FF] text-[#155EEF]'
+                        isActive ? 'bg-[#155EEF] text-white' : 'bg-zinc-900 text-[#60A5FA]'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[12px] font-bold text-[#155EEF]">{step.number}</span>
-                        <h3 className="text-[16px] font-semibold text-[#101828]">{step.title}</h3>
+                        <span className="text-[12px] font-bold text-[#60A5FA]">{step.number}</span>
+                        <h3 className="text-[16px] font-semibold text-white">{step.title}</h3>
                       </div>
-                      <p className="mt-1 text-[14px] leading-[1.55] text-[#667085]">
+                      <p className="mt-1 text-[14px] leading-[1.55] text-zinc-400">
                         {step.description}
                       </p>
                     </div>
@@ -242,24 +239,19 @@ export function HowItWorksSection() {
               })}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <MovingBorderButton
                 to="/signup"
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#155EEF] px-5 py-3 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#104BCC]"
+                variant="easibie-blue"
+                size="md"
+                icon={<ArrowRight className="size-4 stroke-[2.5]" />}
               >
                 Start Free Today
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/how-it-works"
-                className="inline-flex items-center gap-2 rounded-[10px] border border-[#D0D5DD] bg-white px-5 py-3 text-[14.5px] font-semibold text-[#344054] transition-colors hover:bg-[#F9FAFB]"
-              >
-                View Full Workflow
-              </Link>
+              </MovingBorderButton>
             </div>
-          </motion.div>
+          </div>
         </div>
-      </div>
+      </Shell>
     </section>
   );
 }

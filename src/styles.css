@@ -243,3 +243,38 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-root *, .landing-root *::before, .landing-root *::after { animation: none !important; transition: none !important; }
 }
+
+@keyframes border-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vf-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes vf-marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+
+.animate-border-spin {
+  animation: border-spin 3.5s linear infinite;
+}
+
+.animate-marquee {
+  animation: vf-marquee 45s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: vf-marquee-reverse 50s linear infinite;
+}
+
+.group:hover .pause-on-hover {
+  animation-play-state: paused;
+}
+
+.font-editorial {
+  font-family: Georgia, "Times New Roman", serif;
+}

@@ -1,60 +1,94 @@
-import { Store, Link2, Code2, Layers, ShoppingBag, Sparkles } from 'lucide-react';
+import {
+  Sparkles,
+  Ruler,
+  ShieldCheck,
+  Table2,
+  Layers,
+  Store,
+  Wallet,
+  Link2,
+  SlidersHorizontal,
+  Calculator,
+  ImageDown,
+  Tag,
+} from 'lucide-react';
 
-const MARQUEE_ITEMS = [
-  { label: 'Shopify Storefronts', icon: ShoppingBag },
-  { label: 'Hosted Try-On Links', icon: Link2 },
-  { label: 'Embeddable Storefront Widget', icon: Code2 },
-  { label: 'Product Catalog Sync', icon: Layers },
-  { label: 'Online Fashion Boutiques', icon: Store },
+const ROW_1 = [
   { label: 'AI Photo Try-On', icon: Sparkles },
+  { label: 'Smart Size', icon: Ruler },
+  { label: 'Size Guard', icon: ShieldCheck },
+  { label: 'Size Chart Manager', icon: Table2 },
+  { label: 'Complete Your Look', icon: Layers },
+  { label: 'Shopify Integration', icon: Store },
+] as const;
+
+const ROW_2 = [
+  { label: 'Universal Credit Wallet', icon: Wallet },
+  { label: 'Hosted Try-On Links', icon: Link2 },
+  { label: 'Before & After Slider', icon: SlidersHorizontal },
+  { label: 'Profit Calculator', icon: Calculator },
+  { label: 'Image Optimizer', icon: ImageDown },
+  { label: 'Variant Sync', icon: Tag },
 ] as const;
 
 export function IntegrationStripSection() {
   return (
-    <section className="border-y border-[#EAECF0] bg-white py-10 overflow-hidden">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <p className="text-center text-[13.5px] font-medium tracking-wide text-[#667085]">
-          Built for modern fashion commerce and storefront workflows
-        </p>
-      </div>
+    <section className="relative w-full border-t border-dashed border-zinc-800 bg-black py-16 sm:py-20 overflow-hidden text-white select-none">
+      <div className="relative z-10 max-w-[80rem] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="text-center max-w-3xl mx-auto">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[3rem] font-black tracking-tight leading-[1.12]">
+            <span className="inline-block bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+              Built for Modern
+            </span>{' '}
+            <span className="inline-block font-editorial italic font-normal text-4xl sm:text-5xl text-[#93C5FD]">
+              Fashion Commerce
+            </span>
+          </h2>
+          <p className="mt-4 text-[0.95rem] sm:text-[1.05rem] leading-relaxed text-zinc-400 max-w-2xl mx-auto">
+            Connect your catalog, standardize garment sizing, and launch customer-ready AI Photo
+            Try-On across your storefront.
+          </p>
+        </div>
 
-      <div className="group relative mt-6 flex overflow-hidden">
-        <style>{`
-          @keyframes easibie-marquee {
-            0% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); }
-          }
-          .easibie-marquee-track {
-            display: flex;
-            width: max-content;
-            animation: easibie-marquee 32s linear infinite;
-          }
-          .group:hover .easibie-marquee-track {
-            animation-play-state: paused;
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .easibie-marquee-track {
-              animation: none;
-              flex-wrap: wrap;
-              justify-content: center;
-              width: 100%;
-            }
-          }
-        `}</style>
+        <div className="mt-12 space-y-5 relative">
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-36 bg-gradient-to-r from-black via-black/90 to-transparent z-20" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-36 bg-gradient-to-l from-black via-black/90 to-transparent z-20" />
 
-        <div className="easibie-marquee-track gap-4 px-2">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={`${item.label}-${idx}`}
-                className="flex shrink-0 items-center gap-2.5 rounded-full border border-[#EAECF0] bg-[#F9FAFB] px-5 py-2.5 text-[14px] font-medium text-[#344054] transition-colors hover:border-[#D1E0FF] hover:bg-[#EEF4FF] hover:text-[#155EEF]"
-              >
-                <Icon className="h-4 w-4 text-[#155EEF]" />
-                <span>{item.label}</span>
-              </div>
-            );
-          })}
+          {/* Row 1: Forward */}
+          <div className="relative overflow-hidden group">
+            <div className="animate-marquee pause-on-hover flex w-max items-center gap-5 py-1">
+              {[...ROW_1, ...ROW_1, ...ROW_1].map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={`r1-${item.label}-${idx}`}
+                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-colors hover:border-[#155EEF] hover:text-white"
+                  >
+                    <Icon className="size-4 text-[#60A5FA]" />
+                    <span>{item.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Row 2: Reverse */}
+          <div className="relative overflow-hidden group">
+            <div className="animate-marquee-reverse pause-on-hover flex w-max items-center gap-5 py-1">
+              {[...ROW_2, ...ROW_2, ...ROW_2].map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={`r2-${item.label}-${idx}`}
+                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-zinc-800 bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-colors hover:border-[#155EEF] hover:text-white"
+                  >
+                    <Icon className="size-4 text-[#93C5FD]" />
+                    <span>{item.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

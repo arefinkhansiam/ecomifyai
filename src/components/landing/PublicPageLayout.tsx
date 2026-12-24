@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { LandingNavbar } from '@/components/landing/LandingNavbar';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { FinalCtaSection } from '@/components/landing/FinalCtaSection';
+import { ShortTag, MovingBorderButton } from '@/components/landing/BlueprintPrimitives';
 
 type PublicPageLayoutProps = {
   badge?: string;
@@ -31,34 +32,39 @@ export function PublicPageLayout({
 }: PublicPageLayoutProps) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-white text-[#101828] font-sans antialiased">
+      <div className="min-h-screen bg-[#000000] text-white selection:bg-[#155EEF]/35 selection:text-white font-sans antialiased">
         <LandingNavbar />
         <main>
-          <section className="border-b border-[#EAECF0] bg-gradient-to-b from-[#FFFFFF] to-[#F5F7FA] py-14 sm:py-20">
-            <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <section className="relative overflow-hidden border-b border-dashed border-zinc-800 bg-[#000000] pt-32 pb-16 sm:pt-36 sm:pb-20">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-[#155EEF]/18 blur-[130px]"
+            />
+            <div className="relative mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-[780px] text-center">
                 {badge && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D1E0FF] bg-[#EEF4FF] px-3.5 py-1 text-[12px] font-semibold text-[#155EEF]">
-                    {badge}
-                  </span>
+                  <div className="mb-4 flex justify-center">
+                    <ShortTag variant="blue">{badge}</ShortTag>
+                  </div>
                 )}
-                <h1 className="mt-4 text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[#101828] sm:text-[48px]">
+                <h1 className="font-display text-[34px] font-black leading-[1.1] tracking-[-0.03em] text-white sm:text-[50px]">
                   {title}
                 </h1>
-                <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.6] text-[#667085] sm:text-[18px]">
+                <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.6] text-zinc-400 sm:text-[18px]">
                   {description}
                 </p>
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-                  <Link
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                  <MovingBorderButton
                     to={primaryCtaTo}
-                    className="inline-flex items-center gap-2 rounded-[10px] bg-[#155EEF] px-6 py-3 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#104BCC]"
+                    variant="easibie-blue"
+                    size="md"
+                    icon={<ArrowRight className="size-4 stroke-[2.5]" />}
                   >
                     {primaryCtaLabel}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  </MovingBorderButton>
                   <Link
                     to={secondaryCtaTo}
-                    className="inline-flex items-center gap-2 rounded-[10px] border border-[#D0D5DD] bg-white px-6 py-3 text-[14.5px] font-semibold text-[#344054] transition-colors hover:bg-[#F9FAFB]"
+                    className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-6 py-3 text-[14.5px] font-semibold text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
                   >
                     {secondaryCtaLabel}
                   </Link>

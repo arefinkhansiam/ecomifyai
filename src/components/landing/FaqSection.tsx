@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus, Minus, ArrowRight } from 'lucide-react';
+import { Shell, ShortTag, Heading, MovingBorderButton } from '@/components/landing/BlueprintPrimitives';
 
 const FAQS = [
   {
@@ -43,64 +44,53 @@ const FAQS = [
     answer:
       'Easibie supports Shopify store integration as well as direct hosted try-on links, QR codes, and embeddable storefront buttons for custom websites.',
   },
-  {
-    question: 'Does Easibie require 3D models or GLB files?',
-    answer:
-      'No. Easibie works from standard 2D product photos and size charts, so merchants never need 3D modeling or manual asset rigging.',
-  },
-  {
-    question: 'Can I upgrade or downgrade my subscription plan anytime?',
-    answer:
-      'Yes. You can switch between Free, Starter ($29/mo), Growth ($49/mo), and Scale ($99/mo) directly from your merchant billing settings.',
-  },
 ] as const;
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="bg-[#F5F7FA] py-16 sm:py-24 border-t border-[#EAECF0]">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <section className="bg-[#09090b] text-white border-t border-dashed border-zinc-800">
+      <Shell className="px-6 py-16 sm:px-10 sm:py-24">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          {/* Left Editorial Column */}
           <div className="lg:col-span-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D1E0FF] bg-[#EEF4FF] px-3 py-1 text-[12px] font-semibold text-[#155EEF]">
-              FAQ
-            </span>
-            <h2 className="mt-4 text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-[#101828] sm:text-[40px]">
-              Frequently Asked Questions
-            </h2>
-            <p className="mt-3 text-[15.5px] leading-[1.6] text-[#667085]">
+            <ShortTag variant="sky">FAQ</ShortTag>
+            <Heading
+              top="Frequently Asked"
+              bottom="Questions"
+              className="mt-5"
+            />
+            <p className="mt-3 text-[15px] leading-[1.6] text-zinc-400">
               Clear answers about AI Photo Try-On, Smart Size, universal credits, and storefront
               setup.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <MovingBorderButton
                 to="/signup"
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#155EEF] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#104BCC]"
+                variant="easibie-blue"
+                size="md"
+                icon={<ArrowRight className="size-4 stroke-[2.5]" />}
               >
                 Get Started
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              </MovingBorderButton>
               <Link
                 to="/help"
-                className="inline-flex items-center gap-2 rounded-[10px] border border-[#D0D5DD] bg-white px-5 py-3 text-[14px] font-semibold text-[#344054] transition-colors hover:bg-[#F9FAFB]"
+                className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-5 py-3 text-[14px] font-semibold text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
               >
-                Visit Help Center
+                Help Center
               </Link>
             </div>
           </div>
 
-          {/* Right Accordion Column */}
           <div className="lg:col-span-7 space-y-3">
             {FAQS.map((faq, idx) => {
               const isOpen = openIndex === idx;
               return (
                 <div
                   key={faq.question}
-                  className={`rounded-2xl border bg-white transition-colors ${
-                    isOpen ? 'border-[#D1E0FF] shadow-[0_6px_20px_rgba(21,94,239,0.06)]' : 'border-[#EAECF0]'
+                  className={`rounded-2xl border bg-[#000000] transition-colors ${
+                    isOpen ? 'border-[#155EEF]' : 'border-zinc-800'
                   }`}
                 >
                   <button
@@ -109,19 +99,17 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
                   >
-                    <span className="text-[15px] font-semibold text-[#101828]">
-                      {faq.question}
-                    </span>
+                    <span className="text-[15px] font-semibold text-white">{faq.question}</span>
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                        isOpen ? 'bg-[#155EEF] text-white' : 'bg-[#F5F7FA] text-[#475467]'
+                        isOpen ? 'bg-[#155EEF] text-white' : 'bg-zinc-900 text-zinc-400'
                       }`}
                     >
                       {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                     </span>
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-[14px] leading-[1.6] text-[#667085]">
+                    <div className="px-5 pb-4 text-[14px] leading-[1.6] text-zinc-400">
                       {faq.answer}
                     </div>
                   )}
@@ -130,7 +118,7 @@ export function FaqSection() {
             })}
           </div>
         </div>
-      </div>
+      </Shell>
     </section>
   );
 }

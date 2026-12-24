@@ -15,7 +15,7 @@ function PricingPage() {
       description="Choose a monthly plan that fits your catalog size and try-on volume. Start free with 10 monthly credits and upgrade anytime."
       showFinalCta={false}
     >
-      <section className="bg-[#F5F7FA] py-16 sm:py-20">
+      <section className="bg-[#000000] py-16 sm:py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <PricingCards />
         </div>
