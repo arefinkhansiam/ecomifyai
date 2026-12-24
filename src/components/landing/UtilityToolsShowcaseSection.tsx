@@ -81,7 +81,7 @@ export function UtilityToolsShowcaseSection() {
 
           <Link
             to="/product/utility-tools"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-[13.5px] font-semibold text-[#101828] transition-colors hover:border-[#155EEF] hover:text-[#155EEF]"
+            className="surface-3d inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 px-5 py-2.5 text-[13.5px] font-semibold text-[#101828] transition-all hover:border-[#155EEF] hover:text-[#155EEF]"
           >
             Explore All Utility Tools
             <ArrowRight className="h-4 w-4" />
@@ -94,18 +94,18 @@ export function UtilityToolsShowcaseSection() {
             return (
               <div
                 key={tool.name}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-[#D1E0FF]"
+                className="surface-3d group flex flex-col justify-between rounded-2xl border border-slate-200 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#D1E0FF]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#155EEF]">
+                    <span className="icon-3d-blue flex h-11 w-11 items-center justify-center rounded-xl text-white transition-transform duration-200 group-hover:scale-105">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="rounded-full bg-[#EEF4FF] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#155EEF]">
+                    <span className="icon-3d-soft rounded-full border border-[#D1E0FF] px-3 py-1 text-[11px] font-bold text-[#155EEF]">
                       {tool.credits}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-[16px] font-semibold text-[#101828]">{tool.name}</h3>
+                  <h3 className="mt-4 text-[16px] font-bold text-[#101828]">{tool.name}</h3>
                   <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#667085]">
                     {tool.description}
                   </p>
@@ -113,7 +113,7 @@ export function UtilityToolsShowcaseSection() {
 
                 <div className="mt-5 flex items-center justify-between border-t border-dashed border-slate-200 pt-3 text-[12px] text-[#667085]">
                   <span>Availability</span>
-                  <span className="font-medium text-[#101828]">{tool.access}</span>
+                  <span className="font-semibold text-[#101828]">{tool.access}</span>
                 </div>
               </div>
             );

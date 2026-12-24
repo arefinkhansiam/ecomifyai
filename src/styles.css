@@ -278,3 +278,68 @@
 .font-editorial {
   font-family: Georgia, "Times New Roman", serif;
 }
+
+@keyframes vf-card-swap {
+  0%, 28% { opacity: 1; transform: translateY(0) scale(1); }
+  33%, 95% { opacity: 0; transform: translateY(6px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes vf-caption-pop {
+  0%, 100% { transform: scaleX(0.92); opacity: 0.72; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes vf-scan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateY(420%); opacity: 0; }
+}
+
+@keyframes vf-node-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.22); opacity: 0.15; }
+}
+
+.animate-card-swap {
+  animation: vf-card-swap 4.5s ease-in-out infinite;
+}
+
+.animate-caption-pop {
+  animation: vf-caption-pop 2.2s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+.animate-scan {
+  animation: vf-scan 2.4s ease-in-out infinite;
+}
+
+.animate-node-pulse {
+  animation: vf-node-pulse 2s ease-in-out infinite;
+}
+
+/* Tactile 3D-shaded white surface & 3D blue icon helpers */
+.surface-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 8px rgba(21, 94, 239, 0.06),
+    0 16px 36px -12px rgba(16, 24, 40, 0.10),
+    0 2px 6px rgba(16, 24, 40, 0.04);
+}
+
+.icon-3d-blue {
+  background: linear-gradient(180deg, #3b82f6 0%, #155eef 55%, #104bcc 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(10, 35, 110, 0.35),
+    0 8px 18px -4px rgba(21, 94, 239, 0.38);
+}
+
+.icon-3d-soft {
+  background: linear-gradient(180deg, #ffffff 0%, #eef4ff 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(21, 94, 239, 0.12),
+    0 6px 14px -4px rgba(21, 94, 239, 0.16);
+}

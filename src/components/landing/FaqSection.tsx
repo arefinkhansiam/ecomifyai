@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Plus, Minus, ArrowRight } from 'lucide-react';
+import { Plus, Minus, ArrowRight, HelpCircle } from 'lucide-react';
 import { Shell, ShortTag, Heading, MovingBorderButton } from '@/components/landing/BlueprintPrimitives';
 
 const FAQS = [
@@ -61,34 +61,47 @@ export function FaqSection() {
               setup.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <MovingBorderButton
-                to="/signup"
-                variant="easibie-blue"
-                size="md"
-                icon={<ArrowRight className="size-4 stroke-[2.5]" />}
-              >
-                Get Started
-              </MovingBorderButton>
-              <Link
-                to="/help"
-                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-[14px] font-semibold text-[#344054] transition-colors hover:border-slate-400 hover:text-[#101828]"
-              >
-                Help Center
-              </Link>
+            <div className="surface-3d mt-7 rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="icon-3d-blue flex size-10 shrink-0 items-center justify-center rounded-xl text-white">
+                  <HelpCircle className="size-5" />
+                </span>
+                <div>
+                  <p className="text-[14px] font-bold text-[#101828]">Need onboarding help?</p>
+                  <p className="text-[12.5px] text-[#667085]">
+                    Explore our setup guides or reach out directly.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <MovingBorderButton
+                  to="/signup"
+                  variant="easibie-blue"
+                  size="sm"
+                  icon={<ArrowRight className="size-3.5 stroke-[2.5]" />}
+                >
+                  Get Started
+                </MovingBorderButton>
+                <Link
+                  to="/help"
+                  className="icon-3d-soft inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-[13px] font-semibold text-[#344054] transition-colors hover:text-[#155EEF]"
+                >
+                  Help Center
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 space-y-3.5">
             {FAQS.map((faq, idx) => {
               const isOpen = openIndex === idx;
               return (
                 <div
                   key={faq.question}
-                  className={`rounded-2xl border bg-white transition-colors ${
+                  className={`surface-3d rounded-2xl border transition-all duration-200 ${
                     isOpen
-                      ? 'border-[#155EEF] shadow-[0_8px_24px_rgba(21,94,239,0.08)]'
-                      : 'border-slate-200'
+                      ? 'border-[#155EEF] shadow-[0_14px_32px_rgba(21,94,239,0.10)]'
+                      : 'border-slate-200 hover:border-[#D1E0FF]'
                   }`}
                 >
                   <button
@@ -97,10 +110,12 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
                   >
-                    <span className="text-[15px] font-semibold text-[#101828]">{faq.question}</span>
+                    <span className="text-[15px] font-bold text-[#101828]">{faq.question}</span>
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                        isOpen ? 'bg-[#155EEF] text-white' : 'bg-[#F8FAFC] text-[#475467]'
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all ${
+                        isOpen
+                          ? 'icon-3d-blue text-white'
+                          : 'icon-3d-soft border border-slate-200 text-[#475467]'
                       }`}
                     >
                       {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

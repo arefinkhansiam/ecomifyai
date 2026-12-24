@@ -3,7 +3,9 @@ import { MotionConfig } from 'framer-motion';
 import { LandingNavbar } from '@/components/landing/LandingNavbar';
 import { HeroSection } from '@/components/landing/HeroSection';
 import { IntegrationStripSection } from '@/components/landing/IntegrationStripSection';
+import { ProblemSolutionSection } from '@/components/landing/ProblemSolutionSection';
 import { BenefitsGridSection } from '@/components/landing/BenefitsGridSection';
+import { FlowStripSection } from '@/components/landing/FlowStripSection';
 import { DashboardShowcaseSection } from '@/components/landing/DashboardShowcaseSection';
 import { HowItWorksSection } from '@/components/landing/HowItWorksSection';
 import { SolutionsEditorialSection } from '@/components/landing/SolutionsEditorialSection';
@@ -27,7 +29,9 @@ function LandingPage() {
         <main>
           <HeroSection />
           <IntegrationStripSection />
+          <ProblemSolutionSection />
           <BenefitsGridSection />
+          <FlowStripSection />
           <DashboardShowcaseSection />
           <HowItWorksSection />
           <SolutionsEditorialSection />

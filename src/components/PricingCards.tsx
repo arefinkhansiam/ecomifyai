@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Check, ArrowRight, Sparkles } from 'lucide-react';
+import { Check, ArrowRight, Sparkles, Zap, Rocket, Crown } from 'lucide-react';
 import { useAuth } from '@/lib/use-auth';
 import {
   SUBSCRIPTION_PLANS,
@@ -38,6 +38,12 @@ export const PLANS: Plan[] = SUBSCRIPTION_PLANS.map((p) => ({
   badgeText: p.badgeText,
 }));
 
+const PLAN_ICONS: Record<string, typeof Zap> = {
+  starter: Zap,
+  growth: Rocket,
+  scale: Crown,
+};
+
 export function PricingCards() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -60,17 +66,18 @@ export function PricingCards() {
 
   return (
     <div className="space-y-6">
-      {/* Row 1: 3 Premium Cards (Starter $29, Growth $49 Recommended, Scale $99) */}
+      {/* Row 1: 3D-Shaded Premium Cards (Starter $29, Growth $49 Recommended, Scale $99) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {paidPlans.map((plan) => {
           const isRecommended = plan.id === 'growth' || plan.badge === 'best';
+          const PlanIcon = PLAN_ICONS[plan.id] || Sparkles;
           return (
             <div
               key={plan.id}
-              className={`relative flex flex-col justify-between overflow-hidden rounded-[22px] bg-white p-7 transition-all duration-200 ${
+              className={`surface-3d relative flex flex-col justify-between overflow-hidden rounded-[24px] p-7 transition-all duration-200 hover:-translate-y-1 ${
                 isRecommended
-                  ? 'border-2 border-[#155EEF] shadow-[0_20px_52px_rgba(21,94,239,0.14)]'
-                  : 'border border-slate-200 shadow-[0_6px_24px_rgba(16,24,40,0.04)] hover:border-slate-300'
+                  ? 'border-2 border-[#155EEF] shadow-[0_24px_60px_rgba(21,94,239,0.16)]'
+                  : 'border border-slate-200 hover:border-[#D1E0FF]'
               }`}
             >
               {isRecommended && (
@@ -79,18 +86,29 @@ export function PricingCards() {
 
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#475467]">
-                    {plan.name}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`flex size-10 items-center justify-center rounded-xl ${
+                        isRecommended
+                          ? 'icon-3d-blue text-white'
+                          : 'icon-3d-soft border border-[#D1E0FF] text-[#155EEF]'
+                      }`}
+                    >
+                      <PlanIcon className="size-5" />
+                    </span>
+                    <span className="text-[14px] font-bold uppercase tracking-[0.1em] text-[#101828]">
+                      {plan.name}
+                    </span>
+                  </div>
                   {isRecommended && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF4FF] border border-[#D1E0FF] px-3 py-1 text-[11px] font-bold text-[#155EEF]">
+                    <span className="icon-3d-soft inline-flex items-center gap-1 rounded-full border border-[#D1E0FF] px-3 py-1 text-[11px] font-bold text-[#155EEF]">
                       <Sparkles className="h-3 w-3" />
                       Recommended
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 flex items-baseline gap-1.5">
+                <div className="mt-5 flex items-baseline gap-1.5">
                   <span className="text-[42px] font-black tracking-[-0.03em] text-[#101828]">
                     {plan.price}
                   </span>
@@ -99,7 +117,7 @@ export function PricingCards() {
 
                 <p className="mt-2 text-[14px] leading-[1.55] text-[#667085]">{plan.tagline}</p>
 
-                <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+                <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[inset_0_1px_3px_rgba(16,24,40,0.03)]">
                   <div>
                     <p className="text-[11px] font-medium text-[#667085]">Monthly Credits</p>
                     <p className="text-[16px] font-bold text-[#101828]">
@@ -125,7 +143,9 @@ export function PricingCards() {
                       key={feat}
                       className="flex items-start gap-2.5 text-[13.5px] text-[#344054]"
                     >
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#155EEF]" />
+                      <span className="icon-3d-soft mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-[#D1E0FF] text-[#155EEF]">
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                      </span>
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -137,8 +157,8 @@ export function PricingCards() {
                 onClick={go(plan)}
                 className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[14px] font-bold transition-all cursor-pointer ${
                   isRecommended
-                    ? 'bg-[#155EEF] text-white hover:bg-[#104BCC] shadow-[0_8px_24px_rgba(21,94,239,0.28)]'
-                    : 'border border-slate-300 bg-white text-[#101828] hover:border-[#155EEF] hover:text-[#155EEF]'
+                    ? 'icon-3d-blue text-white hover:opacity-95'
+                    : 'surface-3d border border-slate-200 text-[#101828] hover:border-[#155EEF] hover:text-[#155EEF]'
                 }`}
               >
                 {plan.cta || `Choose ${plan.name}`}
@@ -149,13 +169,13 @@ export function PricingCards() {
         })}
       </div>
 
-      {/* Row 2: Wide Horizontal Free Plan Banner */}
+      {/* Row 2: Wide 3D-Shaded Horizontal Free Plan Banner */}
       {freePlan && (
-        <div className="rounded-[22px] border border-dashed border-slate-300 bg-[#F8FAFC] p-6 sm:p-8">
+        <div className="surface-3d rounded-[24px] border border-dashed border-[#D1E0FF] p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="space-y-3 lg:max-w-[780px]">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-[#EEF4FF] border border-[#D1E0FF] px-3 py-1 text-[12px] font-bold text-[#155EEF]">
+                <span className="icon-3d-blue rounded-full px-3.5 py-1 text-[12px] font-bold text-white">
                   Free Plan
                 </span>
                 <div className="flex items-baseline gap-1">
@@ -189,7 +209,7 @@ export function PricingCards() {
               <button
                 type="button"
                 onClick={go(freePlan)}
-                className="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-full border border-[#155EEF] bg-[#EEF4FF] px-6 py-3 text-[14px] font-bold text-[#155EEF] transition-colors hover:bg-[#155EEF] hover:text-white cursor-pointer"
+                className="icon-3d-soft inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-full border border-[#D1E0FF] px-6 py-3 text-[14px] font-bold text-[#155EEF] transition-all hover:scale-[1.02] cursor-pointer"
               >
                 Get Started Free
                 <ArrowRight className="h-4 w-4" />

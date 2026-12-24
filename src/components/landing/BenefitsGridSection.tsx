@@ -80,12 +80,12 @@ function MonitorVisual({ kind }: { kind: 'tryon' | 'sizing' | 'wallet' }) {
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-2.5 text-center">
+          <div className="surface-3d rounded-xl border border-slate-200 p-2.5 text-center">
             <p className="text-[10px] text-[#667085]">Customer</p>
             <p className="mt-1 text-xs font-bold text-[#101828]">Uploaded Photo</p>
           </div>
-          <div className="rounded-lg border border-[#D1E0FF] bg-[#EEF4FF]/70 p-2.5 text-center">
-            <p className="text-[10px] text-[#155EEF]">Generated</p>
+          <div className="rounded-xl border border-[#D1E0FF] bg-gradient-to-b from-[#EEF4FF] to-[#DBEAFE]/60 p-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,255,255,0.9)]">
+            <p className="text-[10px] text-[#155EEF] font-semibold">Generated</p>
             <p className="mt-1 text-xs font-bold text-[#101828]">Garment Applied</p>
           </div>
         </div>
@@ -108,10 +108,10 @@ function MonitorVisual({ kind }: { kind: 'tryon' | 'sizing' | 'wallet' }) {
             <span
               key={sz}
               className={cn(
-                'flex-1 rounded-lg py-1.5 text-center text-xs font-bold',
+                'flex-1 rounded-xl py-1.5 text-center text-xs font-bold transition-transform',
                 sz === 'M'
-                  ? 'bg-[#155EEF] text-white'
-                  : 'border border-slate-200 bg-[#F8FAFC] text-[#475467]',
+                  ? 'icon-3d-blue text-white'
+                  : 'surface-3d border border-slate-200 text-[#475467]',
               )}
             >
               {sz}
@@ -128,8 +128,8 @@ function MonitorVisual({ kind }: { kind: 'tryon' | 'sizing' | 'wallet' }) {
         <span>Growth Plan Wallet</span>
         <span className="font-bold text-[#155EEF]">420 / 500</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF4FF]">
-        <div className="h-full w-[84%] rounded-full bg-[#155EEF]" />
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EEF4FF] p-0.5 shadow-inner">
+        <div className="h-full w-[84%] rounded-full icon-3d-blue animate-caption-pop" />
       </div>
       <p className="text-[11px] text-[#667085]">Shared across Try-On &amp; Utility Tools</p>
     </div>
@@ -180,8 +180,8 @@ export function BenefitsGridSection() {
               <Node className="left-0 top-0" />
               <Reveal delay={i * 90} className="w-full flex flex-col items-center md:items-start">
                 <Pill icon={c.icon}>{c.label}</Pill>
-                <div className="mt-5 w-full max-w-sm md:max-w-none rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3 sm:p-3.5 shadow-[0_8px_24px_rgba(16,24,40,0.05)]">
-                  <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col justify-center min-h-[140px]">
+                <div className="surface-3d mt-5 w-full max-w-sm md:max-w-none rounded-2xl border border-slate-200 p-3 sm:p-3.5 transition-transform duration-300 hover:-translate-y-1">
+                  <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col justify-center min-h-[144px] shadow-[inset_0_1px_3px_rgba(16,24,40,0.03)]">
                     <span className="absolute top-3.5 right-3.5 size-2 rounded-full bg-[#155EEF] animate-pulse" />
                     <MonitorVisual kind={c.kind} />
                   </div>
@@ -214,7 +214,7 @@ export function BenefitsGridSection() {
                   i < 2 && 'border-b border-dashed border-slate-200 md:border-r md:border-b-0',
                 )}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#EEF4FF] text-[#155EEF] group-hover:bg-[#155EEF] group-hover:text-white transition-colors">
+                <span className="icon-3d-blue flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-200 group-hover:scale-105">
                   <Icon className="size-5" />
                 </span>
                 <div>
