@@ -16,7 +16,6 @@ import {
   MovingBorderButton,
   Reveal,
   Counter,
-  ShortTag,
 } from '@/components/landing/BlueprintPrimitives';
 import demoBefore from '@/assets/demo-before.jpg';
 import demoAfter from '@/assets/demo-after.jpg';
@@ -58,10 +57,6 @@ export function HeroSection() {
 
       <div className="relative z-10 mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-6 flex justify-center">
-            <ShortTag variant="blue">AI Photo Try-On &bull; Smart Size &bull; Utility Tools</ShortTag>
-          </div>
-
           <h1 className="font-display text-4xl xs:text-5xl sm:text-6xl lg:text-[4.25rem] font-black tracking-[-0.035em] leading-[1.06] text-[#101828]">
             <span className="block">Let Shoppers Try</span>
             <span className="mt-1 inline-flex flex-wrap items-center justify-center gap-3">
