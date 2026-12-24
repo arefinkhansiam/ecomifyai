@@ -1,81 +1,134 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { Plus, Minus, ArrowRight } from 'lucide-react';
 
 const FAQS = [
   {
-    q: "What is Easibie?",
-    a: "Easibie is an AI virtual try-on and intelligent sizing SaaS platform for e-commerce stores, featuring AI Photo Try-On, Smart Size, Size Guard, Size Chart Management, Complete Your Look, and Utility Tools.",
+    question: 'What is Easibie?',
+    answer:
+      'Easibie is an AI-powered e-commerce platform for clothing stores that combines AI Photo Try-On, Smart Size, Size Guard, Size Chart Management, Complete Your Look, and merchant utility tools in one workspace.',
   },
   {
-    q: "How does AI Photo Try-On work?",
-    a: "Shoppers upload a photo or capture one in their browser, and Easibie generates a realistic AI Try-On preview showing the garment on them with a Before & After comparison.",
+    question: 'How does AI Photo Try-On work for shoppers?',
+    answer:
+      'A shopper opens your product try-on experience, uploads a clear photo of themselves, and sees an AI-generated preview of the garment along with before-and-after comparison modes.',
   },
   {
-    q: "Do customers need an Easibie account?",
-    a: "No. Customers can open your storefront Try-On link or widget and try on products without creating an account or signing in.",
+    question: 'Do customers need to create an Easibie account to try on clothes?',
+    answer:
+      'No. Customer-facing try-on pages and storefront embeds work directly without requiring shoppers to log in or sign up.',
   },
   {
-    q: "How does the credit system work?",
-    a: "Easibie uses one universal credit wallet across your workspace. 1 successful new AI Try-On image costs 1 credit, and utility tools deduct credits per completed execution according to their configured cost.",
+    question: 'How does the Universal Credit Wallet work?',
+    answer:
+      'Every plan includes one shared monthly credit wallet. Credits are used transparently for AI Photo Try-On runs and credit-based e-commerce utility tools.',
   },
   {
-    q: "Can I manage different size charts?",
-    a: "Yes. You can create, paste from spreadsheets, extract from images, save reusable size charts, and assign different charts to specific products or categories.",
+    question: 'What is included in the Free Plan?',
+    answer:
+      'The Free Plan ($0/month) includes 10 monthly credits, up to 5 products, AI Photo Try-On, and selected free e-commerce utility tools.',
   },
   {
-    q: "What are E-commerce Utility Tools?",
-    a: "Built-in merchant tools including Profit Calculator, ROAS Calculator, Shipping Calculator, Discount Calculator, Product Pricing Calculator, Size Converter, and Title/Description Generators—powered by your universal credit wallet.",
+    question: 'How do Smart Size and Size Guard help reduce returns?',
+    answer:
+      'Smart Size recommends a size based on your actual garment size chart and shopper measurements, while Size Guard highlights potential fit tightness or looseness before checkout.',
   },
   {
-    q: "Which e-commerce platforms are supported?",
-    a: "Easibie supports direct store connection via OAuth as well as a Universal Embed Script and direct shareable Try-On links & QR codes for custom web storefronts.",
+    question: 'Can I reuse size charts across multiple products?',
+    answer:
+      'Yes. Inside Commerce & Sizing, you can paste size chart text, upload an image of an existing chart, edit tables, and assign saved charts across multiple products.',
   },
   {
-    q: "Can I change my subscription?",
-    a: "Yes. You can upgrade or downgrade between Free, Starter, Growth, and Scale anytime from your dashboard Billing & Plans page while preserving your product data.",
+    question: 'Which e-commerce stores does Easibie support?',
+    answer:
+      'Easibie supports Shopify store integration as well as direct hosted try-on links, QR codes, and embeddable storefront buttons for custom websites.',
   },
-];
+  {
+    question: 'Does Easibie require 3D models or GLB files?',
+    answer:
+      'No. Easibie works from standard 2D product photos and size charts, so merchants never need 3D modeling or manual asset rigging.',
+  },
+  {
+    question: 'Can I upgrade or downgrade my subscription plan anytime?',
+    answer:
+      'Yes. You can switch between Free, Starter ($29/mo), Growth ($49/mo), and Scale ($99/mo) directly from your merchant billing settings.',
+  },
+] as const;
 
 export function FaqSection() {
-  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="bg-white py-16 lg:py-24">
-      <div className="mx-auto max-w-[1060px] px-5 sm:px-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-[28px] sm:text-[36px] lg:text-[40px] font-bold leading-[1.14] tracking-[-0.025em] text-[#09090B]">
-            Expert answers to your questions.
-          </h2>
-        </div>
+    <section className="bg-[#F5F7FA] py-16 sm:py-24 border-t border-[#EAECF0]">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D1E0FF] bg-[#EEF4FF] px-3 py-1 text-[12px] font-semibold text-[#155EEF]">
+              FAQ
+            </span>
+            <h2 className="mt-4 text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-[#101828] sm:text-[40px]">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-3 text-[15.5px] leading-[1.6] text-[#667085]">
+              Clear answers about AI Photo Try-On, Smart Size, universal credits, and storefront
+              setup.
+            </p>
 
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
-          {FAQS.map((item, idx) => {
-            const isOpen = openIdx === idx;
-            return (
-              <div key={item.q} className="border-b border-[#E4E4E7]">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="w-full py-4 flex items-center justify-between gap-4 text-left"
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/signup"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-[#155EEF] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#104BCC]"
+              >
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/help"
+                className="inline-flex items-center gap-2 rounded-[10px] border border-[#D0D5DD] bg-white px-5 py-3 text-[14px] font-semibold text-[#344054] transition-colors hover:bg-[#F9FAFB]"
+              >
+                Visit Help Center
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Accordion Column */}
+          <div className="lg:col-span-7 space-y-3">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div
+                  key={faq.question}
+                  className={`rounded-2xl border bg-white transition-colors ${
+                    isOpen ? 'border-[#D1E0FF] shadow-[0_6px_20px_rgba(21,94,239,0.06)]' : 'border-[#EAECF0]'
+                  }`}
                 >
-                  <span className="text-[14.5px] font-medium text-[#09090B]">{item.q}</span>
-                  <ChevronDown
-                    size={16}
-                    className={`shrink-0 text-[#52525B] transition-transform duration-200 ${
-                      isOpen ? "rotate-180 text-[#155EEF]" : ""
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {isOpen && (
-                  <div className="pb-4 text-[13.5px] leading-[1.6] text-[#52525B]">
-                    {item.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+                  >
+                    <span className="text-[15px] font-semibold text-[#101828]">
+                      {faq.question}
+                    </span>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                        isOpen ? 'bg-[#155EEF] text-white' : 'bg-[#F5F7FA] text-[#475467]'
+                      }`}
+                    >
+                      {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-[14px] leading-[1.6] text-[#667085]">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

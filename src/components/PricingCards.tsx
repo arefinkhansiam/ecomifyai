@@ -1,11 +1,11 @@
-import { useNavigate } from "@tanstack/react-router";
-import { Check } from "lucide-react";
-import { useAuth } from "@/lib/use-auth";
+import { useNavigate } from '@tanstack/react-router';
+import { Check, ArrowRight, Sparkles } from 'lucide-react';
+import { useAuth } from '@/lib/use-auth';
 import {
   SUBSCRIPTION_PLANS,
   UNIVERSAL_CREDIT_RULE_COPY,
   type PlanId,
-} from "@/lib/plans";
+} from '@/lib/plans';
 
 export type Plan = {
   id: PlanId;
@@ -19,7 +19,7 @@ export type Plan = {
   excluded?: string[];
   cta: string;
   href: string;
-  badge?: "best";
+  badge?: 'best';
   badgeText?: string;
 };
 
@@ -34,105 +34,168 @@ export const PLANS: Plan[] = SUBSCRIPTION_PLANS.map((p) => ({
   features: p.features,
   cta: p.cta,
   href: p.href,
-  badge: p.recommended ? "best" : undefined,
+  badge: p.recommended ? 'best' : undefined,
   badgeText: p.badgeText,
 }));
-
-const OCEAN_DEEP = "#155EEF";
 
 export function PricingCards() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const paidPlans = PLANS.filter((p) => p.id !== 'free');
+  const freePlan = PLANS.find((p) => p.id === 'free');
+
   const go = (p: Plan) => (e: React.MouseEvent) => {
     e.preventDefault();
-    if (p.id === "free") {
-      navigate({ to: "/auth", search: { mode: "signup" } });
+    if (p.id === 'free') {
+      navigate({ to: '/auth', search: { mode: 'signup' } });
       return;
     }
-    if (!user) {
-      navigate({ to: "/auth", search: { mode: "signup", redirect: p.href } as any });
-      return;
+    if (user) {
+      navigate({ to: '/checkout', search: { plan: p.id } });
+    } else {
+      navigate({ to: '/auth', search: { mode: 'signup', redirect: `/checkout?plan=${p.id}` } });
     }
-    window.location.href = p.href;
   };
 
   return (
-    <div className="mx-auto max-w-[1280px]">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-5 items-stretch">
-        {PLANS.map((p) => {
-          const isBest = p.badge === "best";
-
+    <div className="space-y-6">
+      {/* Row 1: 3 Premium Cards (Starter $29, Growth $49 Recommended, Scale $99) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {paidPlans.map((plan) => {
+          const isRecommended = plan.id === 'growth' || plan.badge === 'best';
           return (
-            <div key={p.id} className="relative flex group">
-              {isBest && p.badgeText && (
-                <div
-                  className="absolute left-1/2 -translate-x-1/2 -top-3.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white px-4 py-1 rounded-full z-10 whitespace-nowrap bg-[#155EEF] shadow-md"
-                >
-                  {p.badgeText}
+            <div
+              key={plan.id}
+              className={`relative flex flex-col justify-between rounded-[22px] bg-white p-7 transition-all ${
+                isRecommended
+                  ? 'border-2 border-[#155EEF] shadow-[0_20px_48px_rgba(21,94,239,0.12)]'
+                  : 'border border-[#EAECF0] shadow-[0_6px_24px_rgba(16,24,40,0.04)]'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[14px] font-semibold uppercase tracking-wide text-[#344054]">
+                    {plan.name}
+                  </span>
+                  {isRecommended && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF4FF] px-3 py-1 text-[11.5px] font-semibold text-[#155EEF]">
+                      <Sparkles className="h-3 w-3" />
+                      Recommended
+                    </span>
+                  )}
                 </div>
-              )}
 
-              <div
-                className="relative flex flex-col w-full bg-white rounded-2xl overflow-hidden transition-all duration-300 group-hover:-translate-y-1"
-                style={{
-                  border: isBest ? `2px solid ${OCEAN_DEEP}` : "1px solid #E4E4E7",
-                  boxShadow: isBest
-                    ? "0 24px 60px -24px rgba(21,94,239,0.28)"
-                    : "0 4px 20px -12px rgba(9,9,11,0.08)",
-                }}
-              >
-                <div className="p-6 lg:p-7 flex flex-col flex-1">
-                  <h3 className="font-display text-[14px] font-bold uppercase tracking-[0.14em] text-[#09090B]">
-                    {p.name}
-                  </h3>
-                  <p className="text-[12.5px] text-[#71717A] mt-1">{p.tagline}</p>
-
-                  <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-[36px] font-extrabold tracking-tight text-[#09090B]">
-                      {p.price}
-                    </span>
-                    <span className="text-[13px] text-[#71717A]">{p.unit}</span>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap gap-1.5 text-[11.5px] font-semibold">
-                    <span className="rounded-md bg-[#EEF4FF] text-[#155EEF] px-2.5 py-1">
-                      {p.monthlyCredits.toLocaleString()} credits/mo
-                    </span>
-                    <span className="rounded-md bg-[#F4F4F5] text-[#09090B] px-2.5 py-1">
-                      {p.productLimit} products
-                    </span>
-                  </div>
-
-                  <a
-                    href={p.href}
-                    onClick={go(p)}
-                    className={`mt-5 w-full min-h-[42px] inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-[13px] font-semibold transition-colors ${
-                      isBest
-                        ? "bg-[#155EEF] text-white hover:bg-[#1149C7]"
-                        : "bg-[#09090B] text-white hover:bg-[#27272A]"
-                    }`}
-                  >
-                    {p.cta}
-                  </a>
-
-                  <ul className="mt-6 pt-5 border-t border-[#E4E4E7] space-y-2.5 flex-1">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-[12.5px] text-[#09090B]">
-                        <Check size={14} className="text-[#155EEF] shrink-0 mt-0.5" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-[40px] font-bold tracking-[-0.03em] text-[#101828]">
+                    {plan.price}
+                  </span>
+                  <span className="text-[14px] text-[#667085]">{plan.unit}</span>
                 </div>
+
+                <p className="mt-2 text-[14px] leading-[1.55] text-[#667085]">{plan.tagline}</p>
+
+                <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-[#EAECF0] bg-[#F9FAFB] p-3">
+                  <div>
+                    <p className="text-[11px] font-medium text-[#667085]">Monthly Credits</p>
+                    <p className="text-[15px] font-bold text-[#101828]">
+                      {plan.monthlyCredits.toLocaleString()}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-[#667085]">Product Limit</p>
+                    <p className="text-[15px] font-bold text-[#101828]">
+                      Up to {plan.productLimit}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="my-6 border-t border-[#EAECF0]" />
+
+                <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#667085]">
+                  What&apos;s Included
+                </p>
+                <ul className="mt-3.5 space-y-2.5">
+                  {plan.features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2.5 text-[13.5px] text-[#344054]"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#155EEF]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
+
+              <button
+                type="button"
+                onClick={go(plan)}
+                className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-[14px] font-semibold transition-colors cursor-pointer ${
+                  isRecommended
+                    ? 'bg-[#155EEF] text-white hover:bg-[#104BCC] shadow-[0_2px_8px_rgba(21,94,239,0.25)]'
+                    : 'border border-[#D0D5DD] bg-white text-[#101828] hover:bg-[#F9FAFB]'
+                }`}
+              >
+                {plan.cta || `Choose ${plan.name}`}
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
           );
         })}
       </div>
-      <p className="mt-6 text-center text-[12.5px] text-[#52525B]">
-        {UNIVERSAL_CREDIT_RULE_COPY}
-      </p>
+
+      {/* Row 2: Wide Horizontal Free Plan Banner */}
+      {freePlan && (
+        <div className="rounded-[22px] border border-[#EAECF0] bg-white p-6 sm:p-8 shadow-[0_6px_24px_rgba(16,24,40,0.04)]">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="space-y-3 lg:max-w-[760px]">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-[#EEF4FF] px-3 py-1 text-[12px] font-semibold text-[#155EEF]">
+                  Free Plan
+                </span>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-[28px] font-bold tracking-[-0.02em] text-[#101828]">
+                    {freePlan.price}
+                  </span>
+                  <span className="text-[13.5px] text-[#667085]">{freePlan.unit}</span>
+                </div>
+                <span className="text-[13.5px] font-medium text-[#475467]">
+                  &bull; {freePlan.monthlyCredits} monthly credits &bull; Up to{' '}
+                  {freePlan.productLimit} products
+                </span>
+              </div>
+
+              <p className="text-[14.5px] text-[#667085]">{freePlan.tagline}</p>
+
+              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+                {freePlan.features.map((feat) => (
+                  <span
+                    key={feat}
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#344054]"
+                  >
+                    <Check className="h-4 w-4 text-[#155EEF]" />
+                    {feat}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="shrink-0">
+              <button
+                type="button"
+                onClick={go(freePlan)}
+                className="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-[10px] border border-[#155EEF] bg-[#EEF4FF] px-6 py-3 text-[14px] font-semibold text-[#155EEF] transition-colors hover:bg-[#155EEF] hover:text-white cursor-pointer"
+              >
+                Get Started Free
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <p className="text-center text-[13px] text-[#667085]">{UNIVERSAL_CREDIT_RULE_COPY}</p>
     </div>
   );
 }

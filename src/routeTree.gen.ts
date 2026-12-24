@@ -14,13 +14,29 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as IntegrationsRouteImport } from './routes/integrations'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TryArRouteImport } from './routes/try-ar'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ArTokenRouteImport } from './routes/ar.$token'
+import { Route as ProductIndexRouteImport } from './routes/product.index'
+import { Route as ProductAiPhotoTryOnRouteImport } from './routes/product.ai-photo-try-on'
+import { Route as ProductCompleteYourLookRouteImport } from './routes/product.complete-your-look'
+import { Route as ProductSizeChartManagementRouteImport } from './routes/product.size-chart-management'
+import { Route as ProductSizeGuardRouteImport } from './routes/product.size-guard'
+import { Route as ProductSmartSizeRouteImport } from './routes/product.smart-size'
+import { Route as ProductUtilityToolsRouteImport } from './routes/product.utility-tools'
+import { Route as ResourcesIndexRouteImport } from './routes/resources.index'
+import { Route as ResourcesBlogRouteImport } from './routes/resources.blog'
+import { Route as ResourcesGuidesRouteImport } from './routes/resources.guides'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as AuthenticatedDashboardAdminRouteImport } from './routes/_authenticated/dashboard.admin'
 import { Route as AuthenticatedDashboardAnalyticsRouteImport } from './routes/_authenticated/dashboard.analytics'
@@ -89,9 +105,34 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesRoute = FeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegrationsRoute = IntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -102,6 +143,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -122,6 +168,57 @@ const ApiChatRoute = ApiChatRouteImport.update({
 const ArTokenRoute = ArTokenRouteImport.update({
   id: '/ar/$token',
   path: '/ar/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductIndexRoute = ProductIndexRouteImport.update({
+  id: '/product/',
+  path: '/product/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductAiPhotoTryOnRoute = ProductAiPhotoTryOnRouteImport.update({
+  id: '/product/ai-photo-try-on',
+  path: '/product/ai-photo-try-on',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductCompleteYourLookRoute = ProductCompleteYourLookRouteImport.update({
+  id: '/product/complete-your-look',
+  path: '/product/complete-your-look',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductSizeChartManagementRoute =
+  ProductSizeChartManagementRouteImport.update({
+    id: '/product/size-chart-management',
+    path: '/product/size-chart-management',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ProductSizeGuardRoute = ProductSizeGuardRouteImport.update({
+  id: '/product/size-guard',
+  path: '/product/size-guard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductSmartSizeRoute = ProductSmartSizeRouteImport.update({
+  id: '/product/smart-size',
+  path: '/product/smart-size',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductUtilityToolsRoute = ProductUtilityToolsRouteImport.update({
+  id: '/product/utility-tools',
+  path: '/product/utility-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesIndexRoute = ResourcesIndexRouteImport.update({
+  id: '/resources/',
+  path: '/resources/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesBlogRoute = ResourcesBlogRouteImport.update({
+  id: '/resources/blog',
+  path: '/resources/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesGuidesRoute = ResourcesGuidesRouteImport.update({
+  id: '/resources/guides',
+  path: '/resources/guides',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardIndexRoute =
@@ -374,13 +471,29 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/features': typeof FeaturesRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/integrations': typeof IntegrationsRoute
+  '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/try-ar': typeof TryArRoute
   '/api/chat': typeof ApiChatRoute
   '/ar/$token': typeof ArTokenRoute
+  '/product/ai-photo-try-on': typeof ProductAiPhotoTryOnRoute
+  '/product/complete-your-look': typeof ProductCompleteYourLookRoute
+  '/product/size-chart-management': typeof ProductSizeChartManagementRoute
+  '/product/size-guard': typeof ProductSizeGuardRoute
+  '/product/smart-size': typeof ProductSmartSizeRoute
+  '/product/utility-tools': typeof ProductUtilityToolsRoute
+  '/resources/blog': typeof ResourcesBlogRoute
+  '/resources/guides': typeof ResourcesGuidesRoute
+  '/product/': typeof ProductIndexRoute
+  '/resources/': typeof ResourcesIndexRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
@@ -430,13 +543,29 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/features': typeof FeaturesRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/integrations': typeof IntegrationsRoute
+  '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/try-ar': typeof TryArRoute
   '/api/chat': typeof ApiChatRoute
   '/ar/$token': typeof ArTokenRoute
+  '/product/ai-photo-try-on': typeof ProductAiPhotoTryOnRoute
+  '/product/complete-your-look': typeof ProductCompleteYourLookRoute
+  '/product/size-chart-management': typeof ProductSizeChartManagementRoute
+  '/product/size-guard': typeof ProductSizeGuardRoute
+  '/product/smart-size': typeof ProductSmartSizeRoute
+  '/product/utility-tools': typeof ProductUtilityToolsRoute
+  '/resources/blog': typeof ResourcesBlogRoute
+  '/resources/guides': typeof ResourcesGuidesRoute
+  '/product': typeof ProductIndexRoute
+  '/resources': typeof ResourcesIndexRoute
   '/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
@@ -487,13 +616,29 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/features': typeof FeaturesRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/integrations': typeof IntegrationsRoute
+  '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/try-ar': typeof TryArRoute
   '/api/chat': typeof ApiChatRoute
   '/ar/$token': typeof ArTokenRoute
+  '/product/ai-photo-try-on': typeof ProductAiPhotoTryOnRoute
+  '/product/complete-your-look': typeof ProductCompleteYourLookRoute
+  '/product/size-chart-management': typeof ProductSizeChartManagementRoute
+  '/product/size-guard': typeof ProductSizeGuardRoute
+  '/product/smart-size': typeof ProductSmartSizeRoute
+  '/product/utility-tools': typeof ProductUtilityToolsRoute
+  '/resources/blog': typeof ResourcesBlogRoute
+  '/resources/guides': typeof ResourcesGuidesRoute
+  '/product/': typeof ProductIndexRoute
+  '/resources/': typeof ResourcesIndexRoute
   '/_authenticated/dashboard/admin': typeof AuthenticatedDashboardAdminRoute
   '/_authenticated/dashboard/analytics': typeof AuthenticatedDashboardAnalyticsRoute
   '/_authenticated/dashboard/assets': typeof AuthenticatedDashboardAssetsRoute
@@ -545,13 +690,29 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/checkout'
+    | '/contact'
+    | '/features'
+    | '/help'
     | '/how-it-works'
+    | '/integrations'
+    | '/login'
     | '/pricing'
     | '/privacy'
+    | '/signup'
     | '/terms'
     | '/try-ar'
     | '/api/chat'
     | '/ar/$token'
+    | '/product/ai-photo-try-on'
+    | '/product/complete-your-look'
+    | '/product/size-chart-management'
+    | '/product/size-guard'
+    | '/product/smart-size'
+    | '/product/utility-tools'
+    | '/resources/blog'
+    | '/resources/guides'
+    | '/product/'
+    | '/resources/'
     | '/dashboard/admin'
     | '/dashboard/analytics'
     | '/dashboard/assets'
@@ -601,13 +762,29 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/checkout'
+    | '/contact'
+    | '/features'
+    | '/help'
     | '/how-it-works'
+    | '/integrations'
+    | '/login'
     | '/pricing'
     | '/privacy'
+    | '/signup'
     | '/terms'
     | '/try-ar'
     | '/api/chat'
     | '/ar/$token'
+    | '/product/ai-photo-try-on'
+    | '/product/complete-your-look'
+    | '/product/size-chart-management'
+    | '/product/size-guard'
+    | '/product/smart-size'
+    | '/product/utility-tools'
+    | '/resources/blog'
+    | '/resources/guides'
+    | '/product'
+    | '/resources'
     | '/dashboard/admin'
     | '/dashboard/analytics'
     | '/dashboard/assets'
@@ -657,13 +834,29 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/checkout'
+    | '/contact'
+    | '/features'
+    | '/help'
     | '/how-it-works'
+    | '/integrations'
+    | '/login'
     | '/pricing'
     | '/privacy'
+    | '/signup'
     | '/terms'
     | '/try-ar'
     | '/api/chat'
     | '/ar/$token'
+    | '/product/ai-photo-try-on'
+    | '/product/complete-your-look'
+    | '/product/size-chart-management'
+    | '/product/size-guard'
+    | '/product/smart-size'
+    | '/product/utility-tools'
+    | '/resources/blog'
+    | '/resources/guides'
+    | '/product/'
+    | '/resources/'
     | '/_authenticated/dashboard/admin'
     | '/_authenticated/dashboard/analytics'
     | '/_authenticated/dashboard/assets'
@@ -715,13 +908,29 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   CheckoutRoute: typeof CheckoutRoute
+  ContactRoute: typeof ContactRoute
+  FeaturesRoute: typeof FeaturesRoute
+  HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  IntegrationsRoute: typeof IntegrationsRoute
+  LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   TryArRoute: typeof TryArRoute
   ApiChatRoute: typeof ApiChatRoute
   ArTokenRoute: typeof ArTokenRoute
+  ProductAiPhotoTryOnRoute: typeof ProductAiPhotoTryOnRoute
+  ProductCompleteYourLookRoute: typeof ProductCompleteYourLookRoute
+  ProductSizeChartManagementRoute: typeof ProductSizeChartManagementRoute
+  ProductSizeGuardRoute: typeof ProductSizeGuardRoute
+  ProductSmartSizeRoute: typeof ProductSmartSizeRoute
+  ProductUtilityToolsRoute: typeof ProductUtilityToolsRoute
+  ResourcesBlogRoute: typeof ResourcesBlogRoute
+  ResourcesGuidesRoute: typeof ResourcesGuidesRoute
+  ProductIndexRoute: typeof ProductIndexRoute
+  ResourcesIndexRoute: typeof ResourcesIndexRoute
   ApiPublicArComposeRoute: typeof ApiPublicArComposeRoute
   ApiPublicArEventsRoute: typeof ApiPublicArEventsRoute
   ApiPublicArWorkerCallbackRoute: typeof ApiPublicArWorkerCallbackRoute
@@ -778,11 +987,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features': {
+      id: '/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof FeaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integrations': {
+      id: '/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof IntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -797,6 +1041,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -825,6 +1076,76 @@ declare module '@tanstack/react-router' {
       path: '/ar/$token'
       fullPath: '/ar/$token'
       preLoaderRoute: typeof ArTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/': {
+      id: '/product/'
+      path: '/product'
+      fullPath: '/product/'
+      preLoaderRoute: typeof ProductIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/ai-photo-try-on': {
+      id: '/product/ai-photo-try-on'
+      path: '/product/ai-photo-try-on'
+      fullPath: '/product/ai-photo-try-on'
+      preLoaderRoute: typeof ProductAiPhotoTryOnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/complete-your-look': {
+      id: '/product/complete-your-look'
+      path: '/product/complete-your-look'
+      fullPath: '/product/complete-your-look'
+      preLoaderRoute: typeof ProductCompleteYourLookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/size-chart-management': {
+      id: '/product/size-chart-management'
+      path: '/product/size-chart-management'
+      fullPath: '/product/size-chart-management'
+      preLoaderRoute: typeof ProductSizeChartManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/size-guard': {
+      id: '/product/size-guard'
+      path: '/product/size-guard'
+      fullPath: '/product/size-guard'
+      preLoaderRoute: typeof ProductSizeGuardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/smart-size': {
+      id: '/product/smart-size'
+      path: '/product/smart-size'
+      fullPath: '/product/smart-size'
+      preLoaderRoute: typeof ProductSmartSizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/utility-tools': {
+      id: '/product/utility-tools'
+      path: '/product/utility-tools'
+      fullPath: '/product/utility-tools'
+      preLoaderRoute: typeof ProductUtilityToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources/': {
+      id: '/resources/'
+      path: '/resources'
+      fullPath: '/resources/'
+      preLoaderRoute: typeof ResourcesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources/blog': {
+      id: '/resources/blog'
+      path: '/resources/blog'
+      fullPath: '/resources/blog'
+      preLoaderRoute: typeof ResourcesBlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources/guides': {
+      id: '/resources/guides'
+      path: '/resources/guides'
+      fullPath: '/resources/guides'
+      preLoaderRoute: typeof ResourcesGuidesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard/': {
@@ -1216,13 +1537,29 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   CheckoutRoute: CheckoutRoute,
+  ContactRoute: ContactRoute,
+  FeaturesRoute: FeaturesRoute,
+  HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
+  IntegrationsRoute: IntegrationsRoute,
+  LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   TryArRoute: TryArRoute,
   ApiChatRoute: ApiChatRoute,
   ArTokenRoute: ArTokenRoute,
+  ProductAiPhotoTryOnRoute: ProductAiPhotoTryOnRoute,
+  ProductCompleteYourLookRoute: ProductCompleteYourLookRoute,
+  ProductSizeChartManagementRoute: ProductSizeChartManagementRoute,
+  ProductSizeGuardRoute: ProductSizeGuardRoute,
+  ProductSmartSizeRoute: ProductSmartSizeRoute,
+  ProductUtilityToolsRoute: ProductUtilityToolsRoute,
+  ResourcesBlogRoute: ResourcesBlogRoute,
+  ResourcesGuidesRoute: ResourcesGuidesRoute,
+  ProductIndexRoute: ProductIndexRoute,
+  ResourcesIndexRoute: ResourcesIndexRoute,
   ApiPublicArComposeRoute: ApiPublicArComposeRoute,
   ApiPublicArEventsRoute: ApiPublicArEventsRoute,
   ApiPublicArWorkerCallbackRoute: ApiPublicArWorkerCallbackRoute,

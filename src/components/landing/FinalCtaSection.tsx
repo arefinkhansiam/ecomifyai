@@ -1,30 +1,37 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { SkyBackdrop } from "./SkyBackdrop";
+import { Link } from '@tanstack/react-router';
+import { ArrowRight } from 'lucide-react';
 
 export function FinalCtaSection() {
   return (
-    <section>
-      <SkyBackdrop scrim className="py-20 lg:py-24">
-        <div className="mx-auto max-w-[780px] px-5 sm:px-8 text-center">
-          <h2 className="text-[28px] sm:text-[38px] lg:text-[42px] font-bold leading-[1.12] tracking-[-0.025em] text-white">
-            Transform your online shopping experience with Easibie.
-          </h2>
-          <p className="mt-4 text-[16px] text-[#EFF6FF] max-w-xl mx-auto">
-            Give your customers a more confident way to discover, visualize and choose the right
-            products.
-          </p>
-          <div className="mt-8">
-            <Link
-              to="/auth"
-              search={{ mode: "signup" }}
-              className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B0F17] hover:bg-[#171E2C] text-white text-[14px] font-semibold px-6 py-3 transition-colors shadow-lg"
-            >
-              Get Started <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+    <section className="bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[28px] bg-[#155EEF] px-6 py-12 text-center text-white shadow-[0_24px_60px_rgba(21,94,239,0.22)] sm:px-12 sm:py-16">
+          <div className="relative mx-auto max-w-[680px]">
+            <h2 className="text-[28px] font-bold leading-[1.15] tracking-[-0.025em] sm:text-[40px]">
+              Give Every Shopper the Confidence to Buy
+            </h2>
+            <p className="mx-auto mt-3.5 max-w-[540px] text-[15.5px] leading-[1.6] text-white/85 sm:text-[17px]">
+              Start with 10 free monthly credits, upload your first products, and launch AI Photo
+              Try-On and Smart Size in minutes.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+              <Link
+                to="/signup"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-white px-6 py-3 text-[15px] font-semibold text-[#155EEF] transition-colors hover:bg-[#EEF4FF]"
+              >
+                Get Started Free
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-[10px] border border-white/30 bg-white/10 px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-white/20"
+              >
+                Contact Us
+              </Link>
+            </div>
           </div>
         </div>
-      </SkyBackdrop>
+      </div>
     </section>
   );
 }
