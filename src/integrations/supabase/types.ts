@@ -263,6 +263,126 @@ export type Database = {
           },
         ]
       }
+      credit_ledger: {
+        Row: {
+          actual_cost_usd: number | null
+          balance_after: number
+          created_at: string
+          credits_changed: number
+          estimated_cost_usd: number | null
+          feature_id: string
+          feature_label: string
+          id: string
+          idempotency_key: string | null
+          merchant_id: string
+          metadata: NonNullable<Json>
+          operation_type: string
+          reference_id: string | null
+          transaction_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          actual_cost_usd?: number | null
+          balance_after: number
+          created_at?: string
+          credits_changed: number
+          estimated_cost_usd?: number | null
+          feature_id: string
+          feature_label: string
+          id?: string
+          idempotency_key?: string | null
+          merchant_id: string
+          metadata?: NonNullable<Json>
+          operation_type: string
+          reference_id?: string | null
+          transaction_status?: string
+        }
+        Update: {
+          actual_cost_usd?: number | null
+          balance_after?: number
+          created_at?: string
+          credits_changed?: number
+          estimated_cost_usd?: number | null
+          feature_id?: string
+          feature_label?: string
+          id?: string
+          idempotency_key?: string | null
+          merchant_id?: string
+          metadata?: NonNullable<Json>
+          operation_type?: string
+          reference_id?: string | null
+          transaction_status?: string
+        }
+        Relationships: []
+      }
+      credit_tool_costs: {
+        Row: {
+          category: string
+          credit_cost: number
+          estimated_api_cost_usd: number | null
+          feature_id: string
+          feature_label: string
+          is_active: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          credit_cost?: number
+          estimated_api_cost_usd?: number | null
+          feature_id: string
+          feature_label: string
+          is_active?: boolean
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          credit_cost?: number
+          estimated_api_cost_usd?: number | null
+          feature_id?: string
+          feature_label?: string
+          is_active?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      credit_wallets: {
+        Row: {
+          available_credits: number
+          billing_cycle_end: string
+          billing_cycle_start: string
+          created_at: string
+          last_reset_at: string
+          merchant_id: string
+          monthly_allocated_credits: number
+          monthly_used_credits: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          available_credits?: number
+          billing_cycle_end?: string
+          billing_cycle_start?: string
+          created_at?: string
+          last_reset_at?: string
+          merchant_id: string
+          monthly_allocated_credits?: number
+          monthly_used_credits?: number
+          updated_at?: string
+        }
+        Update: {
+          available_credits?: number
+          billing_cycle_end?: string
+          billing_cycle_start?: string
+          created_at?: string
+          last_reset_at?: string
+          merchant_id?: string
+          monthly_allocated_credits?: number
+          monthly_used_credits?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       models_3d: {
         Row: {
           created_at: string
@@ -973,12 +1093,53 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ensure_and_reset_credit_wallet: {
+        Args: { p_merchant_id: string }
+        Returns: {
+          available_credits: number
+          billing_cycle_end: string
+          billing_cycle_start: string
+          created_at: string
+          last_reset_at: string
+          merchant_id: string
+          monthly_allocated_credits: number
+          monthly_used_credits: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "credit_wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      finalize_credit_reservation: {
+        Args: { p_actual_cost_usd?: number; p_ledger_id: string }
+        Returns: boolean
+      }
       get_user_dashboard_stats: { Args: { uid?: string }; Returns: Json }
       increment_ar_views: {
         Args: { p_capability: string; p_device: string; p_product_id: string }
         Returns: undefined
       }
       increment_view_by_token: { Args: { p_token: string }; Returns: undefined }
+      plan_monthly_credits: { Args: { p_plan: string }; Returns: number }
+      plan_product_limit: { Args: { p_plan: string }; Returns: number }
+      refund_credit_reservation: {
+        Args: { p_ledger_id: string; p_reason?: string }
+        Returns: Json
+      }
+      reserve_merchant_credits: {
+        Args: {
+          p_estimated_cost_usd?: number
+          p_feature_id: string
+          p_feature_label?: string
+          p_idempotency_key?: string
+          p_merchant_id: string
+          p_reference_id?: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
