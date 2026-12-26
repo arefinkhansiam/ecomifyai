@@ -23,6 +23,7 @@ import { ShareCardModal } from "./ShareCardModal";
 import { CustomerCommercePanel } from "./CustomerCommercePanel";
 import type { ProductSizeChart } from "@/lib/commerce/smart-size";
 import { validateSafeProductUrl } from "@/lib/commerce/upsell";
+import { getShopperTryOnErrorMessage } from "@/lib/credits";
 
 interface RecommendedProduct {
   id: string;
@@ -336,6 +337,8 @@ export function MobileCustomerTryOn({
     startCamera(next);
   };
 
+  const attemptKeyRef = useRef<{ dataUrl: string; key: string } | null>(null);
+
   const composeWithPhoto = async (dataUrl: string) => {
     if (processing || !vis.aiPhotoTryOn) return;
     setOriginalPhotoUrl(dataUrl);
@@ -344,6 +347,12 @@ export function MobileCustomerTryOn({
       setAiResultUrl(imageUrl || dataUrl);
       setModeTab("upload");
       return;
+    }
+    if (!attemptKeyRef.current || attemptKeyRef.current.dataUrl !== dataUrl) {
+      attemptKeyRef.current = {
+        dataUrl,
+        key: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+      };
     }
     setProcessing(true);
     setModeTab("upload");
@@ -358,45 +367,80 @@ export function MobileCustomerTryOn({
           captureBase64: dataUrl,
           mode: "fashion",
           subtype: subtype ?? undefined,
-          idempotencyKey: crypto.randomUUID(),
+          idempotencyKey: attemptKeyRef.current.key,
           sessionId,
           isRegeneration: Boolean(aiResultUrl),
         }),
       });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 402 || j?.error === "insufficient_credits") {
-        throw new Error(
-          j?.message ||
-            "You're out of credits. Upgrade your plan or purchase additional credits to continue.",
-        );
+      if (r.status === 402 || j?.error === "insufficient_credits" || !r.ok) {
+        throw new Error(getShopperTryOnErrorMessage(r.status, j));
       }
-      if (!r.ok) throw new Error(j?.error || `Try-on failed (${r.status})`);
       if (j?.fallback || !j?.imageUrl) {
-        throw new Error(
-          j?.reason === "credits_exhausted"
-            ? "AI try-on is temporarily out of credits."
-            : "AI try-on could not complete. Please retry.",
-        );
+        throw new Error(getShopperTryOnErrorMessage(r.status, j));
       }
+      attemptKeyRef.current = null;
       setAiResultUrl(j.imageUrl);
       logEvent("tryon_completed", { mode: "photo" });
     } catch (e: any) {
-      setAiError(e?.message || "Could not generate try-on preview.");
+      setAiError(e?.message || getShopperTryOnErrorMessage(500, null));
       logEvent("tryon_failed", { message: e?.message });
     } finally {
       setProcessing(false);
     }
   };
 
-  const captureFromCamera = () => {
+  const waitForVideoFrame = (v: HTMLVideoElement, timeoutMs = 4000) =>
+    new Promise<boolean>((resolve) => {
+      const finish = () => {
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(() => resolve(true));
+        } else {
+          resolve(true);
+        }
+      };
+      if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
+        finish();
+        return;
+      }
+      const t = setTimeout(() => {
+        cleanup();
+        resolve(false);
+      }, timeoutMs);
+      const onReady = () => {
+        if (v.videoWidth > 0 && v.videoHeight > 0) {
+          cleanup();
+          finish();
+        }
+      };
+      const cleanup = () => {
+        clearTimeout(t);
+        v.removeEventListener("loadeddata", onReady);
+        v.removeEventListener("loadedmetadata", onReady);
+        v.removeEventListener("canplay", onReady);
+      };
+      v.addEventListener("loadeddata", onReady);
+      v.addEventListener("loadedmetadata", onReady);
+      v.addEventListener("canplay", onReady);
+    });
+
+  const captureFromCamera = async () => {
     const video = videoRef.current;
     if (!video || camStatus !== "live") {
       fileInputRef.current?.click();
       return;
     }
+    const ready = await waitForVideoFrame(video);
+    if (!ready || !video.videoWidth || !video.videoHeight) {
+      setAiError("Camera is still warming up — wait a moment and tap capture again.");
+      return;
+    }
     const canvas = canvasRef.current || document.createElement("canvas");
-    canvas.width = video.videoWidth || 720;
-    canvas.height = video.videoHeight || 960;
+    canvasRef.current = canvas;
+    const maxDim = 1280;
+    const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     if (facing === "user") {
@@ -404,13 +448,17 @@ export function MobileCustomerTryOn({
       ctx.scale(-1, 1);
     }
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-    composeWithPhoto(dataUrl);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    if (!dataUrl || dataUrl.length < 2000) {
+      setAiError("Capture failed — please try again.");
+      return;
+    }
+    await composeWithPhoto(dataUrl);
   };
 
-  const onFilePicked = (file: File | null) => {
+  const onFilePicked = async (file: File | null) => {
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type.toLowerCase())) {
       setAiError("Please select a JPG, PNG, or WebP photo.");
       return;
     }
@@ -418,11 +466,59 @@ export function MobileCustomerTryOn({
       setAiError("Photo must be under 10 MB.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") composeWithPhoto(reader.result);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const maxDim = 1280;
+      if (typeof createImageBitmap === "function") {
+        let bitmap: ImageBitmap | null = null;
+        try {
+          bitmap = await createImageBitmap(file, { imageOrientation: "from-image" } as any);
+        } catch {
+          bitmap = null;
+        }
+        if (bitmap) {
+          const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+          const w = Math.round(bitmap.width * scale);
+          const h = Math.round(bitmap.height * scale);
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const cx = c.getContext("2d");
+          if (cx) {
+            cx.drawImage(bitmap, 0, 0, w, h);
+            bitmap.close?.();
+            await composeWithPhoto(c.toDataURL("image/jpeg", 0.85));
+            return;
+          }
+          bitmap.close?.();
+        }
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const src = String(reader.result || "");
+        const img = new Image();
+        img.onload = async () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const cx = c.getContext("2d");
+          if (!cx) {
+            await composeWithPhoto(src);
+            return;
+          }
+          cx.drawImage(img, 0, 0, w, h);
+          await composeWithPhoto(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = () => composeWithPhoto(src);
+        img.src = src;
+      };
+      reader.onerror = () => setAiError("Could not read the photo.");
+      reader.readAsDataURL(file);
+    } catch {
+      setAiError("Could not read the photo.");
+    }
   };
 
   const handleAddToCart = (item?: {

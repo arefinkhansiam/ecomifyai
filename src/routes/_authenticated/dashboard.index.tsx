@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useCallback, useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/lib/use-auth";
 import { useLanguage } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { getCreditWalletOverviewFn } from "@/lib/credits.functions";
+import type { CreditLedgerEntry, CreditWalletState } from "@/lib/credits";
 import {
   Box,
   Eye,
@@ -15,11 +18,13 @@ import {
   ShoppingBag,
   BarChart2,
   Camera,
+  Coins,
 } from "lucide-react";
 import {
   PageHeader,
   MetricCard,
   SectionCard,
+  StatusBadge,
 } from "@/components/dashboard/SaasPrimitives";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
@@ -29,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 function Dashboard() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const getOverviewFn = useServerFn(getCreditWalletOverviewFn);
   const [stats, setStats] = useState<{
     total_products: number;
     ready_products: number;
@@ -38,7 +44,13 @@ function Dashboard() {
     plan_limit: number;
     ar_slots_used: number;
     sessions_this_month: number;
+    available_credits?: number;
+    monthly_allocated_credits?: number;
+    monthly_used_credits?: number;
+    billing_cycle_end?: string;
   } | null>(null);
+  const [wallet, setWallet] = useState<CreditWalletState | null>(null);
+  const [recentLedger, setRecentLedger] = useState<CreditLedgerEntry[]>([]);
   const [customizedCount, setCustomizedCount] = useState(0);
   const [sessionBreakdown, setSessionBreakdown] = useState<{ total: number; ai: number; live: number }>({
     total: 0,
@@ -46,11 +58,22 @@ function Dashboard() {
     live: 0,
   });
 
+  const refreshCreditOverview = useCallback(() => {
+    if (!user) return;
+    getOverviewFn()
+      .then((overview) => {
+        setWallet(overview.wallet);
+        setRecentLedger(overview.ledger.slice(0, 6));
+      })
+      .catch(() => {});
+  }, [user, getOverviewFn]);
+
   useEffect(() => {
     if (!user) return;
     supabase.rpc("get_user_dashboard_stats", { uid: user.id }).then(({ data }) => {
       if (data) setStats(data as any);
     });
+    refreshCreditOverview();
     supabase
       .from("tryon_branding")
       .select("user_id", { count: "exact", head: true })
@@ -71,9 +94,34 @@ function Dashboard() {
           ai: Math.max(0, rows.length - live),
         });
       });
-  }, [user]);
 
-  const plan = stats?.plan ?? "free";
+    const channel = supabase
+      .channel(`dashboard-credits-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "credit_wallets", filter: `merchant_id=eq.${user.id}` },
+        () => refreshCreditOverview(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "credit_ledger", filter: `merchant_id=eq.${user.id}` },
+        () => refreshCreditOverview(),
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, refreshCreditOverview]);
+
+  const plan = wallet?.planId ?? stats?.plan ?? "free";
+  const availableCredits = wallet?.availableCredits ?? stats?.available_credits ?? 0;
+  const allocatedCredits = wallet?.monthlyAllocatedCredits ?? stats?.monthly_allocated_credits ?? 10;
+  const usedCredits = wallet?.monthlyUsedCredits ?? stats?.monthly_used_credits ?? 0;
+  const cycleEnd = wallet?.billingCycleEnd ?? stats?.billing_cycle_end;
+  const cycleEndLabel = cycleEnd
+    ? new Date(cycleEnd).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+    : "—";
   const slotsUsed = stats?.ar_slots_used ?? 0;
   const slotLimit = stats?.plan_limit ?? 1;
   const pct = Math.min(100, (slotsUsed / Math.max(1, slotLimit)) * 100);
@@ -214,6 +262,12 @@ function Dashboard() {
           sublabel={t("overview.active_widgets", "Active widget installations")}
           icon={<Sparkles size={15} />}
         />
+        <MetricCard
+          label={t("overview.available_credits", "Available credits")}
+          value={availableCredits.toLocaleString()}
+          sublabel={`${usedCredits.toLocaleString()} / ${allocatedCredits.toLocaleString()} used · Resets ${cycleEndLabel}`}
+          icon={<Coins size={15} />}
+        />
       </div>
 
       {/* Main Grid */}
@@ -296,6 +350,71 @@ function Dashboard() {
           </div>
         </SectionCard>
       </div>
+
+      {/* Recent Credit Consumption History */}
+      <SectionCard
+        title={t("overview.recent_credits", "Recent credit activity")}
+        description={`${availableCredits.toLocaleString()} of ${allocatedCredits.toLocaleString()} monthly credits remaining · Resets ${cycleEndLabel}`}
+        className="mt-5"
+        actions={
+          <Link
+            to="/dashboard/billing"
+            className="text-[12px] font-medium text-[#155EEF] hover:underline inline-flex items-center gap-1"
+          >
+            View full ledger <ArrowRight size={12} />
+          </Link>
+        }
+      >
+        {recentLedger.length === 0 ? (
+          <p className="text-[12.5px] text-[#71717A] m-0">
+            No credit activity recorded yet. AI Photo Try-On generations and utility tool runs will appear here in real time.
+          </p>
+        ) : (
+          <div className="overflow-x-auto -mx-5 -my-5">
+            <table className="w-full text-left text-[12.5px]">
+              <thead className="border-b border-[#E4E4E7] bg-[#FAFAFA] text-[11.5px] text-[#71717A]">
+                <tr>
+                  <th className="px-5 py-2.5 font-medium">Time</th>
+                  <th className="px-5 py-2.5 font-medium">Feature</th>
+                  <th className="px-5 py-2.5 font-medium text-right">Cost</th>
+                  <th className="px-5 py-2.5 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E4E4E7]">
+                {recentLedger.map((entry) => (
+                  <tr key={entry.id} className="hover:bg-[#FAFAFA]">
+                    <td className="px-5 py-2.5 text-[#52525B] whitespace-nowrap">
+                      {new Date(entry.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-5 py-2.5 font-medium text-[#09090B]">
+                      {entry.featureLabel}
+                    </td>
+                    <td
+                      className={`px-5 py-2.5 text-right font-semibold tabular-nums ${
+                        entry.creditsChanged < 0 ? "text-[#09090B]" : "text-emerald-700"
+                      }`}
+                    >
+                      {entry.creditsChanged > 0 ? `+${entry.creditsChanged}` : entry.creditsChanged}
+                    </td>
+                    <td className="px-5 py-2.5">
+                      <StatusBadge
+                        status={
+                          entry.transactionStatus === "completed"
+                            ? "ready"
+                            : entry.transactionStatus === "refunded"
+                              ? "processing"
+                              : "failed"
+                        }
+                        label={entry.transactionStatus}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </SectionCard>
     </DashboardShell>
   );
 }

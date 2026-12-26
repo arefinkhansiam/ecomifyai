@@ -9,6 +9,7 @@ import { ShareCardModal } from "@/components/tryon/ShareCardModal";
 import { CustomerCommercePanel } from "@/components/tryon/CustomerCommercePanel";
 import type { ProductSizeChart } from "@/lib/commerce/smart-size";
 import { validateSafeProductUrl } from "@/lib/commerce/upsell";
+import { getShopperTryOnErrorMessage } from "@/lib/credits";
 import { resolveCategory } from "@/lib/ar/runtime-adapter";
 import { z } from "zod";
 
@@ -405,6 +406,8 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
     startCamera(next);
   };
 
+  const attemptKeyRef = useRef<{ dataUrl: string; key: string } | null>(null);
+
   const composeWith = async (dataUrl: string) => {
     if (phase === "processing") return;
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -413,6 +416,12 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
     setErrorMsg(null);
     setPhase("processing");
     logEvent("tryon_started", { mode });
+    if (!attemptKeyRef.current || attemptKeyRef.current.dataUrl !== dataUrl) {
+      attemptKeyRef.current = {
+        dataUrl,
+        key: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+      };
+    }
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 150_000);
     try {
@@ -425,25 +434,25 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
           mode,
           subtype,
           environmentStyle: environmentStyle || undefined,
+          idempotencyKey: attemptKeyRef.current.key,
+          isRegeneration: Boolean(resultUrl),
         }),
         signal: ctrl.signal,
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j?.error || `Error (${r.status})`);
+      if (!r.ok) {
+        throw new Error(getShopperTryOnErrorMessage(r.status, j));
+      }
       if (j?.fallback) {
         const reason: string = j?.reason || "";
-        const friendly =
-          reason === "credits_exhausted"
-            ? "AI try-on is temporarily unavailable (out of credits). Please try again later."
-            : reason === "busy"
-            ? "AI is busy right now — please try again in a moment."
-            : "AI try-on couldn't complete. Please retry.";
+        const friendly = getShopperTryOnErrorMessage(r.status, j);
         setErrorMsg(friendly);
         setPhase("ready");
         await startCamera(facing);
         logEvent("tryon_completed", { fallback: true, reason });
         return;
       }
+      attemptKeyRef.current = null;
       setResultUrl(j.imageUrl);
       setPhase("result");
       logEvent("tryon_completed", { fallback: false });
@@ -461,12 +470,22 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
     }
   };
 
-  // Wait until the video element actually has frame data we can draw.
+  // Wait until the video element actually has frame data we can draw (iOS Safari 16+ & Android Chrome safe).
   const waitForVideoFrame = (v: HTMLVideoElement, timeoutMs = 4000) => new Promise<boolean>((resolve) => {
-    if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) return resolve(true);
+    const finish = () => {
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => resolve(true));
+      } else {
+        resolve(true);
+      }
+    };
+    if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
+      finish();
+      return;
+    }
     const t = setTimeout(() => { cleanup(); resolve(false); }, timeoutMs);
     const onReady = () => {
-      if (v.videoWidth > 0 && v.videoHeight > 0) { cleanup(); resolve(true); }
+      if (v.videoWidth > 0 && v.videoHeight > 0) { cleanup(); finish(); }
     };
     const cleanup = () => {
       clearTimeout(t);
@@ -502,7 +521,7 @@ function CameraComposeView({ mode }: { mode: "fashion" | "furniture" | "makeup" 
     if (!ctx) { setPhase("ready"); return; }
     if (facing === "user") { ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
     ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
     // Guard against blank captures (some browsers return a 1-byte data URL when the frame isn't decoded yet)
     if (!dataUrl || dataUrl.length < 2000) {
       setErrorMsg("Capture failed — please try again.");

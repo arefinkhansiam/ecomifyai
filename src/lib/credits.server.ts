@@ -16,8 +16,35 @@ export interface ReserveCreditResult {
   availableCredits: number;
   requiredCredits?: number;
   deduplicated?: boolean;
+  degraded?: boolean;
   error?: string;
   message?: string;
+}
+
+export function isTransientCreditRpcError(err: unknown): boolean {
+  const msg = String(
+    (err as any)?.message ?? (err as any)?.details ?? (err as any)?.hint ?? err ?? "",
+  ).toLowerCase();
+  const code = String((err as any)?.code ?? "").toUpperCase();
+  if (["55P03", "57014", "08000", "08003", "08006"].includes(code)) return true;
+  return (
+    msg.includes("lock timeout") ||
+    msg.includes("statement timeout") ||
+    msg.includes("canceling statement") ||
+    msg.includes("timeout") ||
+    msg.includes("timed out") ||
+    msg.includes("connection") ||
+    msg.includes("fetch failed") ||
+    msg.includes("network") ||
+    msg.includes("econnreset") ||
+    msg.includes("etimedout") ||
+    msg.includes("econnrefused") ||
+    msg.includes("socket hang up") ||
+    msg.includes("pgrst") ||
+    msg.includes("502") ||
+    msg.includes("503") ||
+    msg.includes("504")
+  );
 }
 
 export async function getMerchantCreditWallet(merchantId: string): Promise<CreditWalletState> {
@@ -95,6 +122,7 @@ export async function reserveMerchantCredits(params: {
   referenceId?: string;
   featureLabel?: string;
   estimatedCostUsd?: number | null;
+  allowFailOpenOnTransient?: boolean;
 }): Promise<ReserveCreditResult> {
   const sb = supabaseAdmin as any;
   const tool = DEFAULT_TOOL_COSTS[params.featureId];
@@ -104,18 +132,68 @@ export async function reserveMerchantCredits(params: {
       : tool?.category === "tryon"
         ? Number(process.env.GEMINI_ESTIMATED_IMAGE_COST_USD || ESTIMATED_GEMINI_IMAGE_COST_USD)
         : tool?.estimatedApiCostUsd ?? null;
+  const failOpen =
+    params.allowFailOpenOnTransient ?? process.env.CREDITS_FAIL_OPEN_ON_TRANSIENT === "true";
 
-  const { data, error } = await sb.rpc("reserve_merchant_credits", {
-    p_merchant_id: params.merchantId,
-    p_feature_id: params.featureId,
-    p_idempotency_key: params.idempotencyKey ?? null,
-    p_reference_id: params.referenceId ?? null,
-    p_feature_label: params.featureLabel ?? tool?.featureLabel ?? params.featureId,
-    p_estimated_cost_usd: estUsd,
-  });
+  try {
+    const { data, error } = await sb.rpc("reserve_merchant_credits", {
+      p_merchant_id: params.merchantId,
+      p_feature_id: params.featureId,
+      p_idempotency_key: params.idempotencyKey ?? null,
+      p_reference_id: params.referenceId ?? null,
+      p_feature_label: params.featureLabel ?? tool?.featureLabel ?? params.featureId,
+      p_estimated_cost_usd: estUsd,
+    });
 
-  if (error) {
-    console.error("[credits] reserve_merchant_credits RPC error:", error.message);
+    if (error) {
+      console.error("[credits] reserve_merchant_credits RPC error:", error.message);
+      if (failOpen && isTransientCreditRpcError(error)) {
+        console.warn("[credits] transient RPC error; gracefully degrading reservation");
+        return {
+          ok: true,
+          degraded: true,
+          cost: tool?.creditCost ?? 1,
+          availableCredits: 0,
+        };
+      }
+      return {
+        ok: false,
+        cost: tool?.creditCost ?? 1,
+        availableCredits: 0,
+        error: "credit_system_unavailable",
+        message: "Credit verification unavailable. Please try again.",
+      };
+    }
+
+    if (!data?.ok) {
+      return {
+        ok: false,
+        cost: Number(data?.required_credits ?? tool?.creditCost ?? 1),
+        requiredCredits: Number(data?.required_credits ?? tool?.creditCost ?? 1),
+        availableCredits: Number(data?.available_credits ?? 0),
+        error: data?.error ?? "insufficient_credits",
+        message: OUT_OF_CREDITS_MESSAGE,
+      };
+    }
+
+    return {
+      ok: true,
+      ledgerId: data.ledger_id,
+      cost: Number(data.cost ?? 1),
+      availableCredits: Number(data.available_credits ?? 0),
+      deduplicated: Boolean(data.deduplicated),
+    };
+  } catch (err: any) {
+    console.error("[credits] reserve_merchant_credits exception:", err?.message ?? err);
+    if (failOpen && isTransientCreditRpcError(err)) {
+      console.warn("[credits] transient exception; gracefully degrading reservation");
+      return {
+        ok: true,
+        degraded: true,
+        cost: tool?.creditCost ?? 1,
+        availableCredits: 0,
+      };
+    }
     return {
       ok: false,
       cost: tool?.creditCost ?? 1,
@@ -124,25 +202,6 @@ export async function reserveMerchantCredits(params: {
       message: "Credit verification unavailable. Please try again.",
     };
   }
-
-  if (!data?.ok) {
-    return {
-      ok: false,
-      cost: Number(data?.required_credits ?? tool?.creditCost ?? 1),
-      requiredCredits: Number(data?.required_credits ?? tool?.creditCost ?? 1),
-      availableCredits: Number(data?.available_credits ?? 0),
-      error: data?.error ?? "insufficient_credits",
-      message: OUT_OF_CREDITS_MESSAGE,
-    };
-  }
-
-  return {
-    ok: true,
-    ledgerId: data.ledger_id,
-    cost: Number(data.cost ?? 1),
-    availableCredits: Number(data.available_credits ?? 0),
-    deduplicated: Boolean(data.deduplicated),
-  };
 }
 
 export async function finalizeMerchantCreditReservation(
@@ -150,13 +209,17 @@ export async function finalizeMerchantCreditReservation(
   actualCostUsd?: number | null,
 ): Promise<void> {
   if (!ledgerId) return;
-  const sb = supabaseAdmin as any;
-  const { error } = await sb.rpc("finalize_credit_reservation", {
-    p_ledger_id: ledgerId,
-    p_actual_cost_usd: actualCostUsd ?? null,
-  });
-  if (error) {
-    console.error("[credits] finalize_credit_reservation error:", error.message);
+  try {
+    const sb = supabaseAdmin as any;
+    const { error } = await sb.rpc("finalize_credit_reservation", {
+      p_ledger_id: ledgerId,
+      p_actual_cost_usd: actualCostUsd ?? null,
+    });
+    if (error) {
+      console.error("[credits] finalize_credit_reservation error:", error.message);
+    }
+  } catch (err: any) {
+    console.error("[credits] finalize_credit_reservation exception:", err?.message ?? err);
   }
 }
 
@@ -165,13 +228,17 @@ export async function refundMerchantCreditReservation(
   reason = "operation_failed",
 ): Promise<void> {
   if (!ledgerId) return;
-  const sb = supabaseAdmin as any;
-  const { error } = await sb.rpc("refund_credit_reservation", {
-    p_ledger_id: ledgerId,
-    p_reason: reason,
-  });
-  if (error) {
-    console.error("[credits] refund_credit_reservation error:", error.message);
+  try {
+    const sb = supabaseAdmin as any;
+    const { error } = await sb.rpc("refund_credit_reservation", {
+      p_ledger_id: ledgerId,
+      p_reason: reason,
+    });
+    if (error) {
+      console.error("[credits] refund_credit_reservation error:", error.message);
+    }
+  } catch (err: any) {
+    console.error("[credits] refund_credit_reservation exception:", err?.message ?? err);
   }
 }
 

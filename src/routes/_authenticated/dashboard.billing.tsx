@@ -43,7 +43,7 @@ function BillingPage() {
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
-    (async () => {
+    const loadBillingData = async () => {
       try {
         const [overview, payRes] = await Promise.all([
           getOverviewFn(),
@@ -65,9 +65,26 @@ function BillingPage() {
       } finally {
         if (!cancelled) setLoading(false);
       }
-    })();
+    };
+    loadBillingData();
+
+    const channel = supabase
+      .channel(`billing-credits-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "credit_wallets", filter: `merchant_id=eq.${user.id}` },
+        () => loadBillingData(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "credit_ledger", filter: `merchant_id=eq.${user.id}` },
+        () => loadBillingData(),
+      )
+      .subscribe();
+
     return () => {
       cancelled = true;
+      supabase.removeChannel(channel);
     };
   }, [user, getOverviewFn]);
 

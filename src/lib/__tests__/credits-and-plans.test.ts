@@ -8,8 +8,12 @@ import {
 import {
   InMemoryCreditStore,
   OUT_OF_CREDITS_MESSAGE,
+  STOREFRONT_LIMIT_REACHED_MESSAGE_BN,
+  STOREFRONT_LIMIT_REACHED_MESSAGE_EN,
   checkProductCapacity,
+  getShopperTryOnErrorMessage,
 } from "@/lib/credits";
+import { isTransientCreditRpcError } from "@/lib/credits.server";
 
 describe("Official Subscription Plans", () => {
   it("defines exact prices, monthly credits, and product limits for all 4 tiers", () => {
@@ -217,5 +221,29 @@ describe("Universal Credit System", () => {
     expect(downgraded.allowed).toBe(false);
     expect(downgraded.activeCount).toBe(25);
     expect(downgraded.productLimit).toBe(10);
+  });
+});
+
+describe("Production Try-On & Credit RPC Hardening", () => {
+  it("maps HTTP 402 and insufficient_credits to polite shopper-friendly messages without raw codes", () => {
+    const enMsg = getShopperTryOnErrorMessage(402, { error: "insufficient_credits" }, "en");
+    expect(enMsg).toBe(STOREFRONT_LIMIT_REACHED_MESSAGE_EN);
+    expect(enMsg).not.toContain("insufficient_credits");
+
+    const bnMsg = getShopperTryOnErrorMessage(402, { error: "insufficient_credits" }, "bn");
+    expect(bnMsg).toBe(STOREFRONT_LIMIT_REACHED_MESSAGE_BN);
+
+    const fallbackMsg = getShopperTryOnErrorMessage(200, { reason: "credits_exhausted" }, "en");
+    expect(fallbackMsg).toBe(STOREFRONT_LIMIT_REACHED_MESSAGE_EN);
+
+    const unavailableMsg = getShopperTryOnErrorMessage(503, { error: "credit_system_unavailable" }, "en");
+    expect(unavailableMsg).not.toContain("credit_system_unavailable");
+  });
+
+  it("identifies transient RPC connection and lock timeout errors for fail-safe handling", () => {
+    expect(isTransientCreditRpcError({ code: "55P03", message: "lock timeout" })).toBe(true);
+    expect(isTransientCreditRpcError({ code: "57014", message: "statement timeout" })).toBe(true);
+    expect(isTransientCreditRpcError(new Error("TypeError: fetch failed"))).toBe(true);
+    expect(isTransientCreditRpcError({ code: "23505", message: "duplicate key value" })).toBe(false);
   });
 });

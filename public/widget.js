@@ -134,29 +134,64 @@
   function openTryOn(id) {
     startSession("back");
     var url = origin + "/ar/view/" + encodeURIComponent(id);
-    var isMobile = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
-    if (isMobile) {
-      window.addEventListener("pagehide", function () { endSession(false); }, { once: true });
-      window.location.href = url;
-      return;
-    }
+    var isMobile = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) || window.innerWidth <= 768;
+
+    var prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     var wrap = document.createElement("div");
-    wrap.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(11,18,32,.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:easibieFade .25s ease both;";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Easibie Virtual Try-On");
+    wrap.style.cssText = isMobile
+      ? "position:fixed;inset:0;z-index:2147483647;background:rgba(11,18,32,.6);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:easibieFade .22s ease both;"
+      : "position:fixed;inset:0;z-index:2147483647;background:rgba(11,18,32,.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;animation:easibieFade .25s ease both;";
+
     var inner = document.createElement("div");
-    inner.style.cssText = "position:relative;width:min(440px,92vw);height:min(820px,92vh);border-radius:28px;overflow:hidden;box-shadow:0 40px 100px -30px rgba(0,0,0,.6);background:#000";
+    inner.style.cssText = isMobile
+      ? "position:relative;width:100vw;height:100dvh;max-height:100vh;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 -16px 60px rgba(0,0,0,.45);background:#fff;animation:easibieSlideUp .28s cubic-bezier(.16,1,.3,1) both;"
+      : "position:relative;width:min(440px,92vw);height:min(820px,92vh);border-radius:28px;overflow:hidden;box-shadow:0 40px 100px -30px rgba(0,0,0,.6);background:#fff;";
+
     var iframe = document.createElement("iframe");
     iframe.src = url;
     iframe.allow = "camera; xr-spatial-tracking; gyroscope; accelerometer";
-    iframe.style.cssText = "width:100%;height:100%;border:0;display:block";
+    iframe.setAttribute("allowfullscreen", "true");
+    iframe.style.cssText = "width:100%;height:100%;border:0;display:block;background:#fff;";
+
     var close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close virtual try-on");
     close.innerHTML = "&times;";
-    close.style.cssText = "position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#0B1220;font-size:22px;cursor:pointer;font-weight:600;z-index:2;";
-    close.onclick = function () { endSession(true); wrap.remove(); };
-    inner.appendChild(iframe); inner.appendChild(close); wrap.appendChild(inner);
+    close.style.cssText = isMobile
+      ? "position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:36px;height:36px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.94);color:#0B1220;font-size:22px;line-height:1;cursor:pointer;font-weight:600;z-index:2;box-shadow:0 4px 12px rgba(0,0,0,.14);"
+      : "position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#0B1220;font-size:22px;line-height:1;cursor:pointer;font-weight:600;z-index:2;";
+
+    function closeModal() {
+      endSession(true);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      wrap.remove();
+    }
+    function onKey(e) {
+      if (e.key === "Escape") closeModal();
+    }
+    close.onclick = closeModal;
+    wrap.onclick = function (e) {
+      if (e.target === wrap) closeModal();
+    };
+    window.addEventListener("keydown", onKey);
+
+    inner.appendChild(iframe);
+    inner.appendChild(close);
+    wrap.appendChild(inner);
     document.body.appendChild(wrap);
+
     if (!document.getElementById("easibie-kf")) {
-      var st = document.createElement("style"); st.id = "easibie-kf";
-      st.textContent = "@keyframes easibieFade{from{opacity:0}to{opacity:1}}";
+      var st = document.createElement("style");
+      st.id = "easibie-kf";
+      st.textContent =
+        "@keyframes easibieFade{from{opacity:0}to{opacity:1}}" +
+        "@keyframes easibieSlideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}";
       document.head.appendChild(st);
     }
   }

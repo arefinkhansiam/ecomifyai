@@ -54,6 +54,7 @@ export const Route = createFileRoute("/api/public/ar-compose")({
             finalizeMerchantCreditReservation,
             refundMerchantCreditReservation,
           } = await import("@/lib/credits.server");
+          const { STOREFRONT_LIMIT_REACHED_MESSAGE_EN } = await import("@/lib/credits");
 
           const { data: prod, error } = await supabaseAdmin
             .from("ar_products")
@@ -71,12 +72,22 @@ export const Route = createFileRoute("/api/public/ar-compose")({
             featureId: data.isRegeneration ? "ai_photo_tryon_regeneration" : "ai_photo_tryon",
             idempotencyKey: data.idempotencyKey,
             referenceId: data.sessionId || prod.id,
+            allowFailOpenOnTransient: process.env.CREDITS_FAIL_OPEN_ON_TRANSIENT !== "false",
           });
           if (!reservation.ok) {
+            if (reservation.error === "credit_system_unavailable") {
+              return Response.json(
+                {
+                  error: "credit_system_unavailable",
+                  message: "Virtual try-on is temporarily unavailable. Please try again in a moment.",
+                },
+                { status: 503, headers: CORS },
+              );
+            }
             return Response.json(
               {
                 error: reservation.error || "insufficient_credits",
-                message: reservation.message,
+                message: STOREFRONT_LIMIT_REACHED_MESSAGE_EN,
                 availableCredits: reservation.availableCredits,
                 requiredCredits: reservation.requiredCredits ?? 1,
               },

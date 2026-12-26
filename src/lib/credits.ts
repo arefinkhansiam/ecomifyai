@@ -129,6 +129,51 @@ export interface CreditLedgerEntry {
 export const OUT_OF_CREDITS_MESSAGE =
   "You're out of credits. Upgrade your plan or purchase additional credits to continue.";
 
+export const STOREFRONT_LIMIT_REACHED_MESSAGE_EN =
+  "This store has temporarily reached its monthly virtual try-on limit. Please contact the store owner.";
+
+export const STOREFRONT_LIMIT_REACHED_MESSAGE_BN =
+  "এই স্টোরটি সাময়িকভাবে তাদের মাসিক ভার্চুয়াল ট্রাই-অন সীমায় পৌঁছেছে। অনুগ্রহ করে স্টোর মালিকের সাথে যোগাযোগ করুন।";
+
+export function detectShopperLanguage(preferred?: "en" | "bn"): "en" | "bn" {
+  if (preferred === "bn" || preferred === "en") return preferred;
+  if (typeof window !== "undefined") {
+    try {
+      const stored = window.localStorage?.getItem("easibie_lang");
+      if (stored === "bn" || stored === "en") return stored;
+    } catch {}
+    if (typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("bn")) {
+      return "bn";
+    }
+  }
+  return "en";
+}
+
+export function getShopperTryOnErrorMessage(
+  status: number,
+  body?: { error?: string; reason?: string; message?: string } | null,
+  preferredLang?: "en" | "bn",
+): string {
+  const lang = detectShopperLanguage(preferredLang);
+  if (
+    status === 402 ||
+    body?.error === "insufficient_credits" ||
+    body?.reason === "credits_exhausted"
+  ) {
+    return lang === "bn"
+      ? STOREFRONT_LIMIT_REACHED_MESSAGE_BN
+      : STOREFRONT_LIMIT_REACHED_MESSAGE_EN;
+  }
+  if (status === 429 || body?.reason === "busy") {
+    return lang === "bn"
+      ? "এখন প্রচুর চাপ রয়েছে — অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।"
+      : "AI try-on is busy right now — please try again in a moment.";
+  }
+  return lang === "bn"
+    ? "ভার্চুয়াল ট্রাই-অন সাময়িকভাবে অনুপলব্ধ। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।"
+    : "Virtual try-on is temporarily unavailable. Please try again in a moment.";
+}
+
 export function checkProductCapacity(activeCount: number, planId: string | null | undefined) {
   const plan = getPlanConfig(planId);
   const allowed = activeCount < plan.productLimit;
